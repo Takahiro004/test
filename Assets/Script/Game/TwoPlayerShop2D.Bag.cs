@@ -291,7 +291,8 @@ public partial class TwoPlayerShop2D
         for (int i = p.dropped.Count - 1; i >= 0; i--)
         {
             var go = p.dropped[i];
-            bool remove = TouchesFloor(go);
+            // 袋の絵の幅の中にある商品は、当たり判定の袋からはみ出して机に触れていても消さない(removeKeepInBagLook)
+            bool remove = TouchesFloor(go) && !(removeKeepInBagLook && InsideBagLook(go.transform.position));
             if (!remove && !removeOnlyOnDesk)
             {
                 var rb = go.GetComponent<Rigidbody2D>();
@@ -318,7 +319,7 @@ public partial class TwoPlayerShop2D
             Vector2 c = go.transform.position;
             bool outside = c.x < left || c.x > right;
             // 袋の幅の中にある商品は消さない(積み重なって底にめり込み、床に触れても、袋の中は袋の中)
-            bool remove = (outside && TouchesFloor(go)) || c.y < floorY - 3f;
+            bool remove = (outside && TouchesFloor(go) && !(removeKeepInBagLook && InsideBagLook(c))) || c.y < floorY - 3f;
             if (!remove && !removeOnlyOnDesk)   // 袋の外で止まっただけでは消さない(机に落ちたら消す)
             {
                 var rb = go.GetComponent<Rigidbody2D>();
@@ -342,6 +343,14 @@ public partial class TwoPlayerShop2D
             lastEvent = $"{p.name}の {go.name} が袋から落ちた -¥{price}(合計 ¥{p.total})";
             Debug.Log($"[Shop2D] {lastEvent}");
         }
+    }
+
+    // 袋の絵(奥の袋の絵。大きさ Bag Sprite Scale・ずらし Bag Sprite Offset)の幅の中か。絵が無ければ当たり判定の袋の幅
+    bool InsideBagLook(Vector2 c)
+    {
+        float cx = bagSprite != null ? bagX + bagSpriteOffset.x : BagHitX;
+        float half = (bagSprite != null ? bagWidth * Mathf.Max(0.01f, bagSpriteScale.x) : BagHitWidth) / 2f;
+        return c.x >= cx - half && c.x <= cx + half;
     }
 
     bool TouchesFloor(GameObject go)
