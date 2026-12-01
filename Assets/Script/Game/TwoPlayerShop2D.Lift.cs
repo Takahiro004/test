@@ -212,7 +212,7 @@ public partial class TwoPlayerShop2D
             {
                 p.total -= price;
                 p.bag.totalLabel.text = $"¥{p.total}";
-                StartCoroutine(MinusPopup(p, price));
+                StartCoroutine(MinusPopup(p, price, (Vector2)go.transform.position));
             }
             RemoveProduct(p, go);
             lastEvent = $"{p.name}の {go.name} が持ち上げた袋からこぼれた -¥{price}(合計 ¥{p.total})";
