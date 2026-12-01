@@ -1,0 +1,51 @@
+using UnityEngine;
+
+// 積み上げでカメラを上げる(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「積み上げでカメラを上げる」)
+// 袋に積んだ商品(inBag)のてっぺんが、画面の stackCameraLine の高さ(画面の下を 0・上を 1)を超えたら、
+// 超えた分だけその人の袋の画面のカメラを上げる(1P・2P 別々。stackCameraSpeed でゆっくり。山が低くなったら戻る)。
+//  - 手のカーソル(自分の画面の高さ dropHeight)も、上げた分だけ一緒に上がるので、画面の中では同じ位置のまま。高い山の上から落とせる
+//  - UI(献立の帯・キックのゲージ・「LB: キック OK」・画面の枠)も、画面の中で同じ位置のまま(CameraYOf(p) を足して置く)
+//  - 袋・机・積んだ商品・袋の上の合計金額は、上げた分だけ画面の下へ下がって見える
+//  - 袋持ち上げターン(liftStarted)が始まったら、ゆっくり 0 に戻す(持ち上げのカメラの動き CameraFollowY を使う)
+//  - stackCameraLineVisible を ON にすると、線を画面に出す(確かめる用)
+public partial class TwoPlayerShop2D
+{
+    // その人の袋の画面のカメラの高さ(持ち上げで上がった分 + 積み上げで上げた分)
+    float CameraYOf(Player p) => CameraFollowY + (p != null ? p.stackShift : 0f);
+
+    // レイヤーから(1P/2P の画面ならその人の高さ。棚の画面などは持ち上げの分だけ)
+    float CameraYOfLayer(int layer)
+        => p1 != null && layer == p1.layer ? CameraYOf(p1) : p2 != null && layer == p2.layer ? CameraYOf(p2) : CameraFollowY;
+
+    // LateUpdate から毎フレーム(カメラを合わせる FitPlayerCameras の前)
+    void UpdateStackCamera()
+    {
+        Vector2 view = PlayerViewSize();
+        float lineY = -view.y / 2f + view.y * Mathf.Clamp01(stackCameraLine);   // カメラを上げていないときの、線の高さ(ゲームの位置)
+        foreach (var p in new[] { p1, p2 })
+        {
+            if (p == null) continue;
+            float target = 0f;
+            if (stackCamera && !liftStarted && !InEntry)
+            {
+                float top = float.MinValue;
+                foreach (var go in p.inBag)
+                    if (go != null && ShapeRect(go, out Rect r)) top = Mathf.Max(top, r.yMax);
+                if (top > lineY) target = Mathf.Min(top - lineY, Mathf.Max(0f, stackCameraMaxShift));
+            }
+            p.stackShift = Mathf.MoveTowards(p.stackShift, target, Mathf.Max(0.1f, stackCameraSpeed) * Time.deltaTime);
+
+            // 確かめる用の線(画面の中では同じ高さに見える)
+            if (stackCameraLineVisible && p.stackLine == null)
+            {
+                p.stackLine = MakeBagPart($"StackCameraLine_{p.name}", null, p.layer, stackCameraLineColor, 4000, false).GetComponent<SpriteRenderer>();
+            }
+            if (p.stackLine != null)
+            {
+                p.stackLine.gameObject.SetActive(stackCameraLineVisible);
+                p.stackLine.color = stackCameraLineColor;
+                SetRect(p.stackLine.transform, 0f, lineY + CameraYOf(p), view.x * 2f, Mathf.Max(0.03f, view.y * 0.006f));
+            }
+        }
+    }
+}

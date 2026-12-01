@@ -181,7 +181,7 @@ public partial class TwoPlayerShop2D
         Vector2 bs = sr.sprite.bounds.size;
         float k = Mathf.Max(view.x / Mathf.Max(0.01f, bs.x), view.y / Mathf.Max(0.01f, bs.y));   // 画面いっぱい(はみ出す分は切れる)
         sr.transform.localScale = new Vector3(k, k, 1f);
-        sr.transform.position = new Vector3(0f, CameraFollowY, 20f);   // 奥(3Dモデルの机より奥)
+        sr.transform.position = new Vector3(0f, CameraYOfLayer(sr.gameObject.layer), 20f);   // 奥(3Dモデルの机より奥。カメラが上がった分も)
     }
 
     void ShowDesert(bool on)
@@ -312,7 +312,7 @@ public partial class TwoPlayerShop2D
     void StepGlitch(GlitchFx g, float power, float t)
     {
         Vector2 view = g.shop ? ShopViewSize() : PlayerViewSize();
-        float cy = g.shop ? 0f : CameraFollowY;
+        float cy = g.shop ? 0f : CameraYOfLayer(g.root.gameObject.layer);
         var statics = GetStaticSprites();
         // 砂嵐: ときどき(grannyStaticChance)、ぱっと出る。強いときほど出やすい
         if (t >= g.nextFlash)

@@ -142,7 +142,7 @@ public partial class TwoPlayerShop2D
         SetTextSize(p.kickLabel, HudTextSize);
         p.kickLabel.anchor = TextAnchor.UpperLeft;
         p.kickLabel.alignment = TextAlignment.Left;
-        p.kickLabel.transform.position = new Vector3(-view.x / 2f + 0.3f, view.y / 2f - 0.3f, 0f);
+        p.kickLabel.transform.position = new Vector3(-view.x / 2f + 0.3f, view.y / 2f - 0.3f + CameraYOf(p), 0f);   // 画面の左上(カメラが上がっても同じ所)
         p.kickLabel.text = p.kickCooldown > 0f ? $"キック あと{Mathf.CeilToInt(p.kickCooldown)}秒" : "LB: キック OK";
         p.kickLabel.color = p.kickCooldown > 0f ? new Color(1f, 1f, 1f, 0.5f) : new Color(1f, 0.95f, 0.3f);
     }
@@ -156,7 +156,7 @@ public partial class TwoPlayerShop2D
         int have = Mathf.Clamp(p.kickChargeCount, 0, need);
         bool full = have >= need;
         Vector2 view = PlayerViewSize();
-        Vector3 topLeft = new Vector3(-view.x / 2f + 0.3f + kickIconOffset.x, view.y / 2f - 0.3f + kickIconOffset.y, 0f);
+        Vector3 topLeft = new Vector3(-view.x / 2f + 0.3f + kickIconOffset.x, view.y / 2f - 0.3f + kickIconOffset.y + CameraYOf(p), 0f);   // カメラが上がっても同じ所
 
         // 満タン: ゲージを消して文字だけ
         p.kickLabel.gameObject.SetActive(full && p.kick == null);
@@ -496,10 +496,11 @@ public partial class TwoPlayerShop2D
                 shift = direction * amplitude * 1.3f * fade * Mathf.Sin(t * Mathf.PI * 7f);
             }
             // 画面の中身を右へずらす = カメラを左へ動かす
-            cam.transform.position = p.cameraBase + new Vector3(-shift, 0f, 0f);
+            // 高さは今のカメラの高さ(持ち上げ・積み上げで上がった分。TwoPlayerShop2D.StackCamera.cs)
+            cam.transform.position = new Vector3(p.cameraBase.x - shift, CameraYOf(p), p.cameraBase.z);
             yield return null;
         }
-        cam.transform.position = p.cameraBase;
+        cam.transform.position = new Vector3(p.cameraBase.x, CameraYOf(p), p.cameraBase.z);
         p.screenShakeRoutine = null;
     }
 
