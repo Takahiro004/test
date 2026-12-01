@@ -125,7 +125,7 @@ public partial class TwoPlayerShop2D
             if (!show) continue;
 
             Vector2 view = PlayerViewSize();
-            label.transform.position = new Vector3(view.x * menuLabelPosition.x, view.y * menuLabelPosition.y + CameraFollowY, 0f);   // 持ち上げでカメラが上がったら一緒に
+            label.transform.position = new Vector3(view.x * menuLabelPosition.x, view.y * menuLabelPosition.y + CameraYOf(i == 0 ? p1 : p2), 0f);   // 持ち上げでカメラが上がったら一緒に
             SetTextSize(label, HudTextSize * 0.7f * Mathf.Max(0.1f, menuLabelSize));
 
             var sb = new System.Text.StringBuilder();
@@ -155,7 +155,7 @@ public partial class TwoPlayerShop2D
 
         Vector2 view = PlayerViewSize();
         float bandH = view.y * Mathf.Clamp(menuBandHeight, 0.02f, 0.5f);
-        float bottom = -view.y / 2f + CameraFollowY;   // 画面の下の端(持ち上げでカメラが上がったら一緒に)
+        float bottom = -view.y / 2f + CameraYOf(p);   // 画面の下の端(持ち上げ・積み上げでカメラが上がったら一緒に)
         Color bandColor = new Color(p.color.r, p.color.g, p.color.b, 1f);
 
         // 帯

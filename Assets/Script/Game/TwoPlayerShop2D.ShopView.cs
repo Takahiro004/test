@@ -106,6 +106,7 @@ public partial class TwoPlayerShop2D
         UpdatePriceTagHover();    // 手をかざした商品にだけ値札を出す(TwoPlayerShop2D.Products.cs)
         if (screenP1 != appliedScreenP1 || screenShop != appliedScreenShop || screenP2 != appliedScreenP2)
             ApplyScreenAssignment();   // Inspector で画面の割り当てを入れ替えた
+        UpdateStackCamera();       // 積み上げでカメラを上げる量(TwoPlayerShop2D.StackCamera.cs)
         FitPlayerCameras();
         UpdateOwnScreenFrames();   // 商品を持って自分の画面を操作中なら、その画面にプレイヤーの色の枠(TwoPlayerShop2D.Frame.cs)
 

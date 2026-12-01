@@ -138,7 +138,7 @@ public partial class TwoPlayerShop2D
                 Vector2 bs = b.sprite.bounds.size;
                 float k = Mathf.Max(pv.x / Mathf.Max(0.01f, bs.x), pv.y / Mathf.Max(0.01f, bs.y));
                 b.transform.localScale = new Vector3(k, k, 1f);
-                b.transform.position = new Vector3(0f, CameraFollowY, 20f);
+                b.transform.position = new Vector3(0f, CameraYOfLayer(b.gameObject.layer), 20f);
             }
         if (cyberScans != null)
             for (int i = 0; i < cyberScans.Length; i++)
@@ -149,7 +149,7 @@ public partial class TwoPlayerShop2D
                 Vector2 v = shop ? sv : pv;
                 Vector2 ss = s.sprite.bounds.size;
                 s.transform.localScale = new Vector3(v.x / ss.x, v.y / ss.y, 1f);
-                s.transform.position = new Vector3(0f, shop ? 0f : CameraFollowY, 0f);
+                s.transform.position = new Vector3(0f, shop ? 0f : CameraYOfLayer(s.gameObject.layer), 0f);
                 s.color = new Color(1f, 1f, 1f, Mathf.Clamp01(cyberScanAlpha));
             }
         if (cyberIdle != null)

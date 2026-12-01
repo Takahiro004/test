@@ -577,6 +577,20 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("「ガサゴソ」の文字の大きさ(1 でふつう)")]
     public float grannyRustleTextSize = 1.6f;
 
+    [Header("積み上げでカメラを上げる(袋の商品が線を超えたら、その人の袋の画面のカメラを上げる。手と UI は画面の同じ位置のまま)")]
+    [Tooltip("ON: 袋に積んだ商品のてっぺんが線(Stack Camera Line)を超えたら、超えた分だけカメラを上げる(手のカーソルも一緒に上がるので、高い山の上から落とせる)")]
+    public bool stackCamera = true;
+    [Tooltip("カメラが上がり始める線の高さ(画面の下を 0・上を 1)。積んだ商品のてっぺんが、画面のこの高さより上に来ないようにカメラを上げる。再生中に変えてもすぐ反映")]
+    [Range(0f, 1f)] public float stackCameraLine = 0.6f;
+    [Tooltip("線を画面に出す(Bag Frame Visible の赤い枠と同じく、確かめる用。決まったら OFF)")]
+    public bool stackCameraLineVisible = false;
+    [Tooltip("線の色")]
+    public Color stackCameraLineColor = new Color(1f, 0.9f, 0.1f, 0.9f);
+    [Tooltip("カメラが上がる・下がる速さ(1秒あたりのゲームの長さ)")]
+    public float stackCameraSpeed = 3f;
+    [Tooltip("カメラを上げる量の最大(ゲームの長さ)")]
+    public float stackCameraMaxShift = 20f;
+
     [Header("サイバーパンク風(かくしコマンド。エントリー画面で数字キーを Cyber Code の順に打つと切り替わる)")]
     [Tooltip("サイバーパンク風の見た目にする(再生中に変えるとすぐ切り替わる。かくしコマンドでも ON/OFF する)")]
     public bool cyberTheme = false;
@@ -1046,6 +1060,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         public Coroutine shakeRoutine;   // 自分のレジ袋が揺れている処理
         public Coroutine screenShakeRoutine;   // 自分の画面(カメラ)が揺れている処理
         public string completedMenu;     // 完成した献立の名前(献立ミッション。まだなら null)
+        public float stackShift;         // 積み上げでカメラを上げた量(TwoPlayerShop2D.StackCamera.cs)
+        public SpriteRenderer stackLine; // カメラが上がり始める線(確かめる用)
         public bool hasCameraBase;
         public Vector3 cameraBase;       // 揺れていないときのカメラの位置
     }
@@ -1520,13 +1536,13 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         // 操作中の画面の位置だけを動かす
         if (p.inShop) p.shopPos = ClampToShopView(p.shopPos + delta);
         else if (horizontalOnlyOnOwnScreen)
-            p.ownPos = new Vector2(Mathf.Clamp(p.ownPos.x + delta.x, -(wallX - 0.4f), wallX - 0.4f), dropHeight);   // 自分の画面では横移動だけ(左右は範囲の中)
+            p.ownPos = new Vector2(Mathf.Clamp(p.ownPos.x + delta.x, -(wallX - 0.4f), wallX - 0.4f), dropHeight + p.stackShift);   // 自分の画面では横移動だけ(左右は範囲の中。積み上げでカメラが上がったら一緒に)
         else
         {
             // 上下にも動ける(範囲の中、床より上)
             Vector2 view = PlayerViewSize();
             p.ownPos = new Vector2(Mathf.Clamp(p.ownPos.x + delta.x, -(wallX - 0.4f), wallX - 0.4f),
-                                   Mathf.Clamp(p.ownPos.y + delta.y, floorY + 1f, view.y / 2f - 0.4f));
+                                   Mathf.Clamp(p.ownPos.y + delta.y, floorY + 1f + p.stackShift, view.y / 2f - 0.4f + p.stackShift));
         }
 
         p.cursorShop.position = p.shopPos;
@@ -1622,7 +1638,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
 
         p.held = go;
         PlayCursorMotion(p, true);    // 手のモーション「つかむ」(TwoPlayerShop2D.CursorModel.cs)
-        p.ownPos = new Vector2(0f, dropHeight);   // 自分の画面の上のほう(dropHeight)から始める
+        p.ownPos = new Vector2(0f, dropHeight + p.stackShift);   // 自分の画面の上のほう(dropHeight。積み上げでカメラが上がった分も)から始める
         p.inShop = false;
         go.transform.position = new Vector3(p.ownPos.x, p.ownPos.y, 0f);
 
