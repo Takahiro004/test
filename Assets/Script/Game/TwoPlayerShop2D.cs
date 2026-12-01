@@ -589,7 +589,9 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("カメラが上がる・下がる速さ(1秒あたりのゲームの長さ)")]
     public float stackCameraSpeed = 3f;
     [Tooltip("ON: カメラを動かすのは、その人が棚で商品を選んでいる間だけ(袋の画面を操作している間・落とした直後は動かさない) / OFF: いつでも動かす")]
-    public bool stackCameraOnlyWhileAway = true;
+    public bool stackCameraOnlyWhileAway = false;
+    [Tooltip("山の高さに数えるのは、この秒数止まったままの商品だけ(落ちている途中・跳ねている商品でカメラが動かないように)")]
+    public float stackCameraRestTime = 0.5f;
     [Tooltip("下げるのは、山のてっぺんが線よりこれだけ低くなってから(ゲームの長さ。少しの上下でガタガタしないように)")]
     public float stackCameraDownMargin = 1f;
     [Tooltip("カメラを上げる量の最大(ゲームの長さ)")]

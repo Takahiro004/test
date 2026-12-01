@@ -19,11 +19,14 @@ public partial class TwoPlayerShop2D
     float CameraYOfLayer(int layer)
         => p1 != null && layer == p1.layer ? CameraYOf(p1) : p2 != null && layer == p2.layer ? CameraYOf(p2) : CameraFollowY;
 
+    readonly System.Collections.Generic.Dictionary<GameObject, float> stackRestTime = new System.Collections.Generic.Dictionary<GameObject, float>();
+
     // LateUpdate から毎フレーム(カメラを合わせる FitPlayerCameras の前)
     void UpdateStackCamera()
     {
         Vector2 view = PlayerViewSize();
         float lineY = -view.y / 2f + view.y * Mathf.Clamp01(stackCameraLine);   // カメラを上げていないときの、線の高さ(ゲームの位置)
+        if (stackRestTime.Count > 300) stackRestTime.Clear();   // 消えた商品を忘れる(数えなおすだけ)
         foreach (var p in new[] { p1, p2 })
         {
             if (p == null) continue;
@@ -31,13 +34,19 @@ public partial class TwoPlayerShop2D
             // 動かすのは、その人が棚で商品を選んでいる間だけ(袋の画面を操作している間は動かさない。落とすたびに動くと気持ち悪いため)
             else if (!stackCameraOnlyWhileAway || (p.inShop && p.held == null))
             {
-                // 山の高さは、止まっている商品だけで測る(跳ねている・転がっている商品で、カメラがゆれないように)
+                // 山の高さは、stackCameraRestTime 秒止まったままの商品だけで測る。
+                // (袋に入ったことになるのは袋の口より下に来た瞬間なので、落ちている途中・跳ねている商品も inBag にある。
+                //  それで測ると、積んでいないのに線を超えてカメラが動いた)
                 float top = float.MinValue;
                 foreach (var go in p.inBag)
                 {
                     if (go == null) continue;
                     var rb = go.GetComponent<Rigidbody2D>();
-                    if (rb != null && rb.linearVelocity.sqrMagnitude > 0.04f) continue;
+                    bool still = rb == null || rb.linearVelocity.sqrMagnitude < 0.04f;
+                    stackRestTime.TryGetValue(go, out float rest);
+                    rest = still ? rest + Time.deltaTime : 0f;
+                    stackRestTime[go] = rest;
+                    if (rest < stackCameraRestTime) continue;
                     if (ShapeRect(go, out Rect r)) top = Mathf.Max(top, r.yMax);
                 }
                 float need = top > float.MinValue ? Mathf.Clamp(top - lineY, 0f, Mathf.Max(0f, stackCameraMaxShift)) : 0f;
