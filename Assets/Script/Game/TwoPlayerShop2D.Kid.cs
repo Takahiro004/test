@@ -256,7 +256,7 @@ public partial class TwoPlayerShop2D
             return -vy / 2f + vy * kidShopBottom + h / 2f;                 // 足を画面の下から kidShopBottom の高さに
         }
         float py = PlayerViewSize().y;
-        return -py / 2f + py * kidBagHeadTop - h / 2f + CameraFollowY;     // 頭のてっぺんを kidBagHeadTop の高さに(脚は下へはみ出す)
+        return -py / 2f + py * kidBagHeadTop - h / 2f + CameraYOfLayer(layer);   // 頭のてっぺんを kidBagHeadTop の高さに(脚は下へはみ出す。積み上げでカメラが上がった分も)
     }
 
     // 子どもの背(絵の縦の長さ。ゲームの長さ): 棚の画面は全身が映る大きさ・袋の画面は近くて大きい
@@ -323,6 +323,13 @@ public partial class TwoPlayerShop2D
         float scale = info.model != null ? info.modelSize : info.size;
         if (scale > 0f) go.transform.localScale *= scale;
         go.transform.rotation = Quaternion.Euler(0f, 0f, angle);   // 子どもが持っていた向き
+        // 袋に高く積んであるときは、山のてっぺんより上から落とす(前は袋の口の上の決まった高さに出したので、
+        // 山の中に重なって出て、まわりの商品がはじけ飛んだ)
+        float pileTop = float.MinValue;
+        foreach (var o in p.inBag) if (o != null && ShapeRect(o, out Rect pr)) pileTop = Mathf.Max(pileTop, pr.yMax);
+        foreach (var o in p.dropped) if (o != null && o != go && ShapeRect(o, out Rect dr)) pileTop = Mathf.Max(pileTop, dr.yMax);
+        if (pileTop > float.MinValue && ShapeRect(go, out Rect gr) && gr.yMin < pileTop + 0.3f)
+            go.transform.position += new Vector3(0f, pileTop + 0.3f - gr.yMin, 0f);
         SetLayer(go, p.layer);
         RegisterProduct(go);
         priceOf[go] = info.price;
