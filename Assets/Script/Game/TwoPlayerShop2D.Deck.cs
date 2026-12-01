@@ -38,6 +38,7 @@ public partial class TwoPlayerShop2D
         int menuCard = DrawPendingMenuCard();
         if (menuCard >= 0) return menuCard;
         int k = rankWeighting ? DrawIndexByRank() : Random.Range(0, deck.Count);
+        if (k < 0) return -1;   // 今出せるランクのカードが残っていない(その場所は空ける)
         int card = deck[k];
         deck.RemoveAt(k);
         return card;
@@ -46,7 +47,8 @@ public partial class TwoPlayerShop2D
     // 試合がどのくらい進んだか(0: 始め 〜 1: 終わり)。数え始める前(最初に棚を並べるとき)は 0
     float GameProgress => timeLeft < 0f || gameTime <= 0f ? 0f : Mathf.Clamp01(1f - timeLeft / gameTime);
 
-    // ランクごとの出やすさで、山札の何枚目を引くか決める。今引けるランクのカードが無ければ、ふつうにランダム
+    // ランクごとの出やすさで、山札の何枚目を引くか決める。今引けるランクのカードが無ければ -1(引かない)。
+    // (前はふつうにランダムに引いていたので、棚にたくさん並べると、まだ出ないはずの高額商品が試合の始めから出た)
     int DrawIndexByRank()
     {
         float progress = GameProgress;
@@ -62,7 +64,7 @@ public partial class TwoPlayerShop2D
             weights[i] = progress >= start ? w : 0f;
             sum += weights[i];
         }
-        if (sum <= 0f) return Random.Range(0, deck.Count);
+        if (sum <= 0f) return -1;
         float pick = Random.value * sum;
         for (int i = 0; i < deck.Count; i++)
         {

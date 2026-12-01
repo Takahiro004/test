@@ -1187,8 +1187,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
             slots.Add(slot);
             if (UseDeck) slot.product = DrawCard();
             if (!UseDeck || slot.product >= 0) PlaceProduct(slot);
+            // 詰めて並べる(TwoPlayerShop2D.ShelfPack.cs)。1画面ぶんの棚ごとに、並べ終わったらすぐ詰める
+            // (入りきらなかった商品は山札に戻るので、次の棚で使える。全部引いてから詰めると、出せる商品が足りなくなる)
+            if (shelfPacked && (i + 1) % ShelfCount == 0) PackSection(i / ShelfCount);
         }
-        if (shelfPacked) PackAllSections();   // マスをやめて詰めて並べる(TwoPlayerShop2D.ShelfPack.cs)
     }
 
     // 棚の場所に商品を1個置く
