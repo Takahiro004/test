@@ -797,6 +797,11 @@ MonoBehaviour:
   showPricePopup: 1
   removeOutsideBag: 1
   subtractSpilledFromTotal: 1
+  removeOnlyOnDesk: 1
+  removeKeepInBagLook: 1
+  bagZoneCount: 1
+  bagZoneRestTime: 0.3
+  bagZoneMargin: 0.15
   breakFragile: 1
   useTempWeights: 1
   menuMission: 1
@@ -1010,8 +1015,14 @@ MonoBehaviour:
   stackCameraSpeed: 3
   stackCameraOnlyWhileAway: 0
   stackCameraRestTime: 0.5
+  stackCameraFollow: 1
+  stackCameraFromBagTop: 1
+  stackCameraNearCursor: 1
+  stackCameraBothSides: 1
+  stackCameraCursorGap: 0.05
+  stackCameraFollowLead: 0.08
   stackCameraOnce: 1
-  stackCameraRise: 0.2
+  stackCameraRise: 0.35
   stackCameraStep: 2
   stackCameraGoDown: 0
   stackCameraDownMargin: 1
@@ -1972,6 +1983,9 @@ MonoBehaviour:
     - "\u304A\u308A\u30FC\u3076\u304A\u3044\u308B"
     - "\u3070\u305F\u30FC"
   menuIngredientCount: 3
+  menuHoverHighlight: 1
+  menuHoverColor: {r: 1, g: 0.41822314, b: 0.10196078, a: 1}
+  menuHoverOutlineWidth: 0.12
   menuFixedIndex: -1
   menuPanelLayout: 1
   menuBandHeight: 0.11
@@ -2069,9 +2083,14 @@ MonoBehaviour:
   bagLiftTime: 1.5
   bagLiftAnnounceTime: 1.5
   bagLiftHoldTime: 3
+  liftWobble: 1
+  liftWobbleFrom: 0.5
+  liftWobbleAmount: 0.06
+  liftWobbleMax: 0.1
+  liftWobbleSpeed: 9
   bagLiftCameraFollow: 1
   bagLiftCameraZoom: 1.5
-  bagMaxWeight: 41
+  bagMaxWeight: 50
   bagTearDelay: 2
   bagTearScatter: 1.5
   bagCreakStart: 0.7
