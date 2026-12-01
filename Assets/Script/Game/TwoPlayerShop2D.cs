@@ -962,6 +962,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float bagLiftAnnounceTime = 1.5f;
     [Tooltip("持ち上げたまま耐える秒数(「耐えろ！ あと3」と数える)。耐えたら合計金額の結果発表へ")]
     public float bagLiftHoldTime = 3f;
+    [Tooltip("ON: 高く積みすぎた袋は、持ち上げている間 左右にプルプル震える(中の商品もゆれて、こぼれることがある)")]
+    public bool liftWobble = true;
+    [Tooltip("震え始める高さ: 袋の口(当たり判定の袋の上のはし)より、これだけ上まで積んだら(ゲームの長さ)")]
+    public float liftWobbleFrom = 0.5f;
+    [Tooltip("震えの幅: それより上に積んだ高さ 1 あたり(ゲームの長さ)。高く積むほど大きく震える")]
+    public float liftWobbleAmount = 0.06f;
+    [Tooltip("震えの幅の最大(ゲームの長さ)")]
+    public float liftWobbleMax = 0.25f;
+    [Tooltip("震える速さ(1秒に何往復)")]
+    public float liftWobbleSpeed = 9f;
     [Tooltip("袋持ち上げターンから、1P/2P の画面のカメラを持ち上げた袋(持ち手)と一緒に上へ動かす(机が映りすぎないように。結果発表のあいだも上がったまま)")]
     public bool bagLiftCameraFollow = true;
     [Tooltip("袋持ち上げターンから、1P/2P の画面のカメラを引いて広く映す倍率(1 なら引かない。1.5 なら 1.5 倍の範囲)。Auto Fit Player Screens が ON のときだけ")]
