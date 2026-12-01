@@ -600,9 +600,11 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool stackCameraFollow = true;
     [Tooltip("ON: 積んだ商品が袋の絵の上のはしを超えるまでは、カメラを上げない(袋の中に詰めているうちは動かさない。袋の外まで積み上げたら上げる)")]
     public bool stackCameraFromBagTop = true;
+    [Tooltip("ON: 積んだ商品のてっぺんが、商品を持つカーソル(袋の画面の手)より Stack Camera Cursor Gap だけ下まで来たら上げる(いつもカーソルの下に余裕がある。線・袋の絵の上のはし・左右の低いほうは使わない) / OFF: 線(Stack Camera Line)で決める")]
+    public bool stackCameraNearCursor = true;
     [Tooltip("ON: 袋の左半分と右半分の、低いほうの高さで決める(片方だけ高く積んでも上げない) / OFF: いちばん高い所で決める")]
     public bool stackCameraBothSides = true;
-    [Tooltip("商品を持つカーソルと線のあいだを、少なくともこれだけ空ける(画面の高さの割合)。線をこれより上にしても、ここで止まる(持った商品と山がぶつからないように)")]
+    [Tooltip("商品を持つカーソルと山のてっぺんのあいだを、少なくともこれだけ空ける(画面の高さの割合)。Stack Camera Near Cursor が ON なら、山がここまで来たら上げる。OFF なら、線をこれより上にしてもここで止まる")]
     [Range(0f, 1f)] public float stackCameraCursorGap = 0.25f;
     [Tooltip("追従するとき、山のてっぺんより少し多めに上げる量(画面の高さの割合)")]
     [Range(0f, 0.5f)] public float stackCameraFollowLead = 0.08f;

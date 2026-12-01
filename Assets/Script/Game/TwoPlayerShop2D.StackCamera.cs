@@ -33,6 +33,9 @@ public partial class TwoPlayerShop2D
         // 線は、商品を持つカーソルの高さ(dropHeight)より stackCameraCursorGap(画面の高さの割合)以上は下にする
         // (線がカーソルに近いと、山のてっぺんが持った商品とぶつかって置けなかった)
         lineY = Mathf.Min(lineY, dropHeight - view.y * Mathf.Max(0f, stackCameraCursorGap));
+        // stackCameraNearCursor(初め ON): 線は使わず、商品を持つカーソルの高さから stackCameraCursorGap だけ下を基準にする
+        // (山のてっぺんがカーソルに近づいたら上げる = いつもカーソルの下に余裕がある)
+        if (stackCameraNearCursor) lineY = dropHeight - view.y * Mathf.Max(0f, stackCameraCursorGap);
         if (stackRestTime.Count > 300) stackRestTime.Clear();   // 消えた商品を忘れる(数えなおすだけ)
         foreach (var p in new[] { p1, p2 })
         {
@@ -60,9 +63,10 @@ public partial class TwoPlayerShop2D
                 foreach (var go in p.inBag) if (go != null) Measure(go);
                 foreach (var go in p.dropped) if (go != null && go != p.held && InsideBagLook(go.transform.position)) Measure(go);
                 // 山の高さ: stackCameraBothSides(初め ON)なら、左右の低いほう(片方だけ高く積んでも上げない)。OFF なら高いほう
-                float top = stackCameraBothSides ? Mathf.Min(leftTop, rightTop) : Mathf.Max(leftTop, rightTop);
-                // stackCameraFromBagTop(初め ON)なら、山が袋の絵の上のはしを超えるまでは上げない(袋の中に詰めているうちは動かさない)
-                bool overBag = !stackCameraFromBagTop || top > BagLookTop();
+                // (カーソルに近づいたら上げるとき stackCameraNearCursor は、ぶつからないように、いちばん高い所で決める)
+                float top = stackCameraBothSides && !stackCameraNearCursor ? Mathf.Min(leftTop, rightTop) : Mathf.Max(leftTop, rightTop);
+                // stackCameraFromBagTop なら、山が袋の絵の上のはしを超えるまでは上げない(袋の中に詰めているうちは動かさない)
+                bool overBag = !stackCameraFromBagTop || stackCameraNearCursor || top > BagLookTop();
                 float need = top > float.MinValue && overBag ? Mathf.Clamp(top - lineY, 0f, Mathf.Max(0f, stackCameraMaxShift)) : 0f;
                 // 上げるのは線を超えたときだけ。一度に stackCameraStep だけ余分に上げて、そのあとはしばらく動かさない(いちいち動かさない)。
                 // 下げるのは stackCameraGoDown が ON のときだけ(線より stackCameraDownMargin 以上低くなってから)
