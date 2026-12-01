@@ -193,6 +193,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool subtractSpilledFromTotal = true;
     [Tooltip("ON: 消すのは机(床)に落ちた商品だけ(袋のふちや、ほかの商品の上で止まった商品は消さない) / OFF: 袋の外で Remove After Stop Time 秒止まった商品も消す")]
     public bool removeOnlyOnDesk = true;
+    [Tooltip("ON: 袋の絵の幅の中にある商品は、当たり判定の袋からはみ出して机に触れていても消さない(袋の絵の外の机に落ちたら消す) / OFF: 当たり判定の袋の外で机に触れたら消す")]
+    public bool removeKeepInBagLook = true;
     [Tooltip("レジ袋: 割れる商品(一覧の Fragile。たまご など)の上に重さが乗ると、割れて袋から消え、金額を合計から引く")]
     public bool breakFragile = true;
     [Tooltip("商品の重さ: 仮の重さを使う(名前から決めた適当な値。飲み物・魚・肉は重く、お菓子は軽い)。OFF なら商品の一覧の Weight を使う")]
