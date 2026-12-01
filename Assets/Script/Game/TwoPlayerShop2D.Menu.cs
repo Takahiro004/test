@@ -57,6 +57,7 @@ public partial class TwoPlayerShop2D
         public TextMesh title;         // 献立名(1行目。長ければ用紙の幅に収まるまで小さくする)
         public TextMesh memo;          // 食材の一覧(2行目から)
         public MenuRecipe builtFor;    // どの献立で作ったか
+        public Transform[] hoverFrame; // 手をかざしている食材のアイコンの黄色い枠(TwoPlayerShop2D.MenuHover.cs)
     }
     readonly MenuPanel[] menuPanels = new MenuPanel[2];
     Material spriteMaterial, silhouetteMaterial;   // ふつうの絵 / 形だけ1色で塗る(まだ袋に入っていない食材)
