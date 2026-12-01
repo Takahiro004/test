@@ -303,7 +303,7 @@ public partial class TwoPlayerShop2D
                 priceOf.TryGetValue(go, out int price);
                 p.total -= price;
                 p.bag.totalLabel.text = $"¥{p.total}";
-                StartCoroutine(MinusPopup(p, price));
+                StartCoroutine(MinusPopup(p, price, c));
                 lastEvent = $"{p.name}の {go.name} が袋の外へ出た -¥{price}(合計 ¥{p.total})";
                 Debug.Log($"[Shop2D] {lastEvent}");
             }
@@ -381,7 +381,7 @@ public partial class TwoPlayerShop2D
             {
                 p.total -= price;
                 p.bag.totalLabel.text = $"¥{p.total}";
-                StartCoroutine(MinusPopup(p, price));   // 合計金額の近くに赤で出す
+                StartCoroutine(MinusPopup(p, price, (Vector2)go.transform.position));   // 合計金額の近く(出していなければ商品のそば)に赤で出す
             }
             RemoveProduct(p, go);
             lastEvent = $"{p.name}の {go.name} が袋から落ちた -¥{price}(合計 ¥{p.total})";
@@ -463,8 +463,25 @@ public partial class TwoPlayerShop2D
     }
 
     // 合計金額が減ったとき、「-¥金額」を合計金額のすぐ右に赤で出して、上へ浮かびながら消す(袋が揺れても一緒に動く)
-    System.Collections.IEnumerator MinusPopup(Player p, int price)
+    // 合計金額を出していないとき(Show Bag Total OFF)は、商品のそば(at。無ければ袋の口の上)に出す(「+¥」と同じように浮かんで消える)
+    System.Collections.IEnumerator MinusPopup(Player p, int price, Vector2? at = null)
     {
+        if (!showBagTotal)
+        {
+            Vector2 pos = at ?? new Vector2(bagX, BagFloorY + bagHeight);
+            var lbl = MakeText("MinusPopup", null, p.layer, $"-¥{price}", new Color(1f, 0.25f, 0.2f), 1002);
+            SetTextSize(lbl, HudTextSize);
+            var col = lbl.color;
+            for (float time = 0f; time < pricePopupTime; time += Time.deltaTime)
+            {
+                float k = time / Mathf.Max(0.05f, pricePopupTime);
+                lbl.transform.position = new Vector3(pos.x, pos.y + 1f + k, 0f);
+                lbl.color = new Color(col.r, col.g, col.b, 1f - k);
+                yield return null;
+            }
+            Destroy(lbl.gameObject);
+            yield break;
+        }
         var total = p.bag.totalLabel;
         var label = MakeText("MinusPopup", total.transform.parent, p.layer, $"-¥{price}", new Color(1f, 0.25f, 0.2f), 1002);
         SetTextSize(label, HudTextSize);

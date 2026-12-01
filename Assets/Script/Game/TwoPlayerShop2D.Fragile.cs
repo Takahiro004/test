@@ -33,7 +33,7 @@ public partial class TwoPlayerShop2D
             priceOf.TryGetValue(go, out int price);
             p.total -= price;
             p.bag.totalLabel.text = $"¥{p.total}";
-            StartCoroutine(MinusPopup(p, price));
+            StartCoroutine(MinusPopup(p, price, (Vector2)go.transform.position));
             StartCoroutine(Popup(p.layer, (Vector2)go.transform.position + Vector2.up * 0.5f, "割れた！", new Color(1f, 0.9f, 0.6f), 0.06f));
             RemoveProduct(p, go);
             lastEvent = $"{p.name}の {go.name} が重さで割れた -¥{price}(合計 ¥{p.total})";
