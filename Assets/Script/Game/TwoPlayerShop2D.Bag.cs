@@ -282,8 +282,9 @@ public partial class TwoPlayerShop2D
     }
 
     // 袋の外に落ちた商品を消す
-    //  - 床に着いた商品(袋に入らなかったもの、袋からこぼれたもの)
-    //  - 袋に入らないまま、ふちや他の商品の上で止まった商品
+    //  - 床(机)に着いた商品(袋に入らなかったもの、袋からこぼれたもの)
+    //  - removeOnlyOnDesk が OFF のときだけ: 袋に入らないまま、ふちや他の商品の上で止まった商品も消す
+    //    (2026-12-01 プログラマー: 机に落ちる以外は消えなくていい → 初めは ON)
     // 袋からこぼれても合計は減らさない
     void RemoveOutsideBag(Player p)
     {
@@ -291,7 +292,7 @@ public partial class TwoPlayerShop2D
         {
             var go = p.dropped[i];
             bool remove = TouchesFloor(go);
-            if (!remove)
+            if (!remove && !removeOnlyOnDesk)
             {
                 var rb = go.GetComponent<Rigidbody2D>();
                 bool stopped = rb == null || rb.linearVelocity.sqrMagnitude < 0.01f;
@@ -305,7 +306,7 @@ public partial class TwoPlayerShop2D
             RemoveProduct(p, go);
         }
 
-        // 袋に入ったあと、袋から出て場外に落ちた商品(床に着いた / 袋の左右の外で止まった / 下へ抜けた)
+        // 袋に入ったあと、袋から出て場外に落ちた商品(床に着いた / 下へ抜けた / removeOnlyOnDesk が OFF なら袋の左右の外で止まった)
         // → 消して、その金額を合計から引く。袋の上に積み上がっただけ(袋の幅の中)なら消さない
         float t = bagWallThickness;
         float left = BagHitX - BagHitWidth / 2f + t, right = BagHitX + BagHitWidth / 2f - t;   // 当たり判定の袋の内側
@@ -318,7 +319,7 @@ public partial class TwoPlayerShop2D
             bool outside = c.x < left || c.x > right;
             // 袋の幅の中にある商品は消さない(積み重なって底にめり込み、床に触れても、袋の中は袋の中)
             bool remove = (outside && TouchesFloor(go)) || c.y < floorY - 3f;
-            if (!remove)
+            if (!remove && !removeOnlyOnDesk)   // 袋の外で止まっただけでは消さない(机に落ちたら消す)
             {
                 var rb = go.GetComponent<Rigidbody2D>();
                 bool stopped = rb == null || rb.linearVelocity.sqrMagnitude < 0.01f;
