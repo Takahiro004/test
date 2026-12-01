@@ -257,28 +257,72 @@ public partial class TwoPlayerShop2D
             var go = p.dropped[i];
             if (go == null) { p.dropped.RemoveAt(i); continue; }
 
-            // 袋の幅の中で、袋の口より下なら「入った」(底に少しめり込んでいても入ったことにする)
             Vector2 c = go.transform.position;
-            if (c.x < left || c.x > right || c.y > top) continue;
+            if (bagZoneCount)
+            {
+                // 袋の幅の範囲(上へずっと伸びる)で、止まったら「入った」(袋の口より上に積んだ商品も入る。落ちている途中は数えない)
+                var rb = go.GetComponent<Rigidbody2D>();
+                bool still = rb == null || rb.linearVelocity.sqrMagnitude < 0.04f;
+                zoneRest.TryGetValue(go, out float rest);
+                rest = still && InBagZone(c, 0f) ? rest + Time.deltaTime : 0f;
+                zoneRest[go] = rest;
+                bool inside = InBagZone(c, 0f) && (rest >= bagZoneRestTime || (c.x >= left && c.x <= right && c.y <= top));
+                if (!inside) continue;
+            }
+            // 袋の幅の中で、袋の口より下なら「入った」(底に少しめり込んでいても入ったことにする)
+            else if (c.x < left || c.x > right || c.y > top) continue;
 
             p.dropped.RemoveAt(i);
             p.inBag.Add(go);
             stoppedTime.Remove(go);
-            priceOf.TryGetValue(go, out int price);
-            price = BagPrice(p, price);   // 献立が完成していたら倍(TwoPlayerShop2D.Menu.cs)
+            zoneRest.Remove(go);
+            // 金額はいつも元の値段から(出たり入ったりしても、献立の倍が重ならないように)
+            if (!basePriceOf.TryGetValue(go, out int basePrice)) { priceOf.TryGetValue(go, out basePrice); basePriceOf[go] = basePrice; }
+            int price = BagPrice(p, basePrice);   // 献立が完成していたら倍(TwoPlayerShop2D.Menu.cs)
             priceOf[go] = price;          // こぼれたときに引く金額も、袋に入ったときの金額にする
             p.total += price;
             p.bag.totalLabel.text = $"¥{p.total}";
             if (showPricePopup) StartCoroutine(PricePopup(p, c, price, infoOf.TryGetValue(go, out var bagInfo) ? bagInfo.name : go.name));
             CheckMenuMission(p);          // 献立の食材がそろったか
-            p.kickChargeCount++;          // キックのため(TwoPlayerShop2D.Kick.cs)
+            if (countedOnce.Add(go)) p.kickChargeCount++;   // キックのため(TwoPlayerShop2D.Kick.cs。同じ商品は1回だけ)
 
             lastEvent = $"{p.name}の袋に {go.name} が入った +¥{price}(合計 ¥{p.total})";
             Debug.Log($"[Shop2D] {lastEvent}");
         }
 
+        // 袋の幅の範囲から出た商品は、金額を引いて「まだ入っていない」に戻す(また入れば足す)
+        if (bagZoneCount)
+            for (int i = p.inBag.Count - 1; i >= 0; i--)
+            {
+                var go = p.inBag[i];
+                if (go == null) continue;
+                Vector2 c = go.transform.position;
+                if (InBagZone(c, bagZoneMargin)) continue;
+                p.inBag.RemoveAt(i);
+                p.dropped.Add(go);
+                priceOf.TryGetValue(go, out int price);
+                p.total -= price;
+                p.bag.totalLabel.text = $"¥{p.total}";
+                StartCoroutine(MinusPopup(p, price));
+                lastEvent = $"{p.name}の {go.name} が袋の外へ出た -¥{price}(合計 ¥{p.total})";
+                Debug.Log($"[Shop2D] {lastEvent}");
+            }
+
         if (removeOutsideBag) RemoveOutsideBag(p);
         CheckFragile(p);   // 割れる商品(TwoPlayerShop2D.Fragile.cs)
+    }
+
+    readonly Dictionary<GameObject, float> zoneRest = new Dictionary<GameObject, float>();   // 袋の幅の範囲で止まっている秒数
+    readonly Dictionary<GameObject, int> basePriceOf = new Dictionary<GameObject, int>();     // 献立の倍をかける前の値段
+    readonly HashSet<GameObject> countedOnce = new HashSet<GameObject>();                      // 一度でも袋に入った商品(キックのため)
+
+    // 袋の幅の範囲(袋の絵の幅。上へはずっと伸びる・下は袋の底まで)に入っているか。margin だけ外側までゆるす(出入りのガタガタ防ぎ)
+    bool InBagZone(Vector2 c, float margin)
+    {
+        if (c.y < BagFloorY - 0.5f) return false;
+        float cx = bagSprite != null ? bagX + bagSpriteOffset.x : BagHitX;
+        float half = (bagSprite != null ? bagWidth * Mathf.Max(0.01f, bagSpriteScale.x) : BagHitWidth) / 2f + margin;
+        return c.x >= cx - half && c.x <= cx + half;
     }
 
     // 袋の外に落ちた商品を消す
