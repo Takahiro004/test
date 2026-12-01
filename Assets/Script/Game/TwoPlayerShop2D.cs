@@ -249,6 +249,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float gameTime = 120f;
     [Tooltip("エントリー画面: 2人そろってから始まるまでのカウントダウンの秒数")]
     public float entryCountdown = 3f;
+    [Tooltip("2人そろったら、カウントダウンの前に、棚の画面の真ん中に大きく献立の紙を出す秒数(0 で出さない)。献立ミッションが OFF のときは出さない")]
+    public float menuRevealTime = 5f;
     [Tooltip("エントリー画面: 棚の画面に出すゲーム名")]
     public string entryTitle = "詰め放題バトル";
     [Tooltip("残りがこの秒数以下になったら、時間の文字を赤くする")]

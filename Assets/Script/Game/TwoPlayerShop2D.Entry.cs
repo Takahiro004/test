@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 //  - 1P/2P の画面: 自分の参加の状態 / 棚の画面: ゲーム名と2人の状態
 public partial class TwoPlayerShop2D
 {
-    int entryPhase = -1;                       // -1: まだ / 0: 終わった(ゲーム中) / 1: 参加を待っている / 2: カウントダウン中
+    int entryPhase = -1;                       // -1: まだ / 0: 終わった(ゲーム中) / 1: 参加を待っている / 2: カウントダウン中 / 3: 献立の紙を出している(カウントダウンの前)
     readonly bool[] entryReady = new bool[2];
     float entryCountdownLeft;
     GameObject entryRoot;
@@ -35,6 +35,20 @@ public partial class TwoPlayerShop2D
             if (entryReady[0] && entryReady[1])
             {
                 SaveEntryPads();
+                // カウントダウンの前に、棚の画面の真ん中に大きく献立の紙を出す(TwoPlayerShop2D.EntryMenu.cs)
+                if (StartMenuReveal()) entryPhase = 3;
+                else
+                {
+                    entryPhase = 2;
+                    entryCountdownLeft = Mathf.Max(0f, entryCountdown);
+                }
+            }
+        }
+        else if (entryPhase == 3)
+        {
+            // 献立の紙を出している(menuRevealTime 秒)。終わったらカウントダウン
+            if (UpdateMenuReveal())
+            {
                 entryPhase = 2;
                 entryCountdownLeft = Mathf.Max(0f, entryCountdown);
             }
@@ -132,8 +146,22 @@ public partial class TwoPlayerShop2D
     void RefreshEntryTexts()
     {
         if (entryRoot == null) return;
+        if (entryPhase == 3)
+        {
+            // 献立の紙を出している間: 棚の画面の文字は消す・1P/2P の画面は「献立をチェック！」
+            entryShopTitle.gameObject.SetActive(false);
+            entryShopStatus.gameObject.SetActive(false);
+            for (int i = 0; i < 2; i++)
+            {
+                entryPlayerText[i].gameObject.SetActive(true);
+                entryPlayerText[i].text = "献立をチェック！";
+                entryPlayerText[i].color = new Color(1f, 0.9f, 0.4f);
+            }
+            return;
+        }
         if (entryPhase == 2)
         {
+            entryShopStatus.gameObject.SetActive(true);
             // カウントダウンは棚の画面だけに、大きく出す(1P/2P の画面の文字は消す)
             entryShopTitle.gameObject.SetActive(false);
             entryShopStatus.text = Mathf.CeilToInt(entryCountdownLeft).ToString();
