@@ -77,6 +77,7 @@ public partial class TwoPlayerShop2D
         // 範囲の横幅に収まるように縮める(真ん中のまま)
         float fit = Mathf.Min(1f, PlayerViewSize().x / (ClashBarWidth + 2f));
         t.localScale = new Vector3(fit, fit, 1f);
+        t.position = new Vector3(0f, CameraYOf(p), 0f);   // 画面の真ん中(積み上げ・持ち上げでカメラが上がっても。UpdateKick で毎フレーム合わせる)
 
         p.kick = k;
         lastEvent = $"{p.name}がキックのかまえ";
@@ -99,6 +100,7 @@ public partial class TwoPlayerShop2D
         if (p.kick == null) return;
 
         var k = p.kick;
+        k.root.transform.position = new Vector3(0f, CameraYOf(p), 0f);   // いつも画面の真ん中(カメラが上がっても)
         k.time += Time.deltaTime;
         k.value = Mathf.PingPong((k.time + k.offset) * kickGaugeSpeed * 2f, 1f);
         SetGaugeFill(k.fill, 0f, ClashBarWidth * k.value);
@@ -114,7 +116,7 @@ public partial class TwoPlayerShop2D
 
         int score = Mathf.RoundToInt(power * 100);
         bool perfect = power >= kickPerfect;
-        StartCoroutine(Popup(p.layer, new Vector2(0f, 0.5f), perfect ? $"パーフェクト！！ {score}" : $"キック {score}",
+        StartCoroutine(Popup(p.layer, new Vector2(0f, 0.5f + CameraYOf(p)), perfect ? $"パーフェクト！！ {score}" : $"キック {score}",
             perfect ? new Color(1f, 0.85f, 0.2f) : Color.white, 0.12f));
 
         var target = p == p1 ? p2 : p1;
