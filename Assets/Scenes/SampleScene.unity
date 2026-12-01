@@ -1004,10 +1004,17 @@ MonoBehaviour:
   grannyRustleTextColor: {r: 1, g: 0.95, b: 0.4, a: 1}
   grannyRustleTextSize: 1.6
   stackCamera: 1
-  stackCameraLine: 0.6
-  stackCameraLineVisible: 1
+  stackCameraLine: 0.8
+  stackCameraLineVisible: 0
   stackCameraLineColor: {r: 1, g: 0.9, b: 0.1, a: 0.9}
   stackCameraSpeed: 3
+  stackCameraOnlyWhileAway: 0
+  stackCameraRestTime: 0.5
+  stackCameraOnce: 1
+  stackCameraRise: 0.2
+  stackCameraStep: 2
+  stackCameraGoDown: 0
+  stackCameraDownMargin: 1
   stackCameraMaxShift: 20
   cyberTheme: 0
   cyberCode: 2077
