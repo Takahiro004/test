@@ -21,6 +21,10 @@ public partial class TwoPlayerShop2D
 
     readonly System.Collections.Generic.Dictionary<GameObject, float> stackRestTime = new System.Collections.Generic.Dictionary<GameObject, float>();
 
+    // 袋の絵(奥の袋の絵)の上のはしの高さ(ゲームの位置)。絵が無ければ当たり判定の袋の口
+    float BagLookTop()
+        => bagSprite != null ? BagFloorY + bagHeight * Mathf.Max(0.01f, bagSpriteScale.y) + bagSpriteOffset.y : BagHitFloorY + BagHitHeight;
+
     // LateUpdate から毎フレーム(カメラを合わせる FitPlayerCameras の前)
     void UpdateStackCamera()
     {
@@ -40,19 +44,26 @@ public partial class TwoPlayerShop2D
                 // 山の高さは、stackCameraRestTime 秒止まったままの商品だけで測る。
                 // (袋に入ったことになるのは袋の口より下に来た瞬間なので、落ちている途中・跳ねている商品も inBag にある。
                 //  それで測ると、積んでいないのに線を超えてカメラが動いた)
-                float top = float.MinValue;
-                foreach (var go in p.inBag)
+                // 袋の左半分・右半分それぞれの、いちばん高い所を測る(袋に入った商品と、袋の絵の中で止まっている商品)
+                float leftTop = float.MinValue, rightTop = float.MinValue;
+                float midX = BagHitX;
+                void Measure(GameObject go)
                 {
-                    if (go == null) continue;
                     var rb = go.GetComponent<Rigidbody2D>();
                     bool still = rb == null || rb.linearVelocity.sqrMagnitude < 0.04f;
                     stackRestTime.TryGetValue(go, out float rest);
                     rest = still ? rest + Time.deltaTime : 0f;
                     stackRestTime[go] = rest;
-                    if (rest < stackCameraRestTime) continue;
-                    if (ShapeRect(go, out Rect r)) top = Mathf.Max(top, r.yMax);
+                    if (rest < stackCameraRestTime || !ShapeRect(go, out Rect r)) return;
+                    if (r.center.x < midX) leftTop = Mathf.Max(leftTop, r.yMax); else rightTop = Mathf.Max(rightTop, r.yMax);
                 }
-                float need = top > float.MinValue ? Mathf.Clamp(top - lineY, 0f, Mathf.Max(0f, stackCameraMaxShift)) : 0f;
+                foreach (var go in p.inBag) if (go != null) Measure(go);
+                foreach (var go in p.dropped) if (go != null && go != p.held && InsideBagLook(go.transform.position)) Measure(go);
+                // 山の高さ: stackCameraBothSides(初め ON)なら、左右の低いほう(片方だけ高く積んでも上げない)。OFF なら高いほう
+                float top = stackCameraBothSides ? Mathf.Min(leftTop, rightTop) : Mathf.Max(leftTop, rightTop);
+                // stackCameraFromBagTop(初め ON)なら、山が袋の絵の上のはしを超えるまでは上げない(袋の中に詰めているうちは動かさない)
+                bool overBag = !stackCameraFromBagTop || top > BagLookTop();
+                float need = top > float.MinValue && overBag ? Mathf.Clamp(top - lineY, 0f, Mathf.Max(0f, stackCameraMaxShift)) : 0f;
                 // 上げるのは線を超えたときだけ。一度に stackCameraStep だけ余分に上げて、そのあとはしばらく動かさない(いちいち動かさない)。
                 // 下げるのは stackCameraGoDown が ON のときだけ(線より stackCameraDownMargin 以上低くなってから)
                 // stackCameraOnce(初め ON)なら、上げるのは1回だけ(一度上がったら、それ以上は上げない)
