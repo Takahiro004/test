@@ -52,7 +52,8 @@ public partial class TwoPlayerShop2D
                 float need = top > float.MinValue ? Mathf.Clamp(top - lineY, 0f, Mathf.Max(0f, stackCameraMaxShift)) : 0f;
                 // 上げるのは線を超えたときだけ。一度に stackCameraStep だけ余分に上げて、そのあとはしばらく動かさない(いちいち動かさない)。
                 // 下げるのは stackCameraGoDown が ON のときだけ(線より stackCameraDownMargin 以上低くなってから)
-                if (need > p.stackTarget) p.stackTarget = Mathf.Min(need + Mathf.Max(0f, stackCameraStep), Mathf.Max(0f, stackCameraMaxShift));
+                // stackCameraOnce(初め ON)なら、上げるのは1回だけ(一度上がったら、それ以上は上げない)
+                if (need > p.stackTarget && !(stackCameraOnce && p.stackTarget > 0f)) p.stackTarget = Mathf.Min(need + Mathf.Max(0f, stackCameraStep), Mathf.Max(0f, stackCameraMaxShift));
                 else if (stackCameraGoDown && need < p.stackTarget - Mathf.Max(0f, stackCameraStep) - Mathf.Max(0f, stackCameraDownMargin)) p.stackTarget = need;
             }
             p.stackShift = Mathf.MoveTowards(p.stackShift, p.stackTarget, Mathf.Max(0.1f, stackCameraSpeed) * Time.deltaTime);
