@@ -594,7 +594,9 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float stackCameraRestTime = 0.5f;
     [Tooltip("ON: カメラを上げるのは1回だけ(一度上がったら、それ以上積んでも上げない) / OFF: 山がまた Stack Camera Step だけ高くなったら、また上げる")]
     public bool stackCameraOnce = true;
-    [Tooltip("線を超えたとき、超えた分よりこれだけ多めに上げる(ゲームの長さ)。そのあとは、山がまたこの分だけ高くなるまで動かさない")]
+    [Tooltip("上がる高さ(画面の高さに対する割合。0.3 なら画面の3割ぶん上がる)。0 にすると、超えた分 + Stack Camera Step だけ上げる")]
+    [Range(0f, 1f)] public float stackCameraRise = 0.3f;
+    [Tooltip("Stack Camera Rise が 0 のとき: 線を超えたとき、超えた分よりこれだけ多めに上げる(ゲームの長さ)。そのあとは、山がまたこの分だけ高くなるまで動かさない")]
     public float stackCameraStep = 2f;
     [Tooltip("ON: 山が低くなったら(こぼれた・取られた)カメラを下げる / OFF: 一度上げたら下げない")]
     public bool stackCameraGoDown = false;
