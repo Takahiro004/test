@@ -588,6 +588,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Color stackCameraLineColor = new Color(1f, 0.9f, 0.1f, 0.9f);
     [Tooltip("カメラが上がる・下がる速さ(1秒あたりのゲームの長さ)")]
     public float stackCameraSpeed = 3f;
+    [Tooltip("ON: カメラを動かすのは、その人が棚で商品を選んでいる間だけ(袋の画面を操作している間・落とした直後は動かさない) / OFF: いつでも動かす")]
+    public bool stackCameraOnlyWhileAway = true;
+    [Tooltip("下げるのは、山のてっぺんが線よりこれだけ低くなってから(ゲームの長さ。少しの上下でガタガタしないように)")]
+    public float stackCameraDownMargin = 1f;
     [Tooltip("カメラを上げる量の最大(ゲームの長さ)")]
     public float stackCameraMaxShift = 20f;
 
@@ -1061,6 +1065,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         public Coroutine screenShakeRoutine;   // 自分の画面(カメラ)が揺れている処理
         public string completedMenu;     // 完成した献立の名前(献立ミッション。まだなら null)
         public float stackShift;         // 積み上げでカメラを上げた量(TwoPlayerShop2D.StackCamera.cs)
+        public float stackTarget;        // 上げたい量(棚で商品を選んでいる間に決める)
         public SpriteRenderer stackLine; // カメラが上がり始める線(確かめる用)
         public bool hasCameraBase;
         public Vector3 cameraBase;       // 揺れていないときのカメラの位置

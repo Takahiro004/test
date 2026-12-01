@@ -7,6 +7,8 @@ using UnityEngine;
 //  - UI(献立の帯・キックのゲージ・「LB: キック OK」・画面の枠)も、画面の中で同じ位置のまま(CameraYOf(p) を足して置く)
 //  - 袋・机・積んだ商品・袋の上の合計金額は、上げた分だけ画面の下へ下がって見える
 //  - 袋持ち上げターン(liftStarted)が始まったら、ゆっくり 0 に戻す(持ち上げのカメラの動き CameraFollowY を使う)
+//  - stackCameraOnlyWhileAway(初め ON)なら、その人が棚で商品を選んでいる間だけ動かす(落とすたびに動くと気持ち悪いため)。
+//    山の高さは止まっている商品だけで測り、下げるのは線より stackCameraDownMargin 以上低くなってから
 //  - stackCameraLineVisible を ON にすると、線を画面に出す(確かめる用)
 public partial class TwoPlayerShop2D
 {
@@ -25,15 +27,25 @@ public partial class TwoPlayerShop2D
         foreach (var p in new[] { p1, p2 })
         {
             if (p == null) continue;
-            float target = 0f;
-            if (stackCamera && !liftStarted && !InEntry)
+            if (!stackCamera || liftStarted || InEntry) p.stackTarget = 0f;
+            // 動かすのは、その人が棚で商品を選んでいる間だけ(袋の画面を操作している間は動かさない。落とすたびに動くと気持ち悪いため)
+            else if (!stackCameraOnlyWhileAway || (p.inShop && p.held == null))
             {
+                // 山の高さは、止まっている商品だけで測る(跳ねている・転がっている商品で、カメラがゆれないように)
                 float top = float.MinValue;
                 foreach (var go in p.inBag)
-                    if (go != null && ShapeRect(go, out Rect r)) top = Mathf.Max(top, r.yMax);
-                if (top > lineY) target = Mathf.Min(top - lineY, Mathf.Max(0f, stackCameraMaxShift));
+                {
+                    if (go == null) continue;
+                    var rb = go.GetComponent<Rigidbody2D>();
+                    if (rb != null && rb.linearVelocity.sqrMagnitude > 0.04f) continue;
+                    if (ShapeRect(go, out Rect r)) top = Mathf.Max(top, r.yMax);
+                }
+                float need = top > float.MinValue ? Mathf.Clamp(top - lineY, 0f, Mathf.Max(0f, stackCameraMaxShift)) : 0f;
+                // 上げるのは線を超えたとき。下げるのは、線より stackCameraDownMargin 以上低くなってから(少しの上下でガタガタしないように)
+                if (need > p.stackTarget) p.stackTarget = need;
+                else if (need < p.stackTarget - Mathf.Max(0f, stackCameraDownMargin)) p.stackTarget = need;
             }
-            p.stackShift = Mathf.MoveTowards(p.stackShift, target, Mathf.Max(0.1f, stackCameraSpeed) * Time.deltaTime);
+            p.stackShift = Mathf.MoveTowards(p.stackShift, p.stackTarget, Mathf.Max(0.1f, stackCameraSpeed) * Time.deltaTime);
 
             // 確かめる用の線(画面の中では同じ高さに見える)
             if (stackCameraLineVisible && p.stackLine == null)
