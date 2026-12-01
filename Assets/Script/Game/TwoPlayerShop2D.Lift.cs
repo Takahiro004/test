@@ -78,6 +78,8 @@ public partial class TwoPlayerShop2D
         float tearTime = Mathf.Min(Mathf.Max(0.01f, bagLiftTime) + Mathf.Max(0f, bagTearDelay), total - Time.fixedDeltaTime);
         // 裂けるアニメーションは、破れる時間に穴が開くように bagTearOpenTime 秒前から始める(TwoPlayerShop2D.BagModel.cs)
         float tearStartTime = Mathf.Max(0f, tearTime - Mathf.Max(0f, bagTearOpenTime));
+        // 高く積みすぎた袋は、持ち上げている間 左右にプルプル震える(袋の口より上に積んだ高さで強くなる)
+        float wobble1 = LiftWobbleAmount(p1), wobble2 = LiftWobbleAmount(p2);
         for (float time = 0f; time < total; time += Time.fixedDeltaTime)
         {
             float k = Mathf.Clamp01(time / Mathf.Max(0.01f, bagLiftTime));
@@ -95,8 +97,9 @@ public partial class TwoPlayerShop2D
                 if (TryTearBagOnLift(p1)) SetLiftBannerOf(p1, "袋が破れた…", new Color(1f, 0.3f, 0.25f));
                 if (TryTearBagOnLift(p2)) SetLiftBannerOf(p2, "袋が破れた…", new Color(1f, 0.3f, 0.25f));
             }
-            p1.bag.body.MovePosition(new Vector2(0f, liftHeight));
-            p2.bag.body.MovePosition(new Vector2(0f, liftHeight));
+            float shakeX = Mathf.Sin(time * Mathf.PI * 2f * Mathf.Max(0.1f, liftWobbleSpeed)) * Mathf.SmoothStep(0f, 1f, k);   // 持ち上がるほど強く
+            p1.bag.body.MovePosition(new Vector2(p1.bag.torn ? 0f : shakeX * wobble1, liftHeight));
+            p2.bag.body.MovePosition(new Vector2(p2.bag.torn ? 0f : -shakeX * wobble2, liftHeight));
             CheckSpill(p1);
             CheckSpill(p2);
             UpdateBagLook(p1, k);   // 重さで伸びる・震える(TwoPlayerShop2D.BagModel.cs)
@@ -179,6 +182,21 @@ public partial class TwoPlayerShop2D
     }
 
     // 持ち上げた袋の底より下へ落ちた商品は、こぼれたとして消し、合計から引く
+    // 高く積みすぎた袋の、持ち上げるときの左右の震えの幅(ゲームの長さ。震えないなら 0)。
+    // 袋の口(当たり判定の袋の上のはし)より上に積んだ高さが liftWobbleFrom を超えた分 x liftWobbleAmount(最大 liftWobbleMax)
+    float LiftWobbleAmount(Player p)
+    {
+        if (!liftWobble || p == null || p.bag == null) return 0f;
+        float top = float.MinValue;
+        foreach (var go in p.inBag) if (go != null && ShapeRect(go, out Rect r)) top = Mathf.Max(top, r.yMax);
+        foreach (var go in p.dropped) if (go != null && InsideBagLook(go.transform.position) && ShapeRect(go, out Rect r)) top = Mathf.Max(top, r.yMax);
+        if (top == float.MinValue) return 0f;
+        float over = top - (BagHitFloorY + BagHitHeight) - Mathf.Max(0f, liftWobbleFrom);
+        float amount = over > 0f ? Mathf.Min(over * Mathf.Max(0f, liftWobbleAmount), Mathf.Max(0f, liftWobbleMax)) : 0f;
+        if (amount > 0f) Debug.Log($"[Shop2D] {p.name}の袋は高く積みすぎ(袋の口より {over + liftWobbleFrom:0.0} 上) → 持ち上げるとき震える(幅 {amount:0.00})");
+        return amount;
+    }
+
     void CheckSpill(Player p)
     {
         float bottom = BagHitFloorY + liftHeight - 0.2f;   // 今の袋の底(少しめり込んでいても袋の中)

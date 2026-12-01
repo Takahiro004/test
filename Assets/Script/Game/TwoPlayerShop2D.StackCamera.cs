@@ -54,7 +54,14 @@ public partial class TwoPlayerShop2D
                 // 下げるのは stackCameraGoDown が ON のときだけ(線より stackCameraDownMargin 以上低くなってから)
                 // stackCameraOnce(初め ON)なら、上げるのは1回だけ(一度上がったら、それ以上は上げない)
                 // 上がる高さ: stackCameraRise(画面の高さの割合)が 0 より大きければ、いつもその高さだけ上げる。0 なら超えた分 + stackCameraStep
-                if (need > p.stackTarget && !(stackCameraOnce && p.stackTarget > 0f))
+                // stackCameraFollow(初め ON): 積み上げが進むごとに追従する(止まった山のてっぺんが、いつも線の高さに来るように上げる)。
+                // 1回だけ・決まった高さ(stackCameraOnce・stackCameraRise・stackCameraStep)は使わない
+                if (stackCameraFollow)
+                {
+                    if (need > p.stackTarget) p.stackTarget = need;
+                    else if (stackCameraGoDown && need < p.stackTarget - Mathf.Max(0f, stackCameraDownMargin)) p.stackTarget = need;
+                }
+                else if (need > p.stackTarget && !(stackCameraOnce && p.stackTarget > 0f))
                     p.stackTarget = Mathf.Min(stackCameraRise > 0f ? p.stackTarget + view.y * stackCameraRise : need + Mathf.Max(0f, stackCameraStep),
                                               Mathf.Max(0f, stackCameraMaxShift));
                 else if (stackCameraGoDown && need < p.stackTarget - Mathf.Max(0f, stackCameraStep) - Mathf.Max(0f, stackCameraDownMargin)) p.stackTarget = need;

@@ -596,7 +596,9 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool stackCameraOnlyWhileAway = false;
     [Tooltip("山の高さに数えるのは、この秒数止まったままの商品だけ(落ちている途中・跳ねている商品でカメラが動かないように)")]
     public float stackCameraRestTime = 0.5f;
-    [Tooltip("ON: カメラを上げるのは1回だけ(一度上がったら、それ以上積んでも上げない) / OFF: 山がまた Stack Camera Step だけ高くなったら、また上げる")]
+    [Tooltip("ON: 積み上げが進むごとにカメラも追従して上がる(止まった山のてっぺんが、いつも線の高さに来る。Stack Camera Once / Rise / Step は使わない) / OFF: 下の欄の決め方(1回だけ・決まった高さ)")]
+    public bool stackCameraFollow = true;
+    [Tooltip("Stack Camera Follow が OFF のとき: ON = カメラを上げるのは1回だけ(一度上がったら、それ以上積んでも上げない) / OFF: 山がまた Stack Camera Step だけ高くなったら、また上げる")]
     public bool stackCameraOnce = true;
     [Tooltip("上がる高さ(画面の高さに対する割合。0.3 なら画面の3割ぶん上がる)。0 にすると、超えた分 + Stack Camera Step だけ上げる")]
     [Range(0f, 1f)] public float stackCameraRise = 0.3f;
@@ -962,6 +964,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float bagLiftAnnounceTime = 1.5f;
     [Tooltip("持ち上げたまま耐える秒数(「耐えろ！ あと3」と数える)。耐えたら合計金額の結果発表へ")]
     public float bagLiftHoldTime = 3f;
+    [Tooltip("ON: 高く積みすぎた袋は、持ち上げている間 左右にプルプル震える(中の商品もゆれて、こぼれることがある)")]
+    public bool liftWobble = true;
+    [Tooltip("震え始める高さ: 袋の口(当たり判定の袋の上のはし)より、これだけ上まで積んだら(ゲームの長さ)")]
+    public float liftWobbleFrom = 0.5f;
+    [Tooltip("震えの幅: それより上に積んだ高さ 1 あたり(ゲームの長さ)。高く積むほど大きく震える")]
+    public float liftWobbleAmount = 0.06f;
+    [Tooltip("震えの幅の最大(ゲームの長さ)")]
+    public float liftWobbleMax = 0.25f;
+    [Tooltip("震える速さ(1秒に何往復)")]
+    public float liftWobbleSpeed = 9f;
     [Tooltip("袋持ち上げターンから、1P/2P の画面のカメラを持ち上げた袋(持ち手)と一緒に上へ動かす(机が映りすぎないように。結果発表のあいだも上がったまま)")]
     public bool bagLiftCameraFollow = true;
     [Tooltip("袋持ち上げターンから、1P/2P の画面のカメラを引いて広く映す倍率(1 なら引かない。1.5 なら 1.5 倍の範囲)。Auto Fit Player Screens が ON のときだけ")]
