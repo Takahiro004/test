@@ -253,16 +253,22 @@ public partial class TwoPlayerShop2D
     // 手をかざした商品にだけ値札を出す(priceTagOnHover。LateUpdate から毎フレーム)。
     // 棚の画面にカーソルがあるプレイヤー(1P・2P)の、カーソルの下にある棚の商品
     readonly HashSet<GameObject> hoveredProducts = new HashSet<GameObject>();
+    readonly GameObject[] hoveredBy = new GameObject[2];   // 1P・2P それぞれが手をかざしている棚の商品(献立の食材の枠にも使う。TwoPlayerShop2D.MenuHover.cs)
     void UpdatePriceTagHover()
     {
         hoveredProducts.Clear();
-        if (priceTagOnHover)
-            foreach (var p in new[] { p1, p2 })
+        for (int i = 0; i < 2; i++)
+        {
+            hoveredBy[i] = null;
+            var p = i == 0 ? p1 : p2;
+            if (p == null || !p.inShop || p.held != null || InEntry) continue;
+            var col = Physics2D.OverlapPoint(p.shopPos, 1 << layerShop);
+            if (col != null && products.TryGetValue(col, out var go) && slotOf.ContainsKey(go))
             {
-                if (p == null || !p.inShop || p.held != null) continue;
-                var col = Physics2D.OverlapPoint(p.shopPos, 1 << layerShop);
-                if (col != null && products.TryGetValue(col, out var go) && slotOf.ContainsKey(go)) hoveredProducts.Add(go);
+                hoveredBy[i] = go;
+                if (priceTagOnHover) hoveredProducts.Add(go);
             }
+        }
         foreach (var slot in slots)
         {
             if (slot.tag == null) continue;
