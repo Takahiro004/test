@@ -195,6 +195,12 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool removeOnlyOnDesk = true;
     [Tooltip("ON: 袋の絵の幅の中にある商品は、当たり判定の袋からはみ出して机に触れていても消さない(袋の絵の外の机に落ちたら消す) / OFF: 当たり判定の袋の外で机に触れたら消す")]
     public bool removeKeepInBagLook = true;
+    [Tooltip("ON: 袋の幅の範囲(袋の絵の幅。上へずっと伸びる)に入って止まったら金額を足し、範囲から出たら引く(袋の口より上に積んだ商品も数える) / OFF: 前のように、当たり判定の袋の口より下に入ったら足す")]
+    public bool bagZoneCount = true;
+    [Tooltip("袋の幅の範囲で、これだけの秒数止まったら入ったことにする(落ちている途中は数えない)")]
+    public float bagZoneRestTime = 0.3f;
+    [Tooltip("範囲から出たことにする、範囲の外側へのゆとり(ゲームの長さ。ふちでガタガタ出入りしないように)")]
+    public float bagZoneMargin = 0.15f;
     [Tooltip("レジ袋: 割れる商品(一覧の Fragile。たまご など)の上に重さが乗ると、割れて袋から消え、金額を合計から引く")]
     public bool breakFragile = true;
     [Tooltip("商品の重さ: 仮の重さを使う(名前から決めた適当な値。飲み物・魚・肉は重く、お菓子は軽い)。OFF なら商品の一覧の Weight を使う")]
