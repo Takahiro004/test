@@ -26,6 +26,9 @@ public partial class TwoPlayerShop2D
     {
         Vector2 view = PlayerViewSize();
         float lineY = -view.y / 2f + view.y * Mathf.Clamp01(stackCameraLine);   // カメラを上げていないときの、線の高さ(ゲームの位置)
+        // 線は、商品を持つカーソルの高さ(dropHeight)より stackCameraCursorGap(画面の高さの割合)以上は下にする
+        // (線がカーソルに近いと、山のてっぺんが持った商品とぶつかって置けなかった)
+        lineY = Mathf.Min(lineY, dropHeight - view.y * Mathf.Max(0f, stackCameraCursorGap));
         if (stackRestTime.Count > 300) stackRestTime.Clear();   // 消えた商品を忘れる(数えなおすだけ)
         foreach (var p in new[] { p1, p2 })
         {
@@ -58,7 +61,9 @@ public partial class TwoPlayerShop2D
                 // 1回だけ・決まった高さ(stackCameraOnce・stackCameraRise・stackCameraStep)は使わない
                 if (stackCameraFollow)
                 {
-                    if (need > p.stackTarget) p.stackTarget = need;
+                    // 少し多めに上げる(stackCameraFollowLead。画面の高さの割合)。1つ積むたびに少しずつ動くのを減らして、上に余裕を作る
+                    float lead = view.y * Mathf.Max(0f, stackCameraFollowLead);
+                    if (need > p.stackTarget) p.stackTarget = Mathf.Min(need + lead, Mathf.Max(0f, stackCameraMaxShift));
                     else if (stackCameraGoDown && need < p.stackTarget - Mathf.Max(0f, stackCameraDownMargin)) p.stackTarget = need;
                 }
                 else if (need > p.stackTarget && !(stackCameraOnce && p.stackTarget > 0f))
