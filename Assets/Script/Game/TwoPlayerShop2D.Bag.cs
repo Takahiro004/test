@@ -500,7 +500,7 @@ public partial class TwoPlayerShop2D
         Destroy(label.gameObject);
     }
 
-    // 合計金額・「+¥」・「LB: キック」などの文字の大きさ(textScale で変える)
+    // 合計金額・「+¥」・「X: キック」などの文字の大きさ(textScale で変える)
     float HudTextSize => 0.08f * Mathf.Max(0.1f, textScale);
 
     // ---------- 文字(フォント) ----------

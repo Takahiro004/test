@@ -18,7 +18,7 @@ using UnityEngine.Playables;
 // キックのため(kickCharge): 袋に商品を入れるたびにたまり、kickChargeItems 個で満タンになったら蹴れる。蹴ったら 0 に戻る(待ち時間 kickCooldown は使わない)。
 //  - 自分の画面の左上の足のマーク(kickIconSprite。空なら自動生成の足)がゲージ: 縁取り(kickIconOutlineColor・太さ kickIconOutlineWidth)と
 //    半透明の足(kickIconEmptyColor)の上に、たまった分だけ下から、色の段階(kickIconGradient。下 = 寒色 → 上 = 暖色)の足を重ねる。
-//    満タンになったらゲージを消して、その場所に「LB: キック OK」を出す。蹴ったら(0 に戻ったら)ゲージをまた出す
+//    満タンになったらゲージを消して、その場所に「X: キック OK」を出す。蹴ったら(0 に戻ったら)ゲージをまた出す
 //  - 大きさ kickIconSize・位置のずれ kickIconOffset
 //  - kickFootFromFront(初め ON。Kick Foot Extend に関係なく)なら、手前から奥へ蹴る: 蹴られた人の画面の下の、蹴った人の側の角
 //    (2P のキックは 1P の画面の右下・1P のキックは 2P の画面の左下。kickFrontCornerPosition)に足が出て、袋の蹴った人の側へ向かって、
@@ -72,7 +72,7 @@ public partial class TwoPlayerShop2D
         MakeGaugeFill(bar, "Perfect", ClashBarWidth - perfectW, perfectW, new Color(1f, 0.85f, 0.2f, 0.6f), 2003);
         k.fill = MakeGaugeFill(bar, "Fill", 0f, 0f, p.color, 2004).transform;
 
-        MakeText("Title", t, p.layer, "キック！ 最大でA（LBでやめる）", Color.white, 2006).transform.position = new Vector3(0f, 1.4f, 0f);
+        MakeText("Title", t, p.layer, "キック！ 最大でA（Xでやめる）", Color.white, 2006).transform.position = new Vector3(0f, 1.4f, 0f);
 
         // 範囲の横幅に収まるように縮める(真ん中のまま)
         float fit = Mathf.Min(1f, PlayerViewSize().x / (ClashBarWidth + 2f));
@@ -125,7 +125,7 @@ public partial class TwoPlayerShop2D
         Debug.Log($"[Shop2D] {lastEvent}");
     }
 
-    // 自分の画面に「LB: キック」/「キック あと○秒」を出す(キックのためが ON なら、足のマークのゲージと、満タンのときだけ右に「LB: キック OK」)
+    // 自分の画面に「X: キック」/「キック あと○秒」を出す(キックのためが ON なら、足のマークのゲージと、満タンのときだけ右に「X: キック OK」)
     void UpdateKickLabel(Player p)
     {
         if (!kickEnabled)
@@ -145,13 +145,13 @@ public partial class TwoPlayerShop2D
         p.kickLabel.anchor = TextAnchor.UpperLeft;
         p.kickLabel.alignment = TextAlignment.Left;
         p.kickLabel.transform.position = new Vector3(-view.x / 2f + 0.3f, view.y / 2f - 0.3f + CameraYOf(p), 0f);   // 画面の左上(カメラが上がっても同じ所)
-        p.kickLabel.text = p.kickCooldown > 0f ? $"キック あと{Mathf.CeilToInt(p.kickCooldown)}秒" : "LB: キック OK";
+        p.kickLabel.text = p.kickCooldown > 0f ? $"キック あと{Mathf.CeilToInt(p.kickCooldown)}秒" : "X: キック OK";
         p.kickLabel.color = p.kickCooldown > 0f ? new Color(1f, 1f, 1f, 0.5f) : new Color(1f, 0.95f, 0.3f);
     }
 
     // 足のマークのゲージ(左上)。縁取り(kickIconOutlineColor)・半透明の足(kickIconEmptyColor)の上に、
     // たまった分だけ下から、色が下 = 寒色 → 上 = 暖色(kickIconGradient)の足を重ねる。
-    // 満タンになったらゲージを消して「LB: キック OK」を出す。蹴ったら(0 に戻ったら)ゲージをまた出す
+    // 満タンになったらゲージを消して「X: キック OK」を出す。蹴ったら(0 に戻ったら)ゲージをまた出す
     void UpdateKickIcon(Player p)
     {
         int need = Mathf.Max(1, kickChargeItems);
@@ -168,7 +168,7 @@ public partial class TwoPlayerShop2D
             SetTextSize(p.kickLabel, HudTextSize);
             p.kickLabel.anchor = TextAnchor.UpperLeft;
             p.kickLabel.alignment = TextAlignment.Left;
-            p.kickLabel.text = "LB: キック OK";
+            p.kickLabel.text = "X: キック OK";
             p.kickLabel.color = new Color(1f, 0.95f, 0.3f);
             p.kickLabel.transform.position = topLeft;
             return;

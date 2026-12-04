@@ -8,7 +8,7 @@ using UnityEngine;
 //    位置は rotateHintOffset でずらす。矢印の太さは rotateHintThickness(変えたら絵を描き直す)
 //  - rotateHintSpin 度/秒で時計回りにゆっくり回す(0 なら止める)
 //  - 商品より手前(sortingOrder 1000。持ち運び中の商品は 999)に描く
-//  - 商品(と輪)の下に説明の文字 rotateHintText(「RBで回転」など)を出す。色 rotateHintTextColor・大きさ rotateHintTextSize・
+//  - 商品(と輪)の下に説明の文字 rotateHintLabel(「LB・RBで回転」など)を出す。色 rotateHintTextColor・大きさ rotateHintTextSize・
 //    上下のずれ rotateHintTextY。文字を空にすると出さない
 //  - LateUpdate から毎フレーム。再生中に変えてもすぐ反映
 public partial class TwoPlayerShop2D
@@ -84,7 +84,7 @@ public partial class TwoPlayerShop2D
     // 説明の文字(商品と輪の、下の端より少し下。回さない)
     void UpdateRotateHintLabel(Player p, RotateHintLook h, Vector3 c, float ringRadius)
     {
-        string text = rotateHintText ?? "";
+        string text = rotateHintLabel ?? "";
         float size = HudTextSize * 0.6f * Mathf.Max(0.1f, rotateHintTextSize);
         if (h.label != null && (h.labelText != text || !Mathf.Approximately(h.labelSize, size)))
         {

@@ -31,7 +31,7 @@ public class LayoutProfile
     public float productSize = 1.4f;
     [Tooltip("カーソル(手)の大きさ(縦横の長いほうの長さ)。再生前に決める")]
     public float cursorScale = 1.2f;
-    [Tooltip("合計金額・「+¥」「LB: キック」などの文字の大きさ")]
+    [Tooltip("合計金額・「+¥」「X: キック」などの文字の大きさ")]
     public float textScale = 2f;
 
     public static LayoutProfile PortraitDefault() => new LayoutProfile();

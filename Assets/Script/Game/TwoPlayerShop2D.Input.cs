@@ -60,11 +60,11 @@ public partial class TwoPlayerShop2D
         return k != null && k.spaceKey.wasPressedThisFrame;
     }
 
-    // キック: LBボタン(キーボード予備: 1P Q / 2P 右Shift)
+    // キック: Xボタン(キーボード予備: 1P Q / 2P 右Shift)。2026-12-04 プログラマー: LB は回転(反時計回り)にしたので X に
     bool Kick1PPressed()
     {
         var pad = PadOf(0);
-        if (pad != null && pad.leftShoulder.wasPressedThisFrame) return true;
+        if (pad != null && pad.buttonWest.wasPressedThisFrame) return true;
         var k = Kb;
         return k != null && k.qKey.wasPressedThisFrame;
     }
@@ -72,43 +72,31 @@ public partial class TwoPlayerShop2D
     bool Kick2PPressed()
     {
         var pad = PadOf(1);
-        if (pad != null && pad.leftShoulder.wasPressedThisFrame) return true;
+        if (pad != null && pad.buttonWest.wasPressedThisFrame) return true;
         var k = Kb;
         return k != null && k.rightShiftKey.wasPressedThisFrame;
     }
 
-    // 回す: RBボタン(キーボード予備: 1P E / 2P 右Ctrl)
-    bool Rotate1PPressed()
+    // 回す: RB = 時計回り(+1) / LB = 反時計回り(-1)。どちらも押していなければ 0
+    // (キーボード予備: 1P E 時計回り・R 反時計回り / 2P 右Ctrl 時計回り・右Alt 反時計回り)
+    int RotateDir(int playerIndex, bool held)
     {
-        var pad = PadOf(0);
-        if (pad != null && pad.rightShoulder.wasPressedThisFrame) return true;
+        int dir = 0;
+        var pad = PadOf(playerIndex);
+        if (pad != null)
+        {
+            if (held ? pad.rightShoulder.isPressed : pad.rightShoulder.wasPressedThisFrame) dir += 1;
+            if (held ? pad.leftShoulder.isPressed : pad.leftShoulder.wasPressedThisFrame) dir -= 1;
+        }
         var k = Kb;
-        return k != null && k.eKey.wasPressedThisFrame;
-    }
-
-    bool Rotate2PPressed()
-    {
-        var pad = PadOf(1);
-        if (pad != null && pad.rightShoulder.wasPressedThisFrame) return true;
-        var k = Kb;
-        return k != null && k.rightCtrlKey.wasPressedThisFrame;
-    }
-
-    // 回す(押しているあいだ): RBボタン(キーボード予備: 1P E / 2P 右Ctrl)
-    bool Rotate1PHeld()
-    {
-        var pad = PadOf(0);
-        if (pad != null && pad.rightShoulder.isPressed) return true;
-        var k = Kb;
-        return k != null && k.eKey.isPressed;
-    }
-
-    bool Rotate2PHeld()
-    {
-        var pad = PadOf(1);
-        if (pad != null && pad.rightShoulder.isPressed) return true;
-        var k = Kb;
-        return k != null && k.rightCtrlKey.isPressed;
+        if (k != null && dir == 0)
+        {
+            var cw = playerIndex == 0 ? k.eKey : k.rightCtrlKey;
+            var ccw = playerIndex == 0 ? k.rKey : k.rightAltKey;
+            if (held ? cw.isPressed : cw.wasPressedThisFrame) dir += 1;
+            if (held ? ccw.isPressed : ccw.wasPressedThisFrame) dir -= 1;
+        }
+        return dir;
     }
 
     bool Grab2PPressed()
