@@ -33,13 +33,20 @@ public partial class TwoPlayerShop2D
         public GameObject root;
         public Transform fill;
         public float time, value, offset;
+        public float introLeft;        // 「蹴れ！！」を出している残りの秒数(0 になったらゲージが動き始める)
+        public TextMesh intro;
     }
 
     static Sprite footSprite;
 
+    // X: ゲージを出す → (「蹴れ！！」のあと動き始めた)ゲージ中にもう一度 X で威力を決めて蹴る
     void ToggleKick(Player p)
     {
-        if (p.kick != null) { EndKickGauge(p); lastEvent = $"{p.name}がキックをやめた"; return; }
+        if (p.kick != null)
+        {
+            if (p.kick.introLeft <= 0f) LockKick(p);   // 「蹴れ！！」の間は押しても何もしない
+            return;
+        }
         if (!kickEnabled || !p.inShop || p.held != null || p.kickCooldown > 0f) return;
         if (kickCharge && p.kickChargeCount < Mathf.Max(1, kickChargeItems)) return;   // まだたまっていない
         StartKickGauge(p);
@@ -72,7 +79,16 @@ public partial class TwoPlayerShop2D
         MakeGaugeFill(bar, "Perfect", ClashBarWidth - perfectW, perfectW, new Color(1f, 0.85f, 0.2f, 0.6f), 2003);
         k.fill = MakeGaugeFill(bar, "Fill", 0f, 0f, p.color, 2004).transform;
 
-        MakeText("Title", t, p.layer, "キック！ 最大でA（Xでやめる）", Color.white, 2006).transform.position = new Vector3(0f, 1.4f, 0f);
+        MakeText("Title", t, p.layer, "キック！ 最大でX", Color.white, 2006).transform.position = new Vector3(0f, 1.4f, 0f);
+        // ゲージが動き始める前に、画面の真ん中に大きく「蹴れ！！」(kickIntroTime 秒)
+        k.introLeft = Mathf.Max(0f, kickIntroTime);
+        if (k.introLeft > 0f && !string.IsNullOrEmpty(kickIntroText))
+        {
+            k.intro = MakeText("Intro", t, p.layer, kickIntroText, new Color(1f, 0.35f, 0.2f), 2010);
+            k.intro.fontStyle = FontStyle.Bold;
+            SetTextSize(k.intro, FitSize(kickIntroText, PlayerViewSize().x * 0.8f, PlayerViewSize().y * 0.25f, 0.4f));
+            k.intro.transform.position = new Vector3(0f, 0.5f, -0.1f);   // 画面の真ん中(ゲージの上に重ねる)
+        }
 
         // 範囲の横幅に収まるように縮める(真ん中のまま)
         float fit = Mathf.Min(1f, PlayerViewSize().x / (ClashBarWidth + 2f));
@@ -101,6 +117,21 @@ public partial class TwoPlayerShop2D
 
         var k = p.kick;
         k.root.transform.position = new Vector3(0f, CameraYOf(p), 0f);   // いつも画面の真ん中(カメラが上がっても)
+        if (k.introLeft > 0f)
+        {
+            // 「蹴れ！！」の間は、ゲージは 0 のまま動かない。文字はぽんと出て、少しふるえる
+            float shown = Mathf.Max(0.01f, kickIntroTime) - k.introLeft;
+            k.introLeft -= Time.deltaTime;
+            if (k.intro != null)
+            {
+                float pop = shown < 0.2f ? Mathf.Lerp(1.6f, 1f, shown / 0.2f) : 1f;
+                k.intro.transform.localScale = Vector3.one * pop;
+                k.intro.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(shown * 40f) * 3f);
+                if (k.introLeft <= 0f) Destroy(k.intro.gameObject);
+            }
+            SetGaugeFill(k.fill, 0f, 0f);
+            return;
+        }
         k.time += Time.deltaTime;
         k.value = Mathf.PingPong((k.time + k.offset) * kickGaugeSpeed * 2f, 1f);
         SetGaugeFill(k.fill, 0f, ClashBarWidth * k.value);

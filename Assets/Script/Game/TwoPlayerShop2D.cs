@@ -884,6 +884,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float kickStrength = 1f;
     [Tooltip("キックのゲージが 0→最大→0 と往復する速さ(1秒あたりの往復回数)")]
     public float kickGaugeSpeed = 1.2f;
+    [Tooltip("ゲージが出てから動き始めるまで、画面の真ん中に「蹴れ！！」を出す秒数(0 ですぐ動く)")]
+    public float kickIntroTime = 1.5f;
+    [Tooltip("ゲージが動き始める前に出す文字")]
+    public string kickIntroText = "蹴れ！！";
     [Tooltip("ゲージがこれ以上で止めたら「パーフェクト!」(1が最大)")]
     [Range(0f, 1f)] public float kickPerfect = 0.95f;
     [Tooltip("1回蹴ってから、次に蹴れるまでの秒数(キックのため Kick Charge が OFF のときだけ)")]
@@ -1516,9 +1520,9 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         if (kick1) ToggleKick(p1);
         if (kick2) ToggleKick(p2);
 
-        // キックのゲージ中のAボタンは、威力を決めるのに使う
-        if (press1) { if (p1.kick != null) LockKick(p1); else PressAction(p1); }
-        if (press2) { if (p2.kick != null) LockKick(p2); else PressAction(p2); }
+        // キックのゲージ中は A を使わない(威力を決めるのは X。TwoPlayerShop2D.Kick.cs の ToggleKick)
+        if (press1 && p1.kick == null) PressAction(p1);
+        if (press2 && p2.kick == null) PressAction(p2);
 
         // RB: 時計回り / LB: 反時計回り に持っている商品を回す(押しているあいだ少しずつ。rotateHoldContinuous OFF なら押すたびに90度)
         if (rotateHoldContinuous)
