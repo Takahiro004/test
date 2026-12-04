@@ -116,7 +116,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Header("機能のON/OFF: 操作・画面(チェックを外すとその機能が止まる)")]
     [Tooltip("自分の画面: 商品を持っている間は横にだけ動く。OFFなら上下にも動ける")]
     public bool horizontalOnlyOnOwnScreen = true;
-    [Tooltip("自分の画面: 商品を持っている間、RB で回せる(キーボード予備: 1P E / 2P 右Ctrl)")]
+    [Tooltip("自分の画面: 商品を持っている間、RB で時計回り・LB で反時計回りに回せる(キーボード予備: 1P E・R / 2P 右Ctrl・右Alt)")]
     public bool rotateHeldProduct = true;
     [Tooltip("ON: RB を押しているあいだ少しずつ回る(Rotate Hold Speed) / OFF: 前のように押すたびに90度ずつ")]
     public bool rotateHoldContinuous = true;
@@ -219,7 +219,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool clashGaugeCentered = true;
     [Tooltip("掴み合い: 決着したら、勝った人の画面の真ん中に「勝ち」、負けた人の画面の真ん中に「負け」を大きく出す(秒数は Clash Win Lose Time)")]
     public bool showClashWinLose = true;
-    [Tooltip("キック: 棚を操作中(商品を持っていないとき)にLBでキックできる")]
+    [Tooltip("キック: 棚を操作中(商品を持っていないとき)にXでキックできる")]
     public bool kickEnabled = true;
     [Tooltip("キック: 袋に商品を入れてためる。Kick Charge Items 個で満タンになったら蹴れる(左上の足のマークがゲージ)。蹴ったら 0 に戻る。OFF なら今までどおり Kick Cooldown 秒ごとに蹴れる")]
     public bool kickCharge = true;
@@ -356,7 +356,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("目印の絵(空ならスクリプトで描いた矢印2本の輪)。白い絵を入れると Rotate Hint Color の色になる")]
     public Sprite rotateHintSprite;
     [Tooltip("商品の下に出す説明の文字(空なら出さない)。再生中に変えてもすぐ反映")]
-    public string rotateHintText = "RBで回転";
+    public string rotateHintLabel = "LB・RBで回転";   // 2026-12-04: LB でも回せるようにしたので、名前を変えて新しい文字にする(前の rotateHintText はシーンに「RBで回転」が残っていた)
     [Tooltip("説明の文字の色。再生中に変えてもすぐ反映")]
     public Color rotateHintTextColor = new Color(0.09f, 0.38f, 0.52f, 1f);
     [Tooltip("説明の文字の大きさ(1 でふつう)。再生中に変えてもすぐ反映")]
@@ -879,7 +879,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("真ん中にしないときのゲージの高さ(横の棚の画面。中心が0、下の端が-5。縦のときは画面の下)")]
     public float clashGaugeY = -3.6f;
 
-    [Header("キック(LBで蹴る)")]
+    [Header("キック(Xで蹴る)")]
     [Tooltip("蹴る強さ。袋の揺れ・跳ね・画面の揺れを全部まとめて何倍にするか(1 で今まで・2 で2倍・0.5 で半分)。細かく変えるときは下の Kick Shake Max などを使う。再生中に変えてもすぐ反映")]
     public float kickStrength = 1f;
     [Tooltip("キックのゲージが 0→最大→0 と往復する速さ(1秒あたりの往復回数)")]
@@ -1107,7 +1107,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         public Vector3 lastTakenShelfPos;
         public KickGauge kick;           // キックのゲージ中なら null 以外
         public float kickCooldown;       // 0より大きい間は蹴れない
-        public TextMesh kickLabel;       // 自分の画面の「LB: キック」表示
+        public TextMesh kickLabel;       // 自分の画面の「X: キック」表示
         public int kickChargeCount;      // キックのため: 袋に入れた商品の数(蹴ったら 0)
         public Transform kickIcon;       // 左上の足のマーク(ゲージ)
         public SpriteRenderer kickIconOutline, kickIconBack, kickIconFill;
@@ -1520,16 +1520,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         if (press1) { if (p1.kick != null) LockKick(p1); else PressAction(p1); }
         if (press2) { if (p2.kick != null) LockKick(p2); else PressAction(p2); }
 
-        // RB: 持っている商品を回す(押しているあいだ少しずつ。rotateHoldContinuous OFF なら押すたびに90度)
+        // RB: 時計回り / LB: 反時計回り に持っている商品を回す(押しているあいだ少しずつ。rotateHoldContinuous OFF なら押すたびに90度)
         if (rotateHoldContinuous)
         {
-            if (Rotate1PHeld()) RotateHeld(p1, rotateHoldSpeed * Time.deltaTime);
-            if (Rotate2PHeld()) RotateHeld(p2, rotateHoldSpeed * Time.deltaTime);
+            RotateHeld(p1, RotateDir(0, true) * rotateHoldSpeed * Time.deltaTime);
+            RotateHeld(p2, RotateDir(1, true) * rotateHoldSpeed * Time.deltaTime);
         }
         else
         {
-            if (Rotate1PPressed()) RotateHeld(p1, 90f);
-            if (Rotate2PPressed()) RotateHeld(p2, 90f);
+            RotateHeld(p1, RotateDir(0, false) * 90f);
+            RotateHeld(p2, RotateDir(1, false) * 90f);
         }
 
         UpdateKick(p1);
@@ -1706,7 +1706,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     // 自分の画面で持っている商品を、時計回りに degrees 度回す(離したあとも向きはそのまま)
     void RotateHeld(Player p, float degrees)
     {
-        if (!rotateHeldProduct || p.held == null || p.inShop) return;
+        if (!rotateHeldProduct || p.held == null || p.inShop || degrees == 0f) return;
         p.held.transform.Rotate(0f, 0f, -degrees);
         lastEvent = $"{p.name}が {p.held.name} を回した({Mathf.RoundToInt(p.held.transform.eulerAngles.z)}度)";
     }
