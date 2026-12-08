@@ -177,7 +177,9 @@ public partial class TwoPlayerShop2D
     {
         foreach (var r in renderers)
             foreach (var m in r.materials)   // この商品だけのマテリアル(元のマテリアルは変えない)
-                m.renderQueue = 3000;
+                // 透明なマテリアル(Surface Type = Transparent。元の順番が 2500 以上)は、同じ商品の中で後に描く(3001)。
+                // ふつうのマテリアルと同じ 3000 だと、透明な容器が中身より先に描かれて、中身が容器の手前に出て見えることがある
+                m.renderQueue = m.renderQueue > 2500 ? 3001 : 3000;
     }
 
     // 毎フレーム: モデルの描く順番を、親の SpriteRenderer(持ち運び中 999・袋に落とした順 など)に合わせる
