@@ -823,6 +823,7 @@ MonoBehaviour:
   bagCreakEnabled: 1
   gameTime: 120
   entryCountdown: 3
+  menuRevealTime: 5
   entryTitle: "\u8A70\u3081\u653E\u984C\u30D0\u30C8\u30EB"
   timerWarningTime: 10
   resultRestartDelay: 1.5
@@ -875,7 +876,7 @@ MonoBehaviour:
   rotateHintSpin: 45
   rotateHintOffset: {x: 0, y: 0}
   rotateHintSprite: {fileID: 0}
-  rotateHintText: "RB\u3067\u56DE\u8EE2"
+  rotateHintLabel: "LB\u30FBRB\u3067\u56DE\u8EE2"
   rotateHintTextColor: {r: 0.09, g: 0.38, b: 0.52, a: 1}
   rotateHintTextSize: 1
   rotateHintTextY: 0
@@ -1098,7 +1099,7 @@ MonoBehaviour:
     shape: 0
     sprite: {fileID: 0}
     size: 1.4
-    model: {fileID: 2579262722937850041, guid: 86c3bf2ce4713e74aa9f6f3ec6f01480, type: 3}
+    model: {fileID: 5031432657500377439, guid: 6ab3839d62b1b6a46acff9330ba16b20, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3058\u3083\u304C\u3044\u3082"
@@ -1109,9 +1110,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 1
-    sprite: {fileID: -1263654403126288904, guid: 5ed0b30784779ad4e9c987cd2a214587, type: 3}
+    sprite: {fileID: 0}
     size: 0.75
-    model: {fileID: 0}
+    model: {fileID: 4927253463338528047, guid: f83b8935749ad5d40b0378b8253b6816, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3084\u304D\u305D\u3070"
@@ -1148,9 +1149,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 4
-    sprite: {fileID: -1293721654909608452, guid: a166568d111c66e4ea766a08fadbc66b, type: 3}
+    sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 4939178163421448512, guid: 3a744356978428349a8870c833f0a06b, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3089\u3080\u306D"
@@ -1161,9 +1162,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 7
-    sprite: {fileID: -1965975140197723580, guid: 3b01b02420f198e479e6f4d1e13a206e, type: 3}
+    sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 659216845040333399, guid: 97f65dc0863773143baa520f337eb63b, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3044\u308F\u3057"
@@ -1176,7 +1177,7 @@ MonoBehaviour:
     shape: 2
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 8531633730231885367, guid: 94f6f3af4640e7043ac7b8736dc85934, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3042\u3044\u3059\u3070\u30FC"
@@ -1189,7 +1190,7 @@ MonoBehaviour:
     shape: 3
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 5305367537970599588, guid: bc74e538d58fa504e92c2ec6d2399268, type: 3}
+    model: {fileID: 6539084451966625696, guid: eb3f0116a8cf4d24dad7b0844411c78a, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3081\u304B\u3076"
@@ -1200,9 +1201,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 4
-    sprite: {fileID: 5315235228382663014, guid: cfc3ed48b1bdc254fb9f7b85985c3a86, type: 3}
+    sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 5507881621661220059, guid: 1f6d5b0980bd4384183b3a39b96e7c8e, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u30AB\u30C3\u30D7\u9EBA"
@@ -1241,7 +1242,7 @@ MonoBehaviour:
     shape: 6
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 6614286921671961871, guid: 84b0f32fc532f9a41a0b6b27f6c74ddf, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u304A\u3061\u3083"
@@ -1252,9 +1253,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 0
-    sprite: {fileID: 4906752080188445462, guid: 63a9b123e0c3b544e92edeed715ae5a3, type: 3}
+    sprite: {fileID: 0}
     size: 1.2
-    model: {fileID: 0}
+    model: {fileID: 8660590984100135477, guid: 625496dac95de1546881e73af2fe021f, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3070\u306A\u306A"
@@ -1267,7 +1268,7 @@ MonoBehaviour:
     shape: 5
     sprite: {fileID: 0}
     size: 1.4
-    model: {fileID: 5882146166323527522, guid: a964a0024cdd6d34b8d346175b871735, type: 3}
+    model: {fileID: 1752789027165487028, guid: 1047fcdfa0feb5e46a097cf66ed4bbb6, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u308A\u3093\u3054"
@@ -1293,7 +1294,7 @@ MonoBehaviour:
     shape: 5
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 3497661880722294818, guid: 492d59b740506494086bb01c4b392b14, type: 3}
+    model: {fileID: 5242616164448563262, guid: d0dd6561c88568f449c1b7fb9a9efa72, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u307D\u3066\u3061"
@@ -1343,9 +1344,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 4
-    sprite: {fileID: 7272636619451920036, guid: 77160bda02b35df41a788a1676783df1, type: 3}
+    sprite: {fileID: 0}
     size: 1.5
-    model: {fileID: 0}
+    model: {fileID: 6635336040157521101, guid: 968472320f32ef742925952fe19fbaed, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3076\u308D\u3063\u3053\u308A\u30FC"
@@ -1356,9 +1357,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 6
-    sprite: {fileID: 8433648495133754758, guid: 182ca6f0eb96da04cb3719d74416c8c6, type: 3}
+    sprite: {fileID: 0}
     size: 1.4
-    model: {fileID: 0}
+    model: {fileID: 3433874988713665502, guid: 33df4a7b7f46e2f4bb1c8aa5868545ff, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3053\u308D\u3063\u3051"
@@ -1384,7 +1385,7 @@ MonoBehaviour:
     shape: 4
     sprite: {fileID: 7301665489712622594, guid: 6e4c022ec2f953442975536618df5e43, type: 3}
     size: 1.6
-    model: {fileID: 0}
+    model: {fileID: 5405133290681307059, guid: bf0a52d0bfb1dbc44ae553042f9b1a50, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3061\u3087\u3053\u308C\u30FC\u3068"
@@ -1397,7 +1398,7 @@ MonoBehaviour:
     shape: 5
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 972297974029503436, guid: 928789e33dac22041865f94651712924, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3082\u306A\u304B"
@@ -1410,7 +1411,7 @@ MonoBehaviour:
     shape: 6
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 3241970113474378828, guid: 3a66b0b27a2e9294c9f144ed737b875d, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u304E\u3085\u3046\u306B\u3085\u3046"
@@ -1436,7 +1437,7 @@ MonoBehaviour:
     shape: 2
     sprite: {fileID: 0}
     size: 1.7
-    model: {fileID: 8599300373656053707, guid: be4996a9fed9159418c877804692a6da, type: 3}
+    model: {fileID: 5825247031675837619, guid: 7f7d670549d692f44acad0038426cf7d, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3079\u30FC\u3053\u3093"
@@ -1475,7 +1476,7 @@ MonoBehaviour:
     shape: 4
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 5514267614348488779, guid: 34beb006d7d180246b91e6834541790d, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3055\u3093\u307E"
@@ -1501,7 +1502,7 @@ MonoBehaviour:
     shape: 6
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 3091216093354746615, guid: f2e856c0c9dca2e49bde6e623c5f003c, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3081\u3093\u3064\u3086"
@@ -1527,7 +1528,7 @@ MonoBehaviour:
     shape: 2
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 1960108111990348593, guid: df6ce9e3032107a4b88eb8691c64bc43, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u304B\u3089\u3042\u3052"
@@ -1540,7 +1541,7 @@ MonoBehaviour:
     shape: 0
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 4033691634168635449, guid: 2ff12133386447640b367e38d6a247dd, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3068\u3093\u304B\u3064"
@@ -1579,7 +1580,7 @@ MonoBehaviour:
     shape: 7
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 1599142349528105992, guid: 0bbd48dc7dc79cc4192f29f4163353b8, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3070\u305F\u30FC"
@@ -1605,7 +1606,7 @@ MonoBehaviour:
     shape: 0
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 4447597914590208749, guid: a1591fb6c1629014188d9c94a8f489a8, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u308D\u30FC\u3059"
@@ -1722,7 +1723,7 @@ MonoBehaviour:
     shape: 7
     sprite: {fileID: 0}
     size: 1.3
-    model: {fileID: 113239210557073384, guid: 8b3831cc532b4d444a5b4b1b4e5fff66, type: 3}
+    model: {fileID: 7279261943978941597, guid: 5b049f3c01d577046803ee0e94014661, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u306D\u304E\u305F\u3093\u3057\u304A"
@@ -1748,7 +1749,7 @@ MonoBehaviour:
     shape: 1
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 3851199129449591006, guid: ec3a378c29195644d8017b99e9e41ee9, type: 3}
+    model: {fileID: 811244466040732658, guid: ba7611f4bc725a84d9cf107fbf2faa6d, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3055\u304F\u3089\u3093\u307C"
@@ -2006,6 +2007,8 @@ MonoBehaviour:
   clashGaugeY: -3.6
   kickStrength: 0.75
   kickGaugeSpeed: 1.2
+  kickIntroTime: 1.5
+  kickIntroText: "\u8E74\u308C\uFF01\uFF01"
   kickPerfect: 0.95
   kickCooldown: 3
   kickChargeItems: 5
