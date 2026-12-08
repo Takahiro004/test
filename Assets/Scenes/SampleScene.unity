@@ -1281,7 +1281,7 @@ MonoBehaviour:
     shape: 1
     sprite: {fileID: 0}
     size: 1.2
-    model: {fileID: 7090000081690452566, guid: 06fb90faaf9d6e84dbf735b921683aee, type: 3}
+    model: {fileID: 8767956114849536469, guid: f9eeb3cbc6fb07c4a9bc6d1b94498964, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3080\u304D\u3048\u3060\u307E\u3081"
@@ -1383,7 +1383,7 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 4
-    sprite: {fileID: 7301665489712622594, guid: 6e4c022ec2f953442975536618df5e43, type: 3}
+    sprite: {fileID: 0}
     size: 1.6
     model: {fileID: 5405133290681307059, guid: bf0a52d0bfb1dbc44ae553042f9b1a50, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
