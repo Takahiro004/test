@@ -700,7 +700,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
   switcher: {fileID: 0}
-  textFont: {fileID: 0}
+  textFont: {fileID: 12800000, guid: 0559c085bf29bb14e94a115ae822b7c7, type: 3}
   textResolution: 2
   textShadow: 0
   monitorMode: 1
