@@ -79,7 +79,7 @@ public partial class TwoPlayerShop2D
         {
             sr.sprite = l.halo;
             sr.transform.SetPositionAndRotation(l.haloIsModel ? tr.TransformPoint(l.haloCenter) : tr.position, tr.rotation);
-            sr.transform.localScale = l.haloIsModel ? Vector3.one * l.haloWidth : new Vector3(tr.lossyScale.x, tr.lossyScale.y, 1f);
+            sr.transform.localScale = l.haloIsModel ? Vector3.one * l.haloWidth * Mathf.Abs(tr.lossyScale.x) : new Vector3(tr.lossyScale.x, tr.lossyScale.y, 1f);
         }
         else
         {

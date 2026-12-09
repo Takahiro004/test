@@ -711,6 +711,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool shelfBigNoOverlap = true;
     [Tooltip("ON: マス(列)をやめて、段ごとに商品の幅に合わせて左から詰めて並べる(大きな商品は広く使う。空いた列ができない。背の高い商品の上は空ける) / OFF: 前のマスごとの置き方")]
     public bool shelfPacked = true;
+    [Tooltip("棚に並べるときだけ、商品をこの倍率で小さくする(袋の画面では表の大きさのまま。商品の大きさを実物のレジ袋に合わせると、棚には大きすぎるため)。再生中に変えたら、棚が回って並べ直したときから効く")]
+    [Range(0.2f, 1f)] public float shelfItemScale = 0.5f;
     [Tooltip("詰めて並べるとき: 商品どうしのすき間(小さいほど詰まる。余った幅は、すき間に少しずつ足す)")]
     public float shelfPackGap = 0.05f;
     [Tooltip("詰めて並べるとき: 1段に試す商品の数 = 列の数(Portrait Columns) x この値。大きいほどたくさん詰まる(入りきらない分は棚に出さない)")]
@@ -1260,6 +1262,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         //  - 3Dモデルの商品は Size を使わず、Model Size を使う(Size は画像・図形に合わせた値なので)
         float scale = info.model != null ? info.modelSize : info.size;
         if (scale > 0f) go.transform.localScale *= scale;
+        baseScaleOf[go] = go.transform.localScale;   // 袋の画面での大きさ(棚では shelfItemScale 倍。PutOnShelf)
         PutOnShelf(go, slot);   // 棚を出すときは板の上に乗せる
         RegisterProduct(go);
         slotOf[go] = slot;
@@ -1673,6 +1676,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         foreach (var c in cols) p.lastTakenBounds.Encapsulate(c.bounds);
 
         SetLayer(go, p.layer);
+        if (baseScaleOf.TryGetValue(go, out var baseScale)) go.transform.localScale = baseScale;   // 棚で小さくしていた分を戻す(袋の画面では実物の比べ方の大きさ)
         var sr = go.GetComponent<SpriteRenderer>();
         sr.color = originalColors[go];
         sr.sortingOrder = 999;   // 持ち運び中は手前に
