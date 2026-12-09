@@ -132,7 +132,7 @@ public partial class TwoPlayerShop2D
 
         var tr = go.transform;
         Vector3 center = l.haloIsModel ? tr.TransformPoint(l.haloCenter) : tr.position;
-        Vector3 baseScale = l.haloIsModel ? Vector3.one * l.haloWidth : new Vector3(tr.lossyScale.x, tr.lossyScale.y, 1f);
+        Vector3 baseScale = l.haloIsModel ? Vector3.one * l.haloWidth * Mathf.Abs(tr.lossyScale.x) : new Vector3(tr.lossyScale.x, tr.lossyScale.y, 1f);
         float height = l.radius * 2f;   // 商品の大きさ(昇る高さ・揺れの幅の目安)
         Color col = auraColor;
 
@@ -242,7 +242,8 @@ public partial class TwoPlayerShop2D
                     }
                     l.haloIsModel = true;
                     l.haloCenter = go.transform.InverseTransformPoint(center);
-                    l.haloWidth = unit;                                     // 光の絵の大きさ(絵の長さ 1 あたり)
+                    // 光の絵の大きさ(絵の長さ 1 あたり)。商品の大きさに対する割合で覚える(棚では小さく・袋の画面では大きくなるので)
+                    l.haloWidth = unit / Mathf.Max(0.0001f, Mathf.Abs(go.transform.lossyScale.x));
                     worldWidth = src.bounds.size.x * unit;
                 }
             }

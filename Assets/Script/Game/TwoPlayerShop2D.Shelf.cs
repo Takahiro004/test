@@ -104,8 +104,12 @@ public partial class TwoPlayerShop2D
     class ShelfPose { public float angle, dx, cellW, over; public bool messy, scatter, big; }
     readonly Dictionary<GameObject, ShelfPose> shelfPoses = new Dictionary<GameObject, ShelfPose>();
 
+    readonly Dictionary<GameObject, Vector3> baseScaleOf = new Dictionary<GameObject, Vector3>();   // 商品の、袋の画面での大きさ
+
     void PutOnShelf(GameObject go, ShelfSlot slot)
     {
+        // 棚では shelfItemScale 倍に小さくする(袋の画面に持っていくと TakeProduct で元に戻す)
+        if (baseScaleOf.TryGetValue(go, out var baseScale)) go.transform.localScale = baseScale * Mathf.Clamp(shelfItemScale, 0.05f, 1f);
         float cellW = ShelfArea().width / ShelfColumns;
         if (!shelfPoses.TryGetValue(go, out var pose) || Mathf.Abs(pose.cellW - cellW) > 0.001f || pose.messy != shelfMessy || pose.scatter != shelfMessyScatter)
         {
@@ -269,6 +273,7 @@ public partial class TwoPlayerShop2D
         if (go == null) return;
         if (slotOf.TryGetValue(go, out var slot) && slot.go == go) slot.go = null;
         slotOf.Remove(go);
+        baseScaleOf.Remove(go);
         foreach (var c in go.GetComponentsInChildren<Collider2D>()) products.Remove(c);
         originalColors.Remove(go);
         priceOf.Remove(go);
