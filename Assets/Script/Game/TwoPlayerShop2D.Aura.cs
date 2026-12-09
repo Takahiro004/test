@@ -224,9 +224,22 @@ public partial class TwoPlayerShop2D
                     // 撮った絵の中で、モデルが写っている所(透明でない所)を、ゲームのモデルの見た目の範囲にぴったり重ねる。
                     // (前は「撮った絵の真ん中 = モデルの真ん中」としていたが、カニのように撮った絵の中でモデルが真ん中からずれていると、
                     //  光が下にずれた)
-                    var vis = IconOpaqueBounds(src);
-                    float unit = Mathf.Max(b.size.x, b.size.y) / Mathf.Max(0.0001f, Mathf.Max(vis.size.x, vis.size.y));   // 絵の長さ 1 = ゲームの長さ unit
-                    Vector3 center = new Vector3(b.center.x - vis.center.x * unit, b.center.y - vis.center.y * unit, go.transform.position.z);
+                    // ふつうのモデル: 撮ったときの写し方そのまま(撮る範囲 = 見た目の範囲の真ん中から、縦横の長いほうの 1.08 倍。ModelIconSprite)。
+                    // (見えている所で合わせると、ブロッコリーのように見た目の範囲と色の付いた所がずれるモデルで、光がずれた)
+                    // 動くモデル(SkinnedMeshRenderer。カニなど)は見た目の範囲が正しくないことがあるので、前のように見えている所で合わせる
+                    float unit;
+                    Vector3 center;
+                    if (go.GetComponentInChildren<SkinnedMeshRenderer>() == null)
+                    {
+                        unit = Mathf.Max(b.extents.x, b.extents.y, 0.01f) * 1.08f * 2f;   // 絵の長さ 1(絵の全体) = ゲームの長さ unit
+                        center = new Vector3(b.center.x, b.center.y, go.transform.position.z);
+                    }
+                    else
+                    {
+                        var vis = IconOpaqueBounds(src);
+                        unit = Mathf.Max(b.size.x, b.size.y) / Mathf.Max(0.0001f, Mathf.Max(vis.size.x, vis.size.y));   // 絵の長さ 1 = ゲームの長さ unit
+                        center = new Vector3(b.center.x - vis.center.x * unit, b.center.y - vis.center.y * unit, go.transform.position.z);
+                    }
                     l.haloIsModel = true;
                     l.haloCenter = go.transform.InverseTransformPoint(center);
                     l.haloWidth = unit;                                     // 光の絵の大きさ(絵の長さ 1 あたり)

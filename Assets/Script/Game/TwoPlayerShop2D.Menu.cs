@@ -400,7 +400,7 @@ public partial class TwoPlayerShop2D
     // 3Dモデルの商品のアイコン: モデルを、ゲームと同じ向き(正面)から撮影して画像にする(モデルと向きごとに1回だけ)。
     // どのモデルも縦横の長いほうが画像の枠いっぱい(少しゆとり)に収まるので、アイコンの大きさがそろう。背景は透明
     const int ModelIconLayer = 31;     // 撮影するときだけ使うレイヤー(ほかのカメラには映らない)
-    const int ModelIconSize = 256;     // 撮影する画像の大きさ(ピクセル)
+    const int ModelIconSize = 512;     // 撮影する画像の大きさ(ピクセル。前は 256 で、献立のアイコンがガビガビに見えた)
     readonly Dictionary<string, Sprite> modelIcons = new Dictionary<string, Sprite>();
 
     Sprite ModelIconSprite(ProductInfo info)
@@ -463,14 +463,15 @@ public partial class TwoPlayerShop2D
     // カメラで撮って、読める画像にする(背景は透明)
     static Texture2D CaptureModelIcon(Camera cam)
     {
-        var rt = RenderTexture.GetTemporary(ModelIconSize, ModelIconSize, 24, RenderTextureFormat.ARGB32);
+        // ふちのギザギザを減らす: アンチエイリアス(8倍)で撮り、小さく表示してもきれいなようにミップマップを作る
+        var rt = RenderTexture.GetTemporary(ModelIconSize, ModelIconSize, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 8);
         cam.targetTexture = rt;
         cam.Render();
         var prev = RenderTexture.active;
         RenderTexture.active = rt;
-        var tex = new Texture2D(ModelIconSize, ModelIconSize, TextureFormat.RGBA32, false);
+        var tex = new Texture2D(ModelIconSize, ModelIconSize, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, anisoLevel = 4 };
         tex.ReadPixels(new Rect(0, 0, ModelIconSize, ModelIconSize), 0, 0);
-        tex.Apply();
+        tex.Apply(true);
         RenderTexture.active = prev;
         cam.targetTexture = null;
         RenderTexture.ReleaseTemporary(rt);
