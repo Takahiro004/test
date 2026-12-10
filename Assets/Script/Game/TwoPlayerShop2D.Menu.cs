@@ -431,12 +431,12 @@ public partial class TwoPlayerShop2D
         cam.transform.rotation = Quaternion.identity;
 
         var tex = CaptureModelIcon(cam);
-        // 何も写っていなかったら(面が裏向きで消える絵など)、反対側(奥)から撮り直す。左右は鏡にして正面と同じ向きにする
+        // 何も写っていなかったら(面が裏向きで消える絵など)、モデルのほうを縦の軸で半回転させて、同じ正面から撮り直す。左右は鏡にして正面と同じ向きにする
+        // (前はカメラを奥へ回して撮っていたので、光の当たっていない側が写って、アイコンが暗くなった)
         if (CountOpaque(tex) == 0)
         {
             Destroy(tex);
-            cam.transform.position = new Vector3(b.center.x, b.center.y, b.max.z + 10f);
-            cam.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            model.transform.RotateAround(b.center, Vector3.up, 180f);
             tex = CaptureModelIcon(cam);
             if (CountOpaque(tex) > 0) MirrorX(tex);
         }
