@@ -606,6 +606,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float stackCameraRestTime = 0.5f;
     [Tooltip("ON: 積み上げが進むごとにカメラも追従して上がる(止まった山のてっぺんが、いつも線の高さに来る。Stack Camera Once / Rise / Step は使わない) / OFF: 下の欄の決め方(1回だけ・決まった高さ)")]
     public bool stackCameraFollow = true;
+    [Tooltip("線を越えている割合で上げる: 袋の幅のこの割合(0.8 = 8割)以上が線を越えたらカメラを上げる(ネギを1本立てただけでは上がらない)。0 にすると前の決め方(いちばん高い所・左右の低いほう)")]
+    [Range(0f, 1f)] public float stackCameraCoverRatio = 0.8f;
     [Tooltip("ON: 積んだ商品が袋の絵の上のはしを超えるまでは、カメラを上げない(袋の中に詰めているうちは動かさない。袋の外まで積み上げたら上げる)")]
     public bool stackCameraFromBagTop = true;
     [Tooltip("ON: 積んだ商品のてっぺんが、商品を持つカーソル(袋の画面の手)より Stack Camera Cursor Gap だけ下まで来たら上げる(いつもカーソルの下に余裕がある。線・袋の絵の上のはし・左右の低いほうは使わない) / OFF: 線(Stack Camera Line)で決める")]
