@@ -600,6 +600,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool boxEventPauseTimer = true;
     [Tooltip("段ボールイベントのキックで、相手の袋と画面を揺らす強さ(いつものキックの何倍か。キックで袋が揺れることを伝えるため)")]
     public float boxEventShakeBoost = 2f;
+    [Tooltip("ON: 段ボールイベントの前は、キックの表示(足のマーク・ランプ)を出さず、キックもできない")]
+    public bool boxEventHideKickUntil = true;
+    [Tooltip("ON: 段ボールイベントの間、1P/2P の画面を暗くして、キックの表示のまわりだけ丸く明るくする")]
+    public bool boxEventSpotlight = true;
+    [Tooltip("暗くする濃さ(0〜1)")]
+    [Range(0f, 1f)] public float boxEventSpotlightDark = 0.75f;
+    [Tooltip("段ボールイベントの間、キックのゲージを 0 から1つずつためる間隔(秒。ゆっくりたまるのを見せる)")]
+    public float boxEventFillStep = 0.4f;
+    [Tooltip("ゲージが満タンになったら、それぞれの画面に出す文字")]
+    public string boxEventKickText = "Xボタンを押して蹴れ！";
 
     [Header("積み上げでカメラを上げる(袋の商品が線を超えたら、その人の袋の画面のカメラを上げる。手と UI は画面の同じ位置のまま)")]
     [Tooltip("ON: 袋に積んだ商品のてっぺんが線(Stack Camera Line)を超えたら、超えた分だけカメラを上げる(手のカーソルも一緒に上がるので、高い山の上から落とせる)")]
@@ -924,6 +934,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Gradient kickIconGradient = DefaultKickGradient();
     [Tooltip("ON: 足のマークのたまった所を1色(Kick Icon Fill Color)で塗る / OFF: 色の段階(Kick Icon Gradient)。再生中に変えてもすぐ反映")]
     public bool kickIconSingleColor = true;
+    [Tooltip("ON: 2P の足のマーク(キックのゲージ)とキックランプを、画面の右上に出す(1P は左上)")]
+    public bool kickIconRightFor2P = true;
     [Tooltip("ON: キックのゲージが満タンになったら、左上に目立つキックランプ(光るランプ・回る光の線・点滅)を出す。音も鳴る")]
     public bool kickLamp = true;
     [Tooltip("ON: キックランプを点滅させる / OFF: ずっと明るく光ったまま")]
@@ -1148,11 +1160,12 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         public float lastTakenTime;
         public Bounds lastTakenBounds;   // 取ったときの棚での範囲
         public Vector3 lastTakenShelfPos;
-        public KickGauge kick;
+        public KickGauge kick;           // キックのゲージ中なら null 以外
         public Transform kickLampRoot;   // キックランプ(TwoPlayerShop2D.KickLamp.cs)
         public SpriteRenderer kickLampGlow, kickLampRays, kickLampBody;
         public TextMesh kickLampText, kickLampHint;
-        public float kickLampTime = -1f; // 光ってからの秒数(消えているときは -1)           // キックのゲージ中なら null 以外
+        public float kickLampTime = -1f; // 光ってからの秒数(消えているときは -1)
+        public Vector3 kickIconCenter;   // 足のマークの真ん中(キックのチュートリアルで明るくする所)
         public float kickCooldown;       // 0より大きい間は蹴れない
         public TextMesh kickLabel;       // 自分の画面の「X: キック」表示
         public int kickChargeCount;      // キックのため: 袋に入れた商品の数(蹴ったら 0)

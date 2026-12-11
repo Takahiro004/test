@@ -49,6 +49,7 @@ public partial class TwoPlayerShop2D
             return;
         }
         if (!kickEnabled || !p.inShop || p.held != null || p.kickCooldown > 0f) return;
+        if (KickHiddenBeforeTutorial) return;   // キックのチュートリアルの前は蹴れない(TwoPlayerShop2D.BoxEvent.cs)
         if (kickCharge && p.kickChargeCount < Mathf.Max(1, kickChargeItems)) return;   // まだたまっていない
         StartKickGauge(p);
     }
@@ -193,10 +194,24 @@ public partial class TwoPlayerShop2D
         int have = Mathf.Clamp(p.kickChargeCount, 0, need);
         bool full = have >= need;
         Vector2 view = PlayerViewSize();
-        Vector3 topLeft = new Vector3(-view.x / 2f + 0.3f + kickIconOffset.x, view.y / 2f - 0.3f + kickIconOffset.y + CameraYOf(p), 0f);   // カメラが上がっても同じ所
+        // 1P は画面の左上、2P は右上(kickIconRightFor2P)。カメラが上がっても同じ所
+        bool right = p == p2 && kickIconRightFor2P;
+        float sx = right ? -1f : 1f;   // 角から内側へ向かう向き
+        Vector3 topLeft = new Vector3(right ? view.x / 2f - 0.3f - kickIconOffset.x : -view.x / 2f + 0.3f + kickIconOffset.x,
+                                      view.y / 2f - 0.3f + kickIconOffset.y + CameraYOf(p), 0f);
+
+        // キックのチュートリアル(段ボールイベント)の前は、キックの表示を出さない(TwoPlayerShop2D.BoxEvent.cs)
+        if (KickHiddenBeforeTutorial)
+        {
+            UpdateKickLamp(p, false, topLeft, sx);
+            p.kickLabel.gameObject.SetActive(false);
+            if (p.kickIcon != null) p.kickIcon.gameObject.SetActive(false);
+            return;
+        }
+        bool spot = BoxSpotlightOn(p);   // チュートリアルで、まわりを暗くしてキックの表示だけ明るくしている
 
         // 満タンになったら、目立つキックランプを出す(TwoPlayerShop2D.KickLamp.cs)
-        UpdateKickLamp(p, full && p.kick == null, topLeft);
+        UpdateKickLamp(p, full && p.kick == null, topLeft, sx, spot);
 
         // 満タン: ゲージを消して文字だけ(キックランプを出すときは、文字はランプの中に出すので消す)
         p.kickLabel.gameObject.SetActive(full && p.kick == null && !kickLamp);
@@ -204,8 +219,8 @@ public partial class TwoPlayerShop2D
         {
             if (p.kickIcon != null) p.kickIcon.gameObject.SetActive(false);
             SetTextSize(p.kickLabel, HudTextSize);
-            p.kickLabel.anchor = TextAnchor.UpperLeft;
-            p.kickLabel.alignment = TextAlignment.Left;
+            p.kickLabel.anchor = right ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
+            p.kickLabel.alignment = right ? TextAlignment.Right : TextAlignment.Left;
             p.kickLabel.text = "X: キック OK";
             p.kickLabel.color = new Color(1f, 0.95f, 0.3f);
             p.kickLabel.transform.position = topLeft;
@@ -227,7 +242,12 @@ public partial class TwoPlayerShop2D
 
         // 大きさ: 足の縦が kickIconSize(絵は足の縦が 1 になるように作ってある)。足の下の真ん中を基準に置く
         float hgt = Mathf.Max(0.05f, kickIconSize);
-        p.kickIcon.position = topLeft + new Vector3(look.aspect * hgt / 2f, -hgt, 0f);
+        p.kickIcon.position = topLeft + new Vector3(sx * look.aspect * hgt / 2f, -hgt, 0f);
+        p.kickIconCenter = p.kickIcon.position + new Vector3(0f, hgt / 2f, 0f);   // 足のマークの真ん中(チュートリアルで明るくする所)
+        // チュートリアルで暗くしている間は、暗い幕(3400)より手前に描く
+        p.kickIconOutline.sortingOrder = spot ? 3401 : 1499;
+        p.kickIconBack.sortingOrder = spot ? 3402 : 1500;
+        p.kickIconFill.sortingOrder = spot ? 3403 : 1501;
         p.kickIcon.localScale = new Vector3(hgt, hgt, 1f);
 
         p.kickIconOutline.sprite = look.outline;
