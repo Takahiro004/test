@@ -750,8 +750,8 @@ MonoBehaviour:
   bagX: 0
   bagWidth: 4
   bagHeight: 7.5
-  screenP1: 1
-  screenShop: 0
+  screenP1: 0
+  screenShop: 1
   screenP2: 2
   p1BackColor: {r: 0.45, g: 0.12, b: 0.12, a: 1}
   shopBackColor: {r: 0.12, g: 0.4, b: 0.15, a: 1}
