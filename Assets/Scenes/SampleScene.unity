@@ -1017,6 +1017,7 @@ MonoBehaviour:
   stackCameraOnlyWhileAway: 0
   stackCameraRestTime: 0.5
   stackCameraFollow: 1
+  stackCameraCoverRatio: 0.8
   stackCameraFromBagTop: 1
   stackCameraNearCursor: 1
   stackCameraBothSides: 1
@@ -1067,6 +1068,7 @@ MonoBehaviour:
   shelfMessyScatter: 1
   shelfBigNoOverlap: 1
   shelfPacked: 1
+  shelfItemScale: 0.5
   shelfPackGap: 0.05
   shelfPackCapacity: 3
   shelfMessyAngleMax: 180
@@ -1227,9 +1229,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 4
-    sprite: {fileID: 6149342204815154439, guid: e71a68e01f116cd47a4182603d6dec57, type: 3}
+    sprite: {fileID: 0}
     size: 1.5
-    model: {fileID: 0}
+    model: {fileID: 6777988688489316599, guid: cc1f9b3704bd0a6418e83df402661e7e, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3050\u307F"
