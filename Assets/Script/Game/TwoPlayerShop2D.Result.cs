@@ -67,6 +67,7 @@ public partial class TwoPlayerShop2D
             p.cursorShop.gameObject.SetActive(false);   // 棚の画面の手も消す(持ち上げ・結果発表の画面に手が残らないように)
             if (p.kickLabel != null) p.kickLabel.gameObject.SetActive(false);   // 「X: キック OK」も消す(もう蹴れない。カメラが上がると置いていかれるため)
             if (p.kickIcon != null) p.kickIcon.gameObject.SetActive(false);     // 左上の足のマークも
+            if (p.kickLampRoot != null) p.kickLampRoot.gameObject.SetActive(false);   // キックランプも
         }
     }
 
