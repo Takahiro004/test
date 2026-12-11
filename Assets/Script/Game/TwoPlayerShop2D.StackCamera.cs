@@ -88,6 +88,16 @@ public partial class TwoPlayerShop2D
                 // stackCameraFromBagTop なら、山が袋の絵の上のはしを超えるまでは上げない(袋の中に詰めているうちは動かさない)
                 bool overBag = !stackCameraFromBagTop || stackCameraNearCursor || top > BagLookTop();
                 float need = top > float.MinValue && overBag ? Mathf.Clamp(top - lineY, 0f, Mathf.Max(0f, stackCameraMaxShift)) : 0f;
+                // 商品を入れる高さ(手のカーソル)と重ならないように(stackCameraKeepClear。初め ON):
+                // いちばん高い所が、カーソルの高さから「持っている商品の半分の高さ + すき間」より上に来たら、割合に関係なく上げる
+                if (stackCameraKeepClear)
+                {
+                    float maxTop = Mathf.Max(leftTop, rightTop);
+                    float heldHalf = p.held != null && ShapeRect(p.held, out Rect hr) ? hr.height / 2f : 1f;
+                    float clear = Mathf.Max(view.y * Mathf.Max(0f, stackCameraCursorGap), heldHalf + Mathf.Max(0f, stackCameraClearMargin));
+                    float safeLine = dropHeight - clear;   // カメラを上げていないときの、山がここより上に来てはいけない高さ
+                    if (maxTop > float.MinValue) need = Mathf.Max(need, Mathf.Clamp(maxTop - safeLine, 0f, Mathf.Max(0f, stackCameraMaxShift)));
+                }
                 // 上げるのは線を超えたときだけ。一度に stackCameraStep だけ余分に上げて、そのあとはしばらく動かさない(いちいち動かさない)。
                 // 下げるのは stackCameraGoDown が ON のときだけ(線より stackCameraDownMargin 以上低くなってから)
                 // stackCameraOnce(初め ON)なら、上げるのは1回だけ(一度上がったら、それ以上は上げない)
