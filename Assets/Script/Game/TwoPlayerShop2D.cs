@@ -916,6 +916,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool kickIconSingleColor = true;
     [Tooltip("ON: キックのゲージが満タンになったら、左上に目立つキックランプ(光るランプ・回る光の線・点滅)を出す。音も鳴る")]
     public bool kickLamp = true;
+    [Tooltip("ON: キックランプを点滅させる / OFF: ずっと明るく光ったまま")]
+    public bool kickLampBlink = false;
     [Tooltip("キックランプの色")]
     public Color kickLampColor = new Color(1f, 0.2f, 0.35f, 1f);
     [Tooltip("キックランプの大きさ(直径。ゲームの長さ)")]

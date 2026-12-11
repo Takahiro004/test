@@ -2,7 +2,7 @@ using UnityEngine;
 
 // キックランプ(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「キック」→ Kick Lamp)
 // キックのゲージが満タンになったら(蹴れるようになったら)、自分の画面の左上に、目立つランプを出す:
-//  - ぽんと大きく出る(少し大きくなってから戻る)・後ろで光の線がゆっくり回る・ランプがピカピカ点滅する・まわりがぼんやり光る
+//  - ぽんと大きく出る(少し大きくなってから戻る)・後ろで光の線がゆっくり回る・ずっと明るく光る(kickLampBlink ON なら点滅)・まわりがぼんやり光る
 //  - ランプの中に「KICK!」(kickLampText)、下に「Xでキック」(kickLampHint)
 //  - 光った瞬間に音(スクリプトで作る「ピロリン」。kickLampSound)
 //  - 蹴ってゲージが 0 に戻ったら・ゲージを出したら消える。タイムアップでも消える(TwoPlayerShop2D.Result.cs)
@@ -42,7 +42,7 @@ public partial class TwoPlayerShop2D
         p.kickLampRoot.localScale = Vector3.one * (d * pop);
 
         Color c = kickLampColor;
-        bool blink = Mathf.Repeat(t * 3f, 1f) < 0.6f;                         // ピカピカ点滅(1秒に3回)
+        bool blink = !kickLampBlink || Mathf.Repeat(t * 3f, 1f) < 0.6f;       // 点滅(kickLampBlink が ON のときだけ。初めは OFF = ずっと明るい)
         float flash = t < 0.4f ? 1f : (blink ? 1f : 0.55f);
         p.kickLampBody.color = new Color(Mathf.Lerp(c.r * 0.5f, c.r, flash), Mathf.Lerp(c.g * 0.5f, c.g, flash), Mathf.Lerp(c.b * 0.5f, c.b, flash), 1f);
         p.kickLampGlow.color = new Color(c.r, c.g, c.b, (blink ? 0.75f : 0.35f) * (t < 0.4f ? 1.2f : 1f));
