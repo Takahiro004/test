@@ -3,7 +3,8 @@ using UnityEngine;
 
 // 献立の食材に手をかざしたときの、商品の形に沿った黄色い光(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「献立ミッション」→ Menu Hover Highlight)
 // 棚の画面で、プレイヤーの手(カーソル)が献立の食材の商品の上に来たら:
-//  - 棚の画面: その商品の形を少し太らせてぼかした光を、商品の後ろに出す(ふちが光って見える。1P・2P それぞれ。ゆっくり明るさが揺れる)
+//  - 棚の画面: 商品そのものを少し大きくした黄色い影(3Dモデルはモデルの写し・絵は同じ絵を1色で塗ったもの)を、商品の子にして後ろに重ねる
+//    (ふちが黄色く見える。傾いても・流れても、ずれない。1P・2P それぞれ。ゆっくり明るさが揺れる。太さは Menu Hover Outline Width)
 //  - その人の袋の画面: 下の帯の、その食材のシルエット(アイコン)の後ろにも、同じく形に沿った光を出す
 // 手が離れたら消える。どの商品に手をかざしているかは UpdatePriceTagHover(TwoPlayerShop2D.Products.cs)が hoveredBy に入れる
 // 光の絵は、高額商品の形のオーラと同じ作り方(BuildHalo・MakeAuraHaloSprite。TwoPlayerShop2D.Aura.cs)。太さは Menu Hover Outline Width。
@@ -127,6 +128,13 @@ public partial class TwoPlayerShop2D
         o.transform.localPosition = c0 - c0 * grow + new Vector3(0f, 0f, 0.01f);   // 絵の真ん中が動かないように・少し奥へ
         outRenderers.Add(o);
         return o.gameObject;
+    }
+
+    // 手をかざした商品のふち(HoverOutline)の部品か(オーラなどの計算に入れない)
+    static bool IsHoverOutline(Component c)
+    {
+        for (var tr = c.transform; tr != null; tr = tr.parent) if (tr.name == "HoverOutline") return true;
+        return false;
     }
 
     static Bounds RendererBounds(GameObject g)
