@@ -80,7 +80,7 @@ public partial class TwoPlayerShop2D
     void LayoutBags()
     {
         appliedBagX = bagX; appliedBagWidth = bagWidth; appliedBagHeight = bagHeight;
-        appliedBagWall = bagWallThickness; appliedBagFloorY = BagFloorY; appliedBagOuter = bagWallOuterThickness;
+        appliedBagWall = bagWallThickness; appliedBagFloorY = BagFloorY; appliedBagOuter = bagWallOuterThickness; appliedBagOuterSlope = bagWallOuterSlope;
         appliedBagHitSize = bagHitSize; appliedBagHitOffset = bagHitOffset;
 
         float t = bagWallThickness;
@@ -108,14 +108,33 @@ public partial class TwoPlayerShop2D
             // 左右のふちも、当たり判定だけ外側へ厚くする(見た目はそのまま)。
             // ふちは見た目どおりだと 0.3 と薄く、小さい商品(図形の商品など)を積むと、重さで押されてすり抜けることがあった
             float side = bagWallOuterThickness / Mathf.Max(0.01f, t);   // 外側へ厚くする分(ローカルの長さ)
-            var leftCol = b.left.GetComponent<BoxCollider2D>();
-            if (leftCol != null) { leftCol.size = new Vector2(1f + side, 1f); leftCol.offset = new Vector2(-side / 2f, 0f); }
-            var rightCol = b.right.GetComponent<BoxCollider2D>();
-            if (rightCol != null) { rightCol.size = new Vector2(1f + side, 1f); rightCol.offset = new Vector2(side / 2f, 0f); }
+            // bagWallOuterSlope: 同じ厚さの四角だと、てっぺんが広い台になって、落ちてきた商品がその上や袋の外側に乗って止まっていた
+            // (画面の外へ落ちない・袋の外なのに金額が減らない)。厚くした分は、下は厚く・上は 0 の坂(三角)にする
+            SetBagWallShape(b.left, -1f, side);
+            SetBagWallShape(b.right, 1f, side);
             SetTextSize(b.totalLabel, HudTextSize);
             b.totalLabel.transform.position = new Vector3(bagX, BagFloorY + bagHeight + 0.2f + HudTextSize * 4f, 0f);
             LayoutBagModel(b);
         }
+    }
+
+    bool appliedBagOuterSlope = true;
+    // 袋の左右のふちの当たり判定の形。dir = 外側の向き(左 -1 / 右 1)、side = 外側へ厚くする分(ふちのローカルの長さ。ふちの太さが 1)
+    void SetBagWallShape(Transform wall, float dir, float side)
+    {
+        var box = wall.GetComponent<BoxCollider2D>();
+        var slope = wall.GetComponent<PolygonCollider2D>();
+        if (!bagWallOuterSlope || side <= 0f)
+        {
+            if (slope != null) slope.enabled = false;
+            if (box != null) { box.size = new Vector2(1f + side, 1f); box.offset = new Vector2(dir * side / 2f, 0f); }
+            return;
+        }
+        if (box != null) { box.size = Vector2.one; box.offset = Vector2.zero; }   // ふちは見た目の太さ
+        if (slope == null) slope = wall.gameObject.AddComponent<PolygonCollider2D>();
+        slope.enabled = true;
+        // 外側の三角: 下は side の厚さ、てっぺんで 0(ふちの外側の面から外へ)
+        slope.points = new[] { new Vector2(dir * 0.5f, -0.5f), new Vector2(dir * (0.5f + side), -0.5f), new Vector2(dir * 0.5f, 0.5f) };
     }
 
     static void SetRect(Transform tr, float cx, float cy, float w, float h)
@@ -469,6 +488,11 @@ public partial class TwoPlayerShop2D
         if (!showBagTotal)
         {
             Vector2 pos = at ?? new Vector2(bagX, BagFloorY + bagHeight);
+            // 画面の外へ落ちた商品でも見えるように、画面の中に収める(カメラが上がった分も)
+            Vector2 view = PlayerViewSize();
+            float cy = CameraYOf(p);
+            pos.x = Mathf.Clamp(pos.x, -view.x / 2f + 1.2f, view.x / 2f - 1.2f);
+            pos.y = Mathf.Clamp(pos.y, cy - view.y / 2f + 1f, cy + view.y / 2f - 3f);
             var lbl = MakeText("MinusPopup", null, p.layer, $"-¥{price}", new Color(1f, 0.25f, 0.2f), 1002);
             SetTextSize(lbl, HudTextSize);
             var col = lbl.color;
