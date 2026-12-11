@@ -884,7 +884,7 @@ MonoBehaviour:
   shopScreenFrameWidth: 0.3
   shopFrameLeftIsP1: 1
   portraitAspect: 0.5625
-  portraitViewWidth: 8
+  portraitViewWidth: 10
   portraitTopSpace: 0.2
   shopCameraAngle: {x: 0, y: 0, z: 0}
   shopOrientation: 1
