@@ -17,7 +17,8 @@ using UnityEngine.Playables;
 //  - 飛ぶ向きに合わせて全体を回す。左へ飛ぶとき(2P)は上下を反転して、足の裏が下のままになるようにする
 // キックのため(kickCharge): 袋に商品を入れるたびにたまり、kickChargeItems 個で満タンになったら蹴れる。蹴ったら 0 に戻る(待ち時間 kickCooldown は使わない)。
 //  - 自分の画面の左上の足のマーク(kickIconSprite。空なら自動生成の足)がゲージ: 縁取り(kickIconOutlineColor・太さ kickIconOutlineWidth)と
-//    半透明の足(kickIconEmptyColor)の上に、たまった分だけ下から、色の段階(kickIconGradient。下 = 寒色 → 上 = 暖色)の足を重ねる。
+//    半透明の足(kickIconEmptyColor)の上に、たまった分だけ下から、1色(kickIconSingleColor・kickIconFillColor。初め)か
+//    色の段階(kickIconGradient。下 = 寒色 → 上 = 暖色)の足を重ねる。
 //    満タンになったらゲージを消して、その場所に「X: キック OK」を出す。蹴ったら(0 に戻ったら)ゲージをまた出す
 //  - 大きさ kickIconSize・位置のずれ kickIconOffset
 //  - kickFootFromFront(初め ON。Kick Foot Extend に関係なく)なら、手前から奥へ蹴る: 蹴られた人の画面の下の、蹴った人の側の角
@@ -268,7 +269,7 @@ public partial class TwoPlayerShop2D
 
     KickIconLook GetKickIconLook(Sprite src)
     {
-        var sb = new System.Text.StringBuilder($"{src.GetInstanceID()}_{kickIconOutlineWidth:0.###}");
+        var sb = new System.Text.StringBuilder($"{src.GetInstanceID()}_{kickIconOutlineWidth:0.###}_{kickIconSingleColor}_{kickIconFillColor}");
         if (kickIconGradient != null)
         {
             foreach (var c in kickIconGradient.colorKeys) sb.Append($"_{c.color}{c.time:0.##}");
@@ -300,7 +301,8 @@ public partial class TwoPlayerShop2D
         var grad = kickIconGradient ?? DefaultKickGradient();
         for (int y = 0; y < H; y++)
         {
-            Color g = grad.Evaluate(Mathf.Clamp01((y - o) / (float)Mathf.Max(1, footH - 1)));   // 足の下 0 → 上 1
+            // 1色(kickIconSingleColor)か、色の段階(足の下 0 → 上 1)
+            Color g = kickIconSingleColor ? kickIconFillColor : grad.Evaluate(Mathf.Clamp01((y - o) / (float)Mathf.Max(1, footH - 1)));
             for (int x = 0; x < W; x++)
             {
                 int i = y * W + x;
