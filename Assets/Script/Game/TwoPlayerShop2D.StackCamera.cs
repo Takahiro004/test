@@ -19,6 +19,8 @@ public partial class TwoPlayerShop2D
     float CameraYOfLayer(int layer)
         => p1 != null && layer == p1.layer ? CameraYOf(p1) : p2 != null && layer == p2.layer ? CameraYOf(p2) : CameraFollowY;
 
+    const int StackColumns = 20;   // 山の高さを測るときに、袋の幅を分ける列の数
+    readonly float[] stackColTop = new float[StackColumns], stackColSorted = new float[StackColumns];
     readonly System.Collections.Generic.Dictionary<GameObject, float> stackRestTime = new System.Collections.Generic.Dictionary<GameObject, float>();
 
     // 袋の絵(奥の袋の絵)の上のはしの高さ(ゲームの位置)。絵が無ければ当たり判定の袋の口
@@ -47,9 +49,12 @@ public partial class TwoPlayerShop2D
                 // 山の高さは、stackCameraRestTime 秒止まったままの商品だけで測る。
                 // (袋に入ったことになるのは袋の口より下に来た瞬間なので、落ちている途中・跳ねている商品も inBag にある。
                 //  それで測ると、積んでいないのに線を超えてカメラが動いた)
-                // 袋の左半分・右半分それぞれの、いちばん高い所を測る(袋に入った商品と、袋の絵の中で止まっている商品)
+                // 袋の幅を細い列(StackColumns 本)に分けて、列ごとにいちばん高い所を測る(袋に入った商品と、袋の絵の中で止まっている商品)
                 float leftTop = float.MinValue, rightTop = float.MinValue;
                 float midX = BagHitX;
+                float cx0 = bagSprite != null ? bagX + bagSpriteOffset.x : BagHitX;
+                float bagW = bagSprite != null ? bagWidth * Mathf.Max(0.01f, bagSpriteScale.x) : BagHitWidth;
+                for (int c = 0; c < StackColumns; c++) stackColTop[c] = float.MinValue;
                 void Measure(GameObject go)
                 {
                     var rb = go.GetComponent<Rigidbody2D>();
@@ -59,12 +64,27 @@ public partial class TwoPlayerShop2D
                     stackRestTime[go] = rest;
                     if (rest < stackCameraRestTime || !ShapeRect(go, out Rect r)) return;
                     if (r.center.x < midX) leftTop = Mathf.Max(leftTop, r.yMax); else rightTop = Mathf.Max(rightTop, r.yMax);
+                    for (int c = 0; c < StackColumns; c++)
+                    {
+                        float x = cx0 - bagW / 2f + bagW * (c + 0.5f) / StackColumns;   // 列の真ん中
+                        if (x >= r.xMin && x <= r.xMax) stackColTop[c] = Mathf.Max(stackColTop[c], r.yMax);
+                    }
                 }
                 foreach (var go in p.inBag) if (go != null) Measure(go);
                 foreach (var go in p.dropped) if (go != null && go != p.held && InsideBagLook(go.transform.position)) Measure(go);
-                // 山の高さ: stackCameraBothSides(初め ON)なら、左右の低いほう(片方だけ高く積んでも上げない)。OFF なら高いほう
+                float top;
+                if (stackCameraCoverRatio > 0f)
+                {
+                    // 線を越えている割合で決める(stackCameraCoverRatio。初め 0.8): 袋の幅の8割の列が届いている高さを山の高さにする。
+                    // (ネギを1本立てただけでは、細い所しか届いていないので上がらない)
+                    System.Array.Copy(stackColTop, stackColSorted, StackColumns);
+                    System.Array.Sort(stackColSorted);   // 低い順
+                    int k = Mathf.Clamp(Mathf.CeilToInt(StackColumns * Mathf.Clamp01(stackCameraCoverRatio)), 1, StackColumns);
+                    top = stackColSorted[StackColumns - k];   // 高い方から k 番目 = k 本以上の列が届いている高さ
+                }
+                // 山の高さ: stackCameraBothSides なら、左右の低いほう(片方だけ高く積んでも上げない)。OFF なら高いほう
                 // (カーソルに近づいたら上げるとき stackCameraNearCursor は、ぶつからないように、いちばん高い所で決める)
-                float top = stackCameraBothSides && !stackCameraNearCursor ? Mathf.Min(leftTop, rightTop) : Mathf.Max(leftTop, rightTop);
+                else top = stackCameraBothSides && !stackCameraNearCursor ? Mathf.Min(leftTop, rightTop) : Mathf.Max(leftTop, rightTop);
                 // stackCameraFromBagTop なら、山が袋の絵の上のはしを超えるまでは上げない(袋の中に詰めているうちは動かさない)
                 bool overBag = !stackCameraFromBagTop || stackCameraNearCursor || top > BagLookTop();
                 float need = top > float.MinValue && overBag ? Mathf.Clamp(top - lineY, 0f, Mathf.Max(0f, stackCameraMaxShift)) : 0f;

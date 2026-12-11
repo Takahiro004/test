@@ -27,11 +27,11 @@ public class MenuRecipe
     // 2026-10-23 チームで決めた献立(献立表)
     public static MenuRecipe[] Defaults() => new[]
     {
-        new MenuRecipe("カレー", "ぎゅうにく", "じゃがいも", "にんじん", "ぶろっこりー", "たまご"),
-        new MenuRecipe("カルボナーラ", "すぱげてぃ", "べーこん", "たまご", "ぎゅうにゅう", "ぶろっこりー"),
-        new MenuRecipe("海鮮丼", "まぐろ", "たい", "ひらめ", "ずわいかに", "ゆでえび"),
-        new MenuRecipe("肉じゃが", "ぎゅうにく", "じゃがいも", "にんじん", "しょうゆ", "めんつゆ"),
-        new MenuRecipe("えびパスタ", "すぱげてぃ", "ゆでえび", "ぶろっこりー", "おりーぶおいる", "ばたー"),
+        new MenuRecipe("カレー", "ぎゅうにく", "じゃがいも", "にんじん"),
+        new MenuRecipe("ベーコンエッグ", "べーこん", "たまご", "ぎゅうにゅう"),   // 2026-12-11: すぱげてぃが冷凍パスタのモデルになったので、カルボナーラから変えた
+        new MenuRecipe("海鮮丼", "まぐろ", "たい", "ひらめ"),
+        new MenuRecipe("肉じゃが", "ぎゅうにく", "じゃがいも", "しょうゆ"),   // カレーと同じ3品にならないように
+        new MenuRecipe("えびサラダ", "ゆでえび", "ぶろっこりー", "おりーぶおいる"),   // 2026-12-11: えびパスタから変えた
     };
 }
 
@@ -431,12 +431,12 @@ public partial class TwoPlayerShop2D
         cam.transform.rotation = Quaternion.identity;
 
         var tex = CaptureModelIcon(cam);
-        // 何も写っていなかったら(面が裏向きで消える絵など)、反対側(奥)から撮り直す。左右は鏡にして正面と同じ向きにする
+        // 何も写っていなかったら(面が裏向きで消える絵など)、モデルのほうを縦の軸で半回転させて、同じ正面から撮り直す。左右は鏡にして正面と同じ向きにする
+        // (前はカメラを奥へ回して撮っていたので、光の当たっていない側が写って、アイコンが暗くなった)
         if (CountOpaque(tex) == 0)
         {
             Destroy(tex);
-            cam.transform.position = new Vector3(b.center.x, b.center.y, b.max.z + 10f);
-            cam.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            model.transform.RotateAround(b.center, Vector3.up, 180f);
             tex = CaptureModelIcon(cam);
             if (CountOpaque(tex) > 0) MirrorX(tex);
         }

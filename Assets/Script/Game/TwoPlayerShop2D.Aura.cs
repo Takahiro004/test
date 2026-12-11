@@ -215,7 +215,7 @@ public partial class TwoPlayerShop2D
                 bool has = false;
                 foreach (var r in go.GetComponentsInChildren<Renderer>())
                 {
-                    if (!r.enabled || r.GetComponent<TextMesh>() != null || r is SpriteRenderer) continue;
+                    if (!r.enabled || r.GetComponent<TextMesh>() != null || r is SpriteRenderer || IsHoverOutline(r)) continue;   // 手をかざした商品のふちは入れない
                     if (!has) { b = r.bounds; has = true; } else b.Encapsulate(r.bounds);
                 }
                 if (!has) src = null;
@@ -503,7 +503,7 @@ public partial class TwoPlayerShop2D
         bool has = false;
         foreach (var r in go.GetComponentsInChildren<Renderer>())
         {
-            if (!r.enabled || r.GetComponent<TextMesh>() != null || r is SpriteRenderer) continue;
+            if (!r.enabled || r.GetComponent<TextMesh>() != null || r is SpriteRenderer || IsHoverOutline(r)) continue;   // 手をかざした商品のふちは入れない
             if (!has) { b = r.bounds; has = true; } else b.Encapsulate(r.bounds);
         }
         if (!has) return false;
