@@ -192,8 +192,11 @@ public partial class TwoPlayerShop2D
         Vector2 view = PlayerViewSize();
         Vector3 topLeft = new Vector3(-view.x / 2f + 0.3f + kickIconOffset.x, view.y / 2f - 0.3f + kickIconOffset.y + CameraYOf(p), 0f);   // カメラが上がっても同じ所
 
-        // 満タン: ゲージを消して文字だけ
-        p.kickLabel.gameObject.SetActive(full && p.kick == null);
+        // 満タンになったら、目立つキックランプを出す(TwoPlayerShop2D.KickLamp.cs)
+        UpdateKickLamp(p, full && p.kick == null, topLeft);
+
+        // 満タン: ゲージを消して文字だけ(キックランプを出すときは、文字はランプの中に出すので消す)
+        p.kickLabel.gameObject.SetActive(full && p.kick == null && !kickLamp);
         if (full)
         {
             if (p.kickIcon != null) p.kickIcon.gameObject.SetActive(false);

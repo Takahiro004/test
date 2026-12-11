@@ -914,6 +914,21 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Gradient kickIconGradient = DefaultKickGradient();
     [Tooltip("ON: 足のマークのたまった所を1色(Kick Icon Fill Color)で塗る / OFF: 色の段階(Kick Icon Gradient)。再生中に変えてもすぐ反映")]
     public bool kickIconSingleColor = true;
+    [Tooltip("ON: キックのゲージが満タンになったら、左上に目立つキックランプ(光るランプ・回る光の線・点滅)を出す。音も鳴る")]
+    public bool kickLamp = true;
+    [Tooltip("キックランプの色")]
+    public Color kickLampColor = new Color(1f, 0.2f, 0.35f, 1f);
+    [Tooltip("キックランプの大きさ(直径。ゲームの長さ)")]
+    public float kickLampSize = 2.2f;
+    [Tooltip("キックランプの位置のずれ(左上から。X 右・Y 上)")]
+    public Vector2 kickLampOffset = Vector2.zero;
+    [Tooltip("キックランプの中の文字")]
+    public string kickLampText = "KICK!";
+    [Tooltip("キックランプの下に出す、操作の文字")]
+    public string kickLampHint = "Xでキック";
+    [Tooltip("光ったときに音を鳴らす")]
+    public bool kickLampSound = true;
+    [Range(0f, 1f)] public float kickLampVolume = 0.6f;
     [Tooltip("足のマークの、たまった所の色(Kick Icon Single Color が ON のとき)。再生中に変えてもすぐ反映")]
     public Color kickIconFillColor = new Color(1f, 0.55f, 0.1f, 1f);
     [Tooltip("足のマークの縁取りの色")]
@@ -1121,7 +1136,11 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         public float lastTakenTime;
         public Bounds lastTakenBounds;   // 取ったときの棚での範囲
         public Vector3 lastTakenShelfPos;
-        public KickGauge kick;           // キックのゲージ中なら null 以外
+        public KickGauge kick;
+        public Transform kickLampRoot;   // キックランプ(TwoPlayerShop2D.KickLamp.cs)
+        public SpriteRenderer kickLampGlow, kickLampRays, kickLampBody;
+        public TextMesh kickLampText, kickLampHint;
+        public float kickLampTime = -1f; // 光ってからの秒数(消えているときは -1)           // キックのゲージ中なら null 以外
         public float kickCooldown;       // 0より大きい間は蹴れない
         public TextMesh kickLabel;       // 自分の画面の「X: キック」表示
         public int kickChargeCount;      // キックのため: 袋に入れた商品の数(蹴ったら 0)
