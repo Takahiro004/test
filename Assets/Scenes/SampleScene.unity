@@ -1018,6 +1018,8 @@ MonoBehaviour:
   stackCameraRestTime: 0.5
   stackCameraFollow: 1
   stackCameraCoverRatio: 0.8
+  stackCameraKeepClear: 1
+  stackCameraClearMargin: 0.5
   stackCameraFromBagTop: 1
   stackCameraNearCursor: 1
   stackCameraBothSides: 1
@@ -1068,7 +1070,6 @@ MonoBehaviour:
   shelfMessyScatter: 1
   shelfBigNoOverlap: 1
   shelfPacked: 1
-  shelfItemScale: 0.5
   shelfPackGap: 0.05
   shelfPackCapacity: 3
   shelfMessyAngleMax: 180
@@ -2038,6 +2039,17 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 6
     m_NumAlphaKeys: 2
+  kickIconSingleColor: 1
+  kickLamp: 1
+  kickLampBlink: 0
+  kickLampColor: {r: 1, g: 0.2, b: 0.35, a: 1}
+  kickLampSize: 2.2
+  kickLampOffset: {x: 0, y: 0}
+  kickLampText: KICK!
+  kickLampHint: "X\u3067\u30AD\u30C3\u30AF"
+  kickLampSound: 1
+  kickLampVolume: 0.6
+  kickIconFillColor: {r: 1, g: 0.55, b: 0.1, a: 1}
   kickIconOutlineColor: {r: 0.15, g: 0.15, b: 0.15, a: 0.9}
   kickIconOutlineWidth: 0.05
   kickFlightTime: 0.7
