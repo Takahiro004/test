@@ -6,7 +6,10 @@ using UnityEngine;
 // 試合が始まって boxEventTime 秒(20秒)たったら、棚の画面を段ボールでふさいで、商品を取れなくする。
 //  - 棚の左半分は 1P の段ボール、右半分は 2P の段ボール。それぞれのプレイヤーがキック(X → X)すると、自分の側の段ボールが吹き飛ぶ
 //  - 2人ともキックしたら「棚が開いた！」→ 棚がまた使えるようになる。それまでは2人とも商品を取れない(TryPickUp)
-//  - 始まるときに、2人ともキックのゲージを満タンにする(boxEventGiveCharge。キックを知らなくても蹴れるように)
+//  - 始まるときに、2人ともキックのゲージを 0 から boxEventFillStep 秒ごとに1つずつ満タンまでためる(boxEventGiveCharge。キックを知らなくても蹴れるように)
+//  - この間、1P/2P の画面を暗くして、キックの表示(足のマーク・満タンならランプ)のまわりだけ丸く明るくする(boxEventSpotlight)。
+//    満タンになったら画面の真ん中に「Xボタンを押して蹴れ！」(boxEventKickText)。X でゲージ(威力)を出したら暗さを消す
+//  - このイベントの前は、キックの表示を出さず、キックもできない(boxEventHideKickUntil)
 //  - この間のキックは、自分の側の段ボールを壊し、相手の袋もいつもより強く(boxEventShakeBoost 倍)揺らす(キックで袋が揺れることを伝えるため。LockKick から BoxEventKick)
 //  - この間は制限時間を止める(boxEventPauseTimer。TwoPlayerShop2D.Timer.cs)
 //  - 段ボールの絵はスクリプトで描く(GetBoxSprite)。シーンは使わない
@@ -22,6 +25,21 @@ public partial class TwoPlayerShop2D
 
     bool BoxEventPausingTimer => boxEventActive && boxEventPauseTimer;
 
+    // チュートリアルの前は、キックの表示を出さず、蹴れない(boxEventHideKickUntil)
+    bool KickHiddenBeforeTutorial => boxEventEnabled && boxEventHideKickUntil && !boxEventActive && !boxEventDone;
+
+    // チュートリアルで、まわりを暗くしてキックの表示だけ明るくしている(まだ蹴っていない・キックのゲージ(威力)を出していない人)
+    bool BoxSpotlightOn(Player p)
+    {
+        if (!boxEventActive || !boxEventSpotlight || p == null) return false;
+        int i = p == p1 ? 0 : 1;
+        return !boxEventKicked[i] && p.kick == null;
+    }
+
+    readonly float[] boxFillTimer = new float[2];
+    readonly Transform[][] boxSpot = new Transform[2][];   // [プレイヤー][穴・左・右・上・下] 暗い幕
+    static Sprite spotHoleSprite;
+
     // LateUpdate から毎フレーム
     void UpdateBoxEvent()
     {
@@ -34,19 +52,33 @@ public partial class TwoPlayerShop2D
         }
         if (IsTimeUp) { EndBoxEvent(); return; }
 
-        // 文字(1P/2P の画面はカメラが上がっても同じ所)
+        // 1P/2P の画面: キックのゲージを 0 から1つずつためる → 満タンで「Xボタンを押して蹴れ！」。まわりは暗く、キックの表示だけ明るく
         Vector2 pv = PlayerViewSize();
+        int need = Mathf.Max(1, kickChargeItems);
         for (int i = 0; i < 2; i++)
         {
             var p = i == 0 ? p1 : p2;
+            if (boxEventGiveCharge && !boxEventKicked[i] && p.kickChargeCount < need)
+            {
+                boxFillTimer[i] += Time.deltaTime;
+                if (boxFillTimer[i] >= Mathf.Max(0.05f, boxEventFillStep)) { boxFillTimer[i] = 0f; p.kickChargeCount++; }
+            }
+            bool full = p.kickChargeCount >= need;
             var tm = boxEventPlayerText[i];
-            if (tm == null) continue;
-            tm.text = boxEventKicked[i] ? "OK！\n相手を待っている…" : (p.held != null ? "商品を落としてから\nXでキック！" : "Xでキック！\n段ボールを壊せ");
-            tm.color = boxEventKicked[i] ? new Color(0.5f, 1f, 0.5f) : new Color(1f, 0.85f, 0.2f);
-            SetTextSize(tm, FitSize(tm.text, pv.x * 0.8f, pv.y * 0.18f, 0.12f));
-            tm.transform.position = new Vector3(0f, pv.y * 0.18f + CameraYOf(p), -1f);
-            float pulse = boxEventKicked[i] ? 1f : 1f + 0.05f * Mathf.Sin(Time.time * 6f);
-            tm.transform.localScale = Vector3.one * pulse;
+            if (tm != null)
+            {
+                tm.text = boxEventKicked[i] ? "OK！\n相手を待っている…"
+                        : p.held != null ? "商品を落としてから\nXでキック！"
+                        : p.kick != null ? ""
+                        : full ? boxEventKickText : "キックのゲージが たまっていく…";
+                tm.color = boxEventKicked[i] ? new Color(0.5f, 1f, 0.5f) : full ? new Color(1f, 0.85f, 0.2f) : Color.white;
+                tm.GetComponent<MeshRenderer>().sortingOrder = 3450;   // 暗い幕より手前
+                SetTextSize(tm, FitSize(tm.text, pv.x * 0.85f, pv.y * 0.16f, 0.12f));
+                tm.transform.position = new Vector3(0f, CameraYOf(p), -1f);   // 画面の真ん中
+                float pulse = full && !boxEventKicked[i] ? 1f + 0.06f * Mathf.Sin(Time.time * 6f) : 1f;
+                tm.transform.localScale = Vector3.one * pulse;
+            }
+            UpdateBoxSpotlight(i, p, full, pv);
         }
         if (boxEventStatus != null)
             boxEventStatus.text = $"{p1.name} {(boxEventKicked[0] ? "OK！" : "まだ")}　　{p2.name} {(boxEventKicked[1] ? "OK！" : "まだ")}";
@@ -107,9 +139,10 @@ public partial class TwoPlayerShop2D
             boxEventPlayerText[i].fontStyle = FontStyle.Bold;
         }
 
-        // キックを知らなくても蹴れるように、2人ともゲージを満タンにする
+        // キックを知らなくても蹴れるように、2人ともゲージを 0 からゆっくり満タンまでためる(UpdateBoxEvent。たまっていくのを見せる)
         if (boxEventGiveCharge)
-            foreach (var p in new[] { p1, p2 }) { p.kickChargeCount = Mathf.Max(p.kickChargeCount, Mathf.Max(1, kickChargeItems)); p.kickCooldown = 0f; }
+            foreach (var p in new[] { p1, p2 }) { p.kickChargeCount = 0; p.kickCooldown = 0f; }
+        boxFillTimer[0] = boxFillTimer[1] = 0f;
     }
 
     // イベント中のキック(LockKick から)。イベント中なら true(相手の袋は強めに揺らす)
@@ -179,12 +212,63 @@ public partial class TwoPlayerShop2D
         EndBoxEvent();
     }
 
+    // 暗い幕: 画面全体を暗くして、キックの表示(足のマーク。満タンならランプ)のまわりだけ丸く明るく残す。
+    // 丸い穴の絵1枚 + そのまわりを埋める四角4枚(上下左右)
+    void UpdateBoxSpotlight(int i, Player p, bool full, Vector2 pv)
+    {
+        bool on = BoxSpotlightOn(p);
+        if (boxSpot[i] == null)
+        {
+            if (!on) return;
+            boxSpot[i] = new Transform[5];
+            for (int k = 0; k < 5; k++) boxSpot[i][k] = MakeBagPart($"Spot{k}", boxEventRoot.transform, p.layer, Color.black, 3400, false);
+            boxSpot[i][0].GetComponent<SpriteRenderer>().sprite = GetSpotHoleSprite();
+        }
+        foreach (var t in boxSpot[i]) t.gameObject.SetActive(on);
+        if (!on) return;
+        Color dark = new Color(0f, 0f, 0f, Mathf.Clamp01(boxEventSpotlightDark));
+        foreach (var t in boxSpot[i]) t.GetComponent<SpriteRenderer>().color = dark;
+        // 明るくする所: 満タンならランプ、まだなら足のマーク
+        Vector3 c = full && p.kickLampRoot != null && p.kickLampRoot.gameObject.activeSelf ? p.kickLampRoot.position : p.kickIconCenter;
+        float R = full ? Mathf.Max(0.3f, kickLampSize) * 0.8f : Mathf.Max(0.3f, kickIconSize) * 0.95f;
+        float q = R * 2f / 0.85f;   // 穴の絵の大きさ(絵の中の丸は 0.85)
+        float cy = CameraYOf(p);
+        float L = -pv.x, Rr = pv.x, T = cy + pv.y, Bm = cy - pv.y;   // 画面より広めに
+        SetRect(boxSpot[i][0], c.x, c.y, q, q);
+        SetRect(boxSpot[i][1], (L + c.x - q / 2f) / 2f, cy, (c.x - q / 2f) - L, T - Bm);
+        SetRect(boxSpot[i][2], (c.x + q / 2f + Rr) / 2f, cy, Rr - (c.x + q / 2f), T - Bm);
+        SetRect(boxSpot[i][3], c.x, (c.y + q / 2f + T) / 2f, q, T - (c.y + q / 2f));
+        SetRect(boxSpot[i][4], c.x, (Bm + c.y - q / 2f) / 2f, q, (c.y - q / 2f) - Bm);
+        foreach (var t in boxSpot[i]) t.position = new Vector3(t.position.x, t.position.y, -0.8f);
+    }
+
+    // 丸い穴の絵(まわりは白、真ん中の丸は透明。ふちはぼかす)。色(黒・半透明)をかけて使う
+    static Sprite GetSpotHoleSprite()
+    {
+        if (spotHoleSprite != null) return spotHoleSprite;
+        const int n = 128;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color[n * n];
+        float r = n / 2f * 0.85f;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = Mathf.Sqrt((x - n / 2f + 0.5f) * (x - n / 2f + 0.5f) + (y - n / 2f + 0.5f) * (y - n / 2f + 0.5f));
+                px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01((d - r) / 6f + 0.5f));
+            }
+        tex.SetPixels(px);
+        tex.Apply();
+        spotHoleSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
+        return spotHoleSprite;
+    }
+
     void EndBoxEvent()
     {
         boxEventActive = false;
         boxEventDone = true;
         if (boxEventRoot != null) Destroy(boxEventRoot);
         boxEventRoot = null;
+        boxSpot[0] = boxSpot[1] = null;
         lastEvent = "棚が開いた！ 商品を取れるようになった";
     }
 

@@ -14,7 +14,8 @@ public partial class TwoPlayerShop2D
     AudioSource kickLampAudio;
 
     // UpdateKickIcon(TwoPlayerShop2D.Kick.cs)から毎フレーム。on = 出す / topLeft = 画面の左上(カメラが上がった分も)
-    void UpdateKickLamp(Player p, bool on, Vector3 topLeft)
+    // sx = 角から内側へ向かう向き(1P は 1 = 右へ / 画面の右上に出す 2P は -1 = 左へ)。spot = チュートリアルで暗くしている間(暗い幕より手前に描く)
+    void UpdateKickLamp(Player p, bool on, Vector3 topLeft, float sx = 1f, bool spot = false)
     {
         if (!kickLamp || !on)
         {
@@ -34,7 +35,10 @@ public partial class TwoPlayerShop2D
         p.kickLampTime += Time.deltaTime;
 
         float d = Mathf.Max(0.3f, kickLampSize);
-        p.kickLampRoot.position = topLeft + new Vector3(d * 0.6f + kickLampOffset.x, -d * 0.6f + kickLampOffset.y, 0f);
+        p.kickLampRoot.position = topLeft + new Vector3(sx * (d * 0.6f + kickLampOffset.x), -d * 0.6f + kickLampOffset.y, 0f);
+        int up = spot ? 600 : 0;   // 暗い幕(3400)より手前へ
+        p.kickLampGlow.sortingOrder = 2940 + up; p.kickLampRays.sortingOrder = 2941 + up; p.kickLampBody.sortingOrder = 2942 + up;
+        p.kickLampText.GetComponent<MeshRenderer>().sortingOrder = 2943 + up; p.kickLampHint.GetComponent<MeshRenderer>().sortingOrder = 2943 + up;
         // ぽんと出る: 0 → 1.3 倍(0.15秒) → 1 倍(0.25秒)。そのあとは小さく脈打つ
         float pop = t < 0.15f ? Mathf.Lerp(0f, 1.3f, t / 0.15f)
                   : t < 0.4f ? Mathf.Lerp(1.3f, 1f, (t - 0.15f) / 0.25f)
