@@ -14,7 +14,7 @@ public partial class TwoPlayerShop2D
     {
         // 時間は表示を消していても数える
         if (timeLeft < 0f) timeLeft = Mathf.Max(0f, gameTime);
-        if (!InEntry && entryPhase != -1) timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);   // エントリー中は数えない(TwoPlayerShop2D.Entry.cs)
+        if (!InEntry && entryPhase != -1 && !BoxEventPausingTimer) timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);   // 段ボールイベントの間も止める(TwoPlayerShop2D.BoxEvent.cs)   // エントリー中は数えない(TwoPlayerShop2D.Entry.cs)
 
         if (timerText == null)
             timerText = MakeText("GameTimer", null, layerShop, "", Color.white, 1500);

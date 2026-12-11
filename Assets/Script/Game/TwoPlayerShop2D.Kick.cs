@@ -151,6 +151,8 @@ public partial class TwoPlayerShop2D
         StartCoroutine(Popup(p.layer, new Vector2(0f, 0.5f + CameraYOf(p)), perfect ? $"パーフェクト！！ {score}" : $"キック {score}",
             perfect ? new Color(1f, 0.85f, 0.2f) : Color.white, 0.12f));
 
+        // 段ボールイベントの間は、相手の袋は蹴らずに段ボールを壊す(TwoPlayerShop2D.BoxEvent.cs)
+        if (BoxEventKick(p)) return;
         var target = p == p1 ? p2 : p1;
         StartCoroutine(FlyFoot(p, target, power));
         lastEvent = $"{p.name}のキック 威力 {score}" + (perfect ? " パーフェクト！！" : "");

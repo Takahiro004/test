@@ -589,6 +589,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("「ガサゴソ」の文字の大きさ(1 でふつう)")]
     public float grannyRustleTextSize = 1.6f;
 
+    [Header("キックのチュートリアル(段ボールイベント。試合の始めから決まった秒数で、棚を段ボールでふさぐ。2人ともキックすると開く)")]
+    [Tooltip("ON: 段ボールイベントを出す")]
+    public bool boxEventEnabled = true;
+    [Tooltip("試合が始まってから、段ボールで棚をふさぐまでの秒数")]
+    public float boxEventTime = 20f;
+    [Tooltip("ON: 始まるときに、2人ともキックのゲージを満タンにする(キックを知らなくても蹴れるように)")]
+    public bool boxEventGiveCharge = true;
+    [Tooltip("ON: 段ボールイベントの間は、制限時間を止める")]
+    public bool boxEventPauseTimer = true;
+
     [Header("積み上げでカメラを上げる(袋の商品が線を超えたら、その人の袋の画面のカメラを上げる。手と UI は画面の同じ位置のまま)")]
     [Tooltip("ON: 袋に積んだ商品のてっぺんが線(Stack Camera Line)を超えたら、超えた分だけカメラを上げる(手のカーソルも一緒に上がるので、高い山の上から落とせる)")]
     public bool stackCamera = true;
@@ -1663,6 +1673,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
 
     void TryPickUp(Player p)
     {
+        // 段ボールイベントの間は、棚の商品を取れない(TwoPlayerShop2D.BoxEvent.cs)
+        if (boxEventActive) { lastEvent = $"{p.name}: 段ボールで棚がふさがれている。キックで壊そう"; return; }
         // 棚がスライドしている間は取れない(TwoPlayerShop2D.Shelf.cs)
         if (sliding) { lastEvent = $"{p.name}: 棚がスライド中なので取れない"; return; }
 

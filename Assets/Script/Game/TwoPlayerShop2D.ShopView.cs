@@ -119,6 +119,7 @@ public partial class TwoPlayerShop2D
         UpdateGameTimer();
         UpdateHighRankNotice();   // 高額商品の予告を流す(TwoPlayerShop2D.Notice.cs)
         UpdateKid();              // おじゃまキッズ(TwoPlayerShop2D.Kid.cs)
+        UpdateBoxEvent();         // キックのチュートリアル(段ボールイベント。TwoPlayerShop2D.BoxEvent.cs)
         UpdateGranny();           // 袋あらしのおばあさん(TwoPlayerShop2D.Granny.cs)
         UpdateCyber();            // サイバーパンク風(かくしコマンド。TwoPlayerShop2D.Cyber.cs)
         UpdateHandLight();        // 手のモデル専用のライト(TwoPlayerShop2D.CursorModel.cs)
