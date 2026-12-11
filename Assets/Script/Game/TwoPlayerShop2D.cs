@@ -908,6 +908,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Color kickIconEmptyColor = new Color(0.6f, 0.6f, 0.6f, 0.35f);
     [Tooltip("足のマークの、たまった所の色の段階(左 = 足の下 → 右 = 足の上)。初めは 寒色(青) → 緑 → 黄 → オレンジ → 暖色(赤)。再生中に変えてもすぐ反映")]
     public Gradient kickIconGradient = DefaultKickGradient();
+    [Tooltip("ON: 足のマークのたまった所を1色(Kick Icon Fill Color)で塗る / OFF: 色の段階(Kick Icon Gradient)。再生中に変えてもすぐ反映")]
+    public bool kickIconSingleColor = true;
+    [Tooltip("足のマークの、たまった所の色(Kick Icon Single Color が ON のとき)。再生中に変えてもすぐ反映")]
+    public Color kickIconFillColor = new Color(1f, 0.55f, 0.1f, 1f);
     [Tooltip("足のマークの縁取りの色")]
     public Color kickIconOutlineColor = new Color(0.15f, 0.15f, 0.15f, 0.9f);
     [Tooltip("足のマークの縁取りの太さ(足の縦の長さの割合。0 なら縁取りなし)")]
