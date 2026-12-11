@@ -816,6 +816,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float bagWallThickness = 0.3f;
     [Tooltip("袋の左右のふちの当たり判定を、見た目より外側へ厚くする長さ(商品がふちをすり抜けないように。見た目は変わらない)")]
     public float bagWallOuterThickness = 0.6f;
+    [Tooltip("ON: 外側へ厚くした分(Bag Wall Outer Thickness)を、下は厚く・上へ行くほど細くなる坂にする(てっぺんは見た目の太さ)。ふちの上や外側に商品が乗って止まらず、袋の外へすべり落ちる / OFF: 上から下まで同じ厚さ(前の形)")]
+    public bool bagWallOuterSlope = true;
     public Color bagColor = new Color(1f, 1f, 1f, 0.85f);
     [Tooltip("袋(当たり判定ごと)の位置のずらし。X=右・Y=上(ゲームの長さ。0.1 ずつくらいで細かく動かせる)。Y をプラスにすると袋が机から浮く。袋の画像も一緒に動く。再生中に変えてもすぐ反映")]
     public Vector2 bagPositionOffset = Vector2.zero;
@@ -1533,7 +1535,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         if (createBag && p1.bag != null && !(showResultOnTimeUp && IsTimeUp) &&
             (bagX != appliedBagX || bagWidth != appliedBagWidth || bagHeight != appliedBagHeight ||
              bagWallThickness != appliedBagWall || BagFloorY != appliedBagFloorY ||
-             bagWallOuterThickness != appliedBagOuter || bagHitSize != appliedBagHitSize || bagHitOffset != appliedBagHitOffset)) LayoutBags();
+             bagWallOuterThickness != appliedBagOuter || bagWallOuterSlope != appliedBagOuterSlope || bagHitSize != appliedBagHitSize || bagHitOffset != appliedBagHitOffset)) LayoutBags();
 
         // エントリー画面: 2人が A で参加 → カウントダウン → 開始(TwoPlayerShop2D.Entry.cs)
         if (UpdateEntry()) return;
