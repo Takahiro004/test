@@ -151,10 +151,11 @@ public partial class TwoPlayerShop2D
         StartCoroutine(Popup(p.layer, new Vector2(0f, 0.5f + CameraYOf(p)), perfect ? $"パーフェクト！！ {score}" : $"キック {score}",
             perfect ? new Color(1f, 0.85f, 0.2f) : Color.white, 0.12f));
 
-        // 段ボールイベントの間は、相手の袋は蹴らずに段ボールを壊す(TwoPlayerShop2D.BoxEvent.cs)
-        if (BoxEventKick(p)) return;
+        // 段ボールイベントの間は、自分の側の段ボールを壊し、相手の袋もいつもより強く揺らす
+        // (キックで相手の袋が揺れることを伝えるため。Box Event Shake Boost 倍。TwoPlayerShop2D.BoxEvent.cs)
+        float boost = BoxEventKick(p) ? Mathf.Max(0f, boxEventShakeBoost) : 1f;
         var target = p == p1 ? p2 : p1;
-        StartCoroutine(FlyFoot(p, target, power));
+        StartCoroutine(FlyFoot(p, target, power, boost));
         lastEvent = $"{p.name}のキック 威力 {score}" + (perfect ? " パーフェクト！！" : "");
         Debug.Log($"[Shop2D] {lastEvent}");
     }
@@ -356,7 +357,7 @@ public partial class TwoPlayerShop2D
     }
 
     // 棚の画面の下(自分の側)から、相手側の上へ足が飛んでいく。着いたら相手のレジ袋を揺らす
-    IEnumerator FlyFoot(Player from, Player target, float power)
+    IEnumerator FlyFoot(Player from, Player target, float power, float boost = 1f)
     {
         Vector2 view = ShopViewSize();
         float side = from == p1 ? -1f : 1f;   // 1P は左から右上へ、2P は右から左上へ
@@ -395,7 +396,7 @@ public partial class TwoPlayerShop2D
             }
             fLeg.transform.position = fReach;
             fLeg.transform.localScale = Vector3.one * far;
-            KickImpact(from, target, power);
+            KickImpact(from, target, power, boost);
             for (float time = 0f; time < kickExtendHold; time += Time.deltaTime) yield return null;
             float fBack = Mathf.Max(0.05f, kickRetractTime);
             for (float time = 0f; time < fBack; time += Time.deltaTime)
@@ -447,7 +448,7 @@ public partial class TwoPlayerShop2D
                 yield return null;
             }
             leg.transform.position = reach;
-            KickImpact(from, target, power);   // 届いた瞬間に相手の袋を揺らす
+            KickImpact(from, target, power, boost);   // 届いた瞬間に相手の袋を揺らす
             for (float time = 0f; time < kickExtendHold; time += Time.deltaTime) yield return null;
             float backTime = Mathf.Max(0.05f, kickRetractTime);
             for (float time = 0f; time < backTime; time += Time.deltaTime)
@@ -470,16 +471,16 @@ public partial class TwoPlayerShop2D
         }
         if (footGraph.IsValid()) footGraph.Destroy();
         Destroy(foot);
-        KickImpact(from, target, power);
+        KickImpact(from, target, power, boost);
     }
 
     // 足が届いた: 相手のレジ袋と画面を揺らす(蹴った人も少し)
-    void KickImpact(Player from, Player target, float power)
+    void KickImpact(Player from, Player target, float power, float boost = 1f)
     {
         // 蹴った向き: 1Pが蹴ると右へ、2Pが蹴ると左へ
         float toTarget = from == p1 ? 1f : -1f;
         // 蹴る強さ(kickStrength)を、袋と画面の揺れの全部にかける
-        power *= Mathf.Max(0f, kickStrength);
+        power *= Mathf.Max(0f, kickStrength) * Mathf.Max(0f, boost);   // boost: 段ボールイベントのキックは強め
 
         // レジ袋は「蹴られた」揺れ方: 蹴られた向きへぐっと押されて、揺れながら戻る
         if (kickShakeBag) ShakeBag(target, toTarget, power, true);
