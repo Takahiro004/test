@@ -598,6 +598,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool boxEventGiveCharge = true;
     [Tooltip("ON: 段ボールイベントの間は、制限時間を止める")]
     public bool boxEventPauseTimer = true;
+    [Tooltip("段ボールイベントのキックで、相手の袋と画面を揺らす強さ(いつものキックの何倍か。キックで袋が揺れることを伝えるため)")]
+    public float boxEventShakeBoost = 2f;
 
     [Header("積み上げでカメラを上げる(袋の商品が線を超えたら、その人の袋の画面のカメラを上げる。手と UI は画面の同じ位置のまま)")]
     [Tooltip("ON: 袋に積んだ商品のてっぺんが線(Stack Camera Line)を超えたら、超えた分だけカメラを上げる(手のカーソルも一緒に上がるので、高い山の上から落とせる)")]

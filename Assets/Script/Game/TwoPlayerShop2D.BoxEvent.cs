@@ -7,7 +7,7 @@ using UnityEngine;
 //  - 棚の左半分は 1P の段ボール、右半分は 2P の段ボール。それぞれのプレイヤーがキック(X → X)すると、自分の側の段ボールが吹き飛ぶ
 //  - 2人ともキックしたら「棚が開いた！」→ 棚がまた使えるようになる。それまでは2人とも商品を取れない(TryPickUp)
 //  - 始まるときに、2人ともキックのゲージを満タンにする(boxEventGiveCharge。キックを知らなくても蹴れるように)
-//  - この間のキックは、相手の袋は蹴らずに段ボールを壊すだけ(LockKick から BoxEventKick)
+//  - この間のキックは、自分の側の段ボールを壊し、相手の袋もいつもより強く(boxEventShakeBoost 倍)揺らす(キックで袋が揺れることを伝えるため。LockKick から BoxEventKick)
 //  - この間は制限時間を止める(boxEventPauseTimer。TwoPlayerShop2D.Timer.cs)
 //  - 段ボールの絵はスクリプトで描く(GetBoxSprite)。シーンは使わない
 public partial class TwoPlayerShop2D
@@ -112,7 +112,7 @@ public partial class TwoPlayerShop2D
             foreach (var p in new[] { p1, p2 }) { p.kickChargeCount = Mathf.Max(p.kickChargeCount, Mathf.Max(1, kickChargeItems)); p.kickCooldown = 0f; }
     }
 
-    // イベント中のキック(LockKick から)。段ボールを壊したら true(相手の袋は蹴らない)
+    // イベント中のキック(LockKick から)。イベント中なら true(相手の袋は強めに揺らす)
     bool BoxEventKick(Player p)
     {
         if (!boxEventActive) return false;
