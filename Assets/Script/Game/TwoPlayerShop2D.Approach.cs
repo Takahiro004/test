@@ -5,7 +5,8 @@ using UnityEngine;
 // その人の形の黒い影が少しずつ大きく・濃く、画面の中へのぞいてくる。出てくる時刻になったら影は消えて、本人が出てくる。
 //  - 子ども: 最初に出てくる人の画面だけ(右から来るなら 2P の画面の右のはし・左から来るなら 1P の画面の左のはし。どちらから来るかは
 //    kidRandomSide ならランダムで、知らせを出し始めるときに決める kidPlannedDir)。影は approachKidShadow(初め OFF。子どもは擬音だけ)
-//  - おばあさん: 来る人の画面だけ(1P は左・2P は右のはし)。来る人は影を出し始めるときに決めて、その人の所に本当に来る(grannyPlanned)
+//  - おばあさん: 来る人の画面だけ(1P は左・2P は右のはし)。来る人は影を出し始めるときに決めて、その人の所に本当に来る(grannyPlanned)。
+//    影か、子どもと同じ警告マーク(顔はおばあさん approachGrannyWarningFace。空ならスクリプトで描いた顔 GetGrannyFaceSprite)かを approachGrannyIcon で切りかえる
 //  - 影の濃さ・色 approachShadowColor、どこまで画面の中へのぞくか approachShadowPeek(その人の横幅の割合)
 //  - 擬音(approachWords): 同じ間、来る側のはしに、足音の文字(おばあさん approachGrannyWord「コツ」)を
 //    ぽん、ぽんと出す。近づくほど、大きく・画面の内側に出る(ApproachWord)。
@@ -35,7 +36,7 @@ public partial class TwoPlayerShop2D
     void UpdateApproachShadows()
     {
         float T = Mathf.Max(0.5f, approachShadowTime);
-        bool can = (approachShadow || approachWords || approachKidWarning || approachKidShadow || approachKidBallOn) && !shooterOn && !InEntry && timeLeft >= 0f && !IsTimeUp && !liftStarted && p1 != null && p2 != null;
+        bool can = (approachShadow || approachWords || approachKidWarning || approachGrannyIcon || approachKidShadow || approachKidBallOn) && !shooterOn && !InEntry && timeLeft >= 0f && !IsTimeUp && !liftStarted && p1 != null && p2 != null;
 
         // 子ども
         float kidK = -1f, kidDir = 1f;
@@ -82,7 +83,15 @@ public partial class TwoPlayerShop2D
                 grannyK = 1f - (timeLeft - grannyTimes[i]) / T;
                 break;
             }
-        ShowGrannyShadow(target, approachShadow ? grannyK : -1f);
+        ShowGrannyShadow(target, approachShadow && !approachGrannyIcon ? grannyK : -1f);
+        // 影の代わりに警告マーク(approachGrannyIcon)
+        for (int idx = 0; idx < 2; idx++)
+        {
+            Player p = idx == 0 ? p1 : p2;
+            float k = approachGrannyIcon && target == p ? grannyK : -1f;
+            ShowWarningMark(grannyWarnings, idx, p, k, p == p1 ? -1f : 1f,
+                approachGrannyWarningFace != null ? approachGrannyWarningFace : GetGrannyFaceSprite(), "GrannyWarning");
+        }
         // おばあさんの擬音(来る人の画面の、来る側のはし)
         if (approachWords && grannyK >= 0f && target != null)
         {
@@ -107,12 +116,13 @@ public partial class TwoPlayerShop2D
         public float phase;
     }
     readonly KidWarning[] kidWarnings = new KidWarning[2];
-    static Sprite kidFaceDefault, softGlowSprite, chevronSprite;
+    readonly KidWarning[] grannyWarnings = new KidWarning[2];   // おばあさんの警告マーク(approachGrannyIcon)
+    static Sprite kidFaceDefault, grannyFaceDefault, softGlowSprite, chevronSprite;
 
-    KidWarning BuildKidWarning(int layer)
+    KidWarning BuildKidWarning(int layer, Sprite face, string objName)
     {
         var w = new KidWarning();
-        w.root = new GameObject("KidWarning").transform;
+        w.root = new GameObject(objName).transform;
         SpriteRenderer Part(string n, Sprite sp, int order, Transform parent)
         {
             var sr = new GameObject(n).AddComponent<SpriteRenderer>();
@@ -125,7 +135,7 @@ public partial class TwoPlayerShop2D
         w.glow = Part("Glow", GetSoftGlowSprite(), 1810, w.root);
         w.ring = Part("Ring", GetTimerCircleSprite(), 1811, w.root);
         w.inner = Part("Inner", GetTimerCircleSprite(), 1812, w.root);
-        w.face = Part("Face", approachKidWarningFace != null ? approachKidWarningFace : GetKidFaceSprite(), 1813, w.root);
+        w.face = Part("Face", face, 1813, w.root);
         w.badge = Part("Badge", GetTimerCircleSprite(), 1814, w.root);
         w.mark = MakeText("Mark", w.badge.transform, layer, "!", Color.white, 1815);
         w.mark.fontStyle = FontStyle.Bold;
@@ -149,10 +159,15 @@ public partial class TwoPlayerShop2D
 
     // side = 来る側(1 = 右のはし・-1 = 左のはし)
     void ShowKidWarning(int idx, Player p, float k, float side)
+        => ShowWarningMark(kidWarnings, idx, p, k, side, approachKidWarningFace != null ? approachKidWarningFace : GetKidFaceSprite(), "KidWarning");
+
+    // 警告マーク(子ども・おばあさん共通)。高さは子どもが出てくる頭のあたり
+    void ShowWarningMark(KidWarning[] list, int idx, Player p, float k, float side, Sprite face, string objName)
     {
-        var w = kidWarnings[idx];
+        var w = list[idx];
         if (k < 0f || p == null) { if (w != null) w.root.gameObject.SetActive(false); return; }
-        if (w == null) w = kidWarnings[idx] = BuildKidWarning(p.layer);
+        if (w == null) w = list[idx] = BuildKidWarning(p.layer, face, objName);
+        if (w.face.sprite != face) w.face.sprite = face;
         if (!w.root.gameObject.activeSelf) w.phase = 0f;
         w.root.gameObject.SetActive(true);
         SetLayer(w.root.gameObject, p.layer);
@@ -233,6 +248,57 @@ public partial class TwoPlayerShop2D
         tex.SetPixels32(px);
         tex.Apply();
         return kidFaceDefault = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    // おばあさんの顔(白髪のおだんご・丸めがね。警告マークの中の絵)
+    static Sprite GetGrannyFaceSprite()
+    {
+        if (grannyFaceDefault != null) return grannyFaceDefault;
+        const int N = 128;
+        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[N * N];
+        float c = N / 2f, cy = N * 0.44f, r = N * 0.38f;
+        Color skin = new Color(1f, 0.85f, 0.72f), line = new Color(0.47f, 0.31f, 0.24f);
+        Color hair = new Color(0.86f, 0.86f, 0.9f), hairDark = new Color(0.62f, 0.62f, 0.68f), glass = new Color(0.35f, 0.25f, 0.2f);
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float dx = x + 0.5f - c, dy = y + 0.5f - cy;    // dy は上が +
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                Color col = new Color(0f, 0f, 0f, 0f);
+                // おだんご(頭の上)
+                float bx = dx / (r * 0.42f), by = (dy - r * 1.05f) / (r * 0.34f);
+                if (bx * bx + by * by <= 1f) col = bx * bx + by * by > 0.75f ? hairDark : hair;
+                if (dist <= r)
+                {
+                    col = dist > r - 3f ? line : skin;
+                    // 白髪(上の方。おでこを少し見せる)
+                    if (dy > r * 0.2f + Mathf.Abs(dx) * 0.15f && dist <= r - 1f) col = hair;
+                    if (dy > r * 0.2f + Mathf.Abs(dx) * 0.15f && dist > r - 3f) col = hairDark;
+                    // 丸めがね(ふち)と目
+                    foreach (float ex in new[] { -0.38f, 0.38f })
+                    {
+                        float gx = dx - ex * r, gy = dy + r * 0.05f;
+                        float gd = Mathf.Sqrt(gx * gx + gy * gy);
+                        if (gd <= r * 0.24f && gd >= r * 0.18f) col = glass;
+                        float ox = gx / (r * 0.05f), oy = gy / (r * 0.07f);
+                        if (ox * ox + oy * oy <= 1f) col = new Color(0.16f, 0.12f, 0.12f);
+                        // ほっぺ
+                        float hx = (dx - ex * 1.45f * r) / (r * 0.12f), hy = (dy + r * 0.35f) / (r * 0.07f);
+                        if (hx * hx + hy * hy <= 1f) col = new Color(1f, 0.63f, 0.63f);
+                    }
+                    // めがねのつなぎ
+                    if (Mathf.Abs(dx) < r * 0.14f && Mathf.Abs(dy + r * 0.05f) < r * 0.025f) col = glass;
+                    // 口(にっこり)
+                    float mx = dx / (r * 0.28f), my = (dy + r * 0.38f) / (r * 0.2f);
+                    float md = mx * mx + my * my;
+                    if (md <= 1f && md >= 0.55f && dy < -r * 0.38f) col = new Color(0.63f, 0.16f, 0.16f);
+                }
+                px[y * N + x] = col;
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        return grannyFaceDefault = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
     }
 
     // ふんわりした光(真ん中が濃く、外へ向かって消える丸)
