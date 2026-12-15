@@ -155,14 +155,14 @@ public partial class TwoPlayerShop2D
 
     float kidWordTimer, grannyWordTimer, kidStepTimer;
 
-    // 歩いている子どもについていく足音の文字(1つ)。子どもの後ろ(歩く向きと反対)・頭の横あたりに、ぽんと出て消える。
+    // 歩いている子どもについていく足音の文字(1つ)。1歩ごとに子どもの前と後ろに互い違いに、頭の横あたりに、ぽんと出て消える。
     // 子どもが別の画面へ行ったら消す
     System.Collections.IEnumerator KidStepWord(SpriteRenderer kid, bool walkingLeft, int step)
     {
         if (kid == null || string.IsNullOrEmpty(approachKidWord)) yield break;
         int layer = kid.gameObject.layer;
         float h = KidHeight(layer);
-        float back = walkingLeft ? 1f : -1f;   // 後ろ側
+        float back = (walkingLeft ? 1f : -1f) * (step % 2 == 0 ? 1f : -1f);   // 偶数の歩は後ろ・奇数の歩は前
         Vector3 offset = new Vector3(back * h * Random.Range(0.25f, 0.4f), h * (step % 2 == 0 ? 0.25f : 0.1f), -0.1f);
         float size = HudTextSize * Mathf.Max(0.1f, approachWordSize) * (layer == layerShop ? 0.8f : 1f);
         float rot = back * Random.Range(5f, 15f);
