@@ -29,8 +29,8 @@ public partial class TwoPlayerShop2D
         public Transform introBand;
         public TextMesh introText;
         public float introTimer;                    // 0より大きい間は始まりの表示中(連打はまだ数えない)
-        public GameObject hint;                     // 始まりの表示のあとの吹き出し「Aボタン連打で相手から奪え‼」
-        public float hintTimer, hintTotal;          // 0より大きい間は吹き出しを出している(連打はまだ数えない)
+        public GameObject hint;                     // 始まりの表示のあとの遊び方の帯「Aボタン連打で相手から奪え‼」
+        public float hintTimer, hintTotal;          // 0より大きい間は遊び方の帯を出している(連打はまだ数えない)
     }
 
     Clash clash;
@@ -77,7 +77,7 @@ public partial class TwoPlayerShop2D
             clash.introTimer = clashIntroTime;
             clash.gauge.SetActive(false);
         }
-        else if (clashHint && clashHintTime > 0f)   // 帯を出さないときは、吹き出しから
+        else if (clashHint && clashHintTime > 0f)   // 始まりの帯を出さないときは、遊び方の帯から
         {
             BuildClashHint(clash);
             clash.hintTimer = clash.hintTotal = clashHintTime;
@@ -236,13 +236,13 @@ public partial class TwoPlayerShop2D
             AnimateClashIntro(c);
             if (c.introTimer > 0f) return;
             if (c.intro != null) Destroy(c.intro);
-            // 続けて吹き出し(Clash Hint)。出さないならすぐゲージ
+            // 続けて遊び方の帯(Clash Hint)。出さないならすぐゲージ
             if (clashHint && clashHintTime > 0f) { BuildClashHint(c); c.hintTimer = c.hintTotal = clashHintTime; }
             else c.gauge.SetActive(true);
             return;
         }
 
-        // 吹き出しの表示中(この間の A も連打に数えない)
+        // 遊び方の帯の表示中(この間の A も連打に数えない)
         if (c.hintTimer > 0f)
         {
             c.hintTimer -= Time.deltaTime;
@@ -449,7 +449,7 @@ public partial class TwoPlayerShop2D
         }
     }
 
-    // 吹き出し: 棚の画面の真ん中に、白い吹き出し(しっぽ付き)と「Aボタン連打で相手から奪え‼」
+    // 遊び方の帯: 「掴み合い発生‼」と同じ形の帯(色 Clash Hint Band Color)に「Aボタン連打で相手から奪え‼」
     void BuildClashHint(Clash c)
     {
         Vector2 view = ShopViewSize();
@@ -457,36 +457,37 @@ public partial class TwoPlayerShop2D
         c.hint.layer = layerShop;
         c.hint.transform.SetParent(c.root.transform, false);
         var t = c.hint.transform;
+        float bandH = view.y * Mathf.Clamp(clashIntroBandHeight, 0.05f, 0.6f);
         MakeClashRect(t, "Dim", 0f, 0f, view.x + 2f, view.y + 2f, new Color(0f, 0f, 0f, 0.45f), 3100);
-        t = new GameObject("Pop").transform;   // 吹き出しと文字だけを弾ませる(暗い幕は弾ませない)
-        t.SetParent(c.hint.transform, false);
-        t.gameObject.layer = layerShop;
-        var bubble = new GameObject("Bubble").AddComponent<SpriteRenderer>();
-        bubble.transform.SetParent(t, false);
-        bubble.gameObject.layer = layerShop;
-        bubble.sprite = GetBubbleSprite();
-        bubble.sortingOrder = 3101;
-        Vector2 bs = bubble.sprite.bounds.size;
-        float w = view.x * 0.9f, k = w / Mathf.Max(0.01f, bs.x);
-        bubble.transform.localScale = new Vector3(k, k, 1f);
-        float h = bs.y * k;
-        // 文字は吹き出しの丸の中(絵の丸は少し上寄り)
-        var text = MakeText("HintText", t, layerShop, clashHintText, new Color(0.1f, 0.1f, 0.1f), 3102);
+        var band = new GameObject("Band").transform;
+        band.SetParent(t, false);
+        MakeClashRect(band, "Fill", 0f, 0f, view.x + 2f, bandH, clashHintBandColor, 3101);
+        var line = new Color(1f, 0.85f, 0.15f, 1f);
+        MakeClashRect(band, "LineTop", 0f, bandH / 2f, view.x + 2f, bandH * 0.06f, line, 3102);
+        MakeClashRect(band, "LineBottom", 0f, -bandH / 2f, view.x + 2f, bandH * 0.06f, line, 3102);
+        var text = MakeText("HintText", t, layerShop, clashHintText, Color.white, 3104);
         text.fontStyle = FontStyle.Bold;
-        SetTextSize(text, FitSize(clashHintText, w * 0.72f, h * 0.5f, 1f));
-        text.transform.localPosition = new Vector3(0f, h * 0.08f, -1f);
+        SetTextSize(text, FitSize(clashHintText, view.x * 0.9f, bandH * 0.75f, 1f));
+        text.transform.position = new Vector3(0f, 0f, -1f);
+        AddTextShadow(text);
         AnimateClashHint(c);
     }
 
-    // 吹き出しはぽんと出て、小さく弾む。最後の 0.15 秒で消える
+    // 帯は上下に開くように出て、文字はぽんと出る(「掴み合い発生‼」と同じ動き)。最後の 0.2 秒で閉じる
     void AnimateClashHint(Clash c)
     {
         if (c.hint == null) return;
         float t = c.hintTotal - c.hintTimer;
-        float pop = t < 0.12f ? Mathf.Lerp(0.3f, 1.1f, t / 0.12f) : t < 0.22f ? Mathf.Lerp(1.1f, 1f, (t - 0.12f) / 0.1f) : 1f + 0.02f * Mathf.Sin(t * 12f);
-        float close = Mathf.Clamp01(c.hintTimer / 0.15f);
-        var popT = c.hint.transform.Find("Pop");
-        if (popT != null) popT.localScale = Vector3.one * pop * close;
+        float open = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.15f));
+        float close = Mathf.Clamp01(c.hintTimer / 0.2f);
+        var band = c.hint.transform.Find("Band");
+        if (band != null) band.localScale = new Vector3(1f, open * close, 1f);
+        var text = c.hint.transform.Find("HintText");
+        if (text != null)
+        {
+            float pop = t < 0.12f ? Mathf.Lerp(1.8f, 0.95f, t / 0.12f) : t < 0.25f ? Mathf.Lerp(0.95f, 1f, (t - 0.12f) / 0.13f) : 1f;
+            text.localScale = Vector3.one * pop * close;
+        }
     }
 
     void EndClash()
