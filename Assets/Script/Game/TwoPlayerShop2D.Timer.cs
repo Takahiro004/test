@@ -45,7 +45,7 @@ public partial class TwoPlayerShop2D
     }
 
     GameObject timerGaugeRoot;
-    Transform timerGaugeBack, timerGaugeFill;
+    Transform timerGaugeBack, timerGaugeFill, timerGaugeZone;
     SpriteRenderer timerKnob, timerKnobInner, timerGaugeIconSr;
     static Sprite timerCartSprite, timerCircleSprite;
     static bool timerCartLoaded;
@@ -59,6 +59,7 @@ public partial class TwoPlayerShop2D
             timerGaugeRoot.layer = layerShop;
             timerGaugeBack = MakeBagPart("Passed", timerGaugeRoot.transform, layerShop, timerBarPassedColor, 1490, false);
             timerGaugeFill = MakeBagPart("Left", timerGaugeRoot.transform, layerShop, timerBarColor, 1491, false);
+            timerGaugeZone = MakeBagPart("HighRankZone", timerGaugeRoot.transform, layerShop, timerBarHighRankColor, 1492, false);
             timerKnob = MakeTimerPart("Knob", GetTimerCircleSprite(), 1493);
             timerKnobInner = MakeTimerPart("KnobInner", GetTimerCircleSprite(), 1494);
             timerGaugeIconSr = MakeTimerPart("Icon", null, 1495);
@@ -81,13 +82,21 @@ public partial class TwoPlayerShop2D
         SetRect(timerGaugeBack, (cx + w / 2f) / 2f, gaugeY, Mathf.Max(0.001f, w / 2f - cx), h);
         timerGaugeBack.gameObject.SetActive(w / 2f - cx > 0.001f);
         timerGaugeBack.GetComponent<SpriteRenderer>().color = timerBarPassedColor;
-        SetRect(timerGaugeFill, left + fw / 2f, gaugeY, Mathf.Max(0.001f, fw), h);
-        timerGaugeFill.gameObject.SetActive(fw > 0.001f);
-        // 高額商品が並び始めたら、ゲージの残りと丸の色を変える(ふわっと変わる)
-        float hrTarget = timerHighRankColor && InHighRankZone() ? 1f : 0f;
+        // 高額商品ゾーン(高額商品が並び始めてから終わりまで)は、初めから別の色で区切っておく
+        float zoneAt = timerHighRankColor ? HighRankZoneStart() : -1f;   // 始まる時刻(残り秒数)。無ければ -1
+        float zx = zoneAt > 0f ? left + w * Mathf.Clamp01(zoneAt / gameTime) : left;   // ゾーンの右のはし
+        float zr = Mathf.Min(cx, zx);
+        SetRect(timerGaugeZone, (left + zr) / 2f, gaugeY, Mathf.Max(0.001f, zr - left), h);
+        timerGaugeZone.gameObject.SetActive(zr - left > 0.001f);
+        timerGaugeZone.GetComponent<SpriteRenderer>().color = timerBarHighRankColor;
+        // ゾーンより前の残り
+        SetRect(timerGaugeFill, (zx + cx) / 2f, gaugeY, Mathf.Max(0.001f, cx - zx), h);
+        timerGaugeFill.gameObject.SetActive(cx - zx > 0.001f);
+        timerGaugeFill.GetComponent<SpriteRenderer>().color = timerBarColor;
+        // 丸がゾーンに入ったら、丸の色もゾーンの色に(ふわっと変わる)
+        float hrTarget = zoneAt > 0f && !InEntry && timeLeft >= 0f && timeLeft <= zoneAt ? 1f : 0f;
         timerHighRankBlend = Mathf.MoveTowards(timerHighRankBlend, hrTarget, Time.deltaTime / 0.5f);
         Color barColor = Color.Lerp(timerBarColor, timerBarHighRankColor, timerHighRankBlend);
-        timerGaugeFill.GetComponent<SpriteRenderer>().color = barColor;
 
         // 丸(つまみ): 外側は Timer Bar Color、内側は白(アイコンが見えるように)。残りが少ないと脈打つ
         bool warn = timeLeft > 0f && timeLeft <= timerWarningTime;
@@ -122,17 +131,17 @@ public partial class TwoPlayerShop2D
 
     float timerHighRankBlend;   // 0 = いつもの色・1 = 高額商品の時間の色
 
-    // 高額商品が並び始めた後か(「?」のマーク・予告と同じ条件。いちばん早く並び始めるランクの時刻から)
-    bool InHighRankZone()
+    // 高額商品が並び始める時刻(残り秒数。「?」のマーク・予告と同じ条件。いちばん早く並び始めるランクの時刻)。無ければ -1
+    float HighRankZoneStart()
     {
-        if (gameTime <= 0f || timeLeft < 0f || InEntry || !(rankWeighting && UseDeck && rankStartProgress != null)) return false;
+        if (gameTime <= 0f || !(rankWeighting && UseDeck && rankStartProgress != null)) return -1f;
         float first = 2f;
         for (int rank = Mathf.Clamp(highRankNoticeFrom, 1, 5); rank <= 5; rank++)
         {
             float start = rank - 1 < rankStartProgress.Length ? rankStartProgress[rank - 1] : 0f;
             if (start > 0f) first = Mathf.Min(first, start);
         }
-        return first <= 1f && timeLeft <= gameTime * (1f - first);
+        return first < 1f ? gameTime * (1f - first) : -1f;
     }
 
     // ---------- ゲージの「?」のマーク ----------
