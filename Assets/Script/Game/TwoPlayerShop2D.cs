@@ -644,6 +644,24 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Color approachShadowColor = new Color(0f, 0f, 0f, 0.75f);
     [Tooltip("出てくる直前に、影が画面の中へどこまでのぞくか(その人の横幅の割合)")]
     public float approachShadowPeek = 0.35f;
+    [Tooltip("ON: 子どもにも影を出す(OFF なら、子どもは擬音だけ。影はおばあさんだけ)")]
+    public bool approachKidShadow = false;
+    [Tooltip("ON: 同じ間、来る側の画面のはしに足音の文字(擬音)をぽん、ぽんと出す。近づくほど大きく・内側に")]
+    public bool approachWords = true;
+    [Tooltip("子どもの足音の文字")]
+    public string approachKidWord = "タッ";
+    [Tooltip("子どもの足音の文字を出す間かく(秒。小さいほど速く走ってくる感じ)")]
+    public float approachKidWordInterval = 0.3f;
+    [Tooltip("子どもの足音の文字の色")]
+    public Color approachKidWordColor = new Color(1f, 0.55f, 0.1f, 1f);
+    [Tooltip("おばあさんの足音の文字")]
+    public string approachGrannyWord = "コツ";
+    [Tooltip("おばあさんの足音の文字を出す間かく(秒)")]
+    public float approachGrannyWordInterval = 0.7f;
+    [Tooltip("おばあさんの足音の文字の色")]
+    public Color approachGrannyWordColor = new Color(0.75f, 0.45f, 1f, 1f);
+    [Tooltip("足音の文字の大きさ(1 でふつう)")]
+    public float approachWordSize = 1.8f;
 
     [Header("キックのチュートリアル(段ボールイベント。試合の始めから決まった秒数で、棚を段ボールでふさぐ。2人ともキックすると開く)")]
     [Tooltip("ON: 段ボールイベントを出す")]
