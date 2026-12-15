@@ -872,6 +872,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float menuBadgeSize = 0.6f;
     [Tooltip("棚の商品に付けるマークの位置のずらし(商品の形のいちばん左上の点から。X 右・Y 上)")]
     public Vector2 menuBadgeOffset = new Vector2(0.05f, -0.05f);
+    [Tooltip("ON: 棚で献立の食材に手をかざしている・持っている間は、袋の画面の下の帯のその食材を、シルエットではなく商品の見た目で出す")]
+    public bool menuHoverShowLook = true;
+    [Tooltip("ON: 献立の食材が袋に入った瞬間、袋の画面の下の帯のその食材のアイコンにキラキラを出す")]
+    public bool menuSparkle = true;
+    [Tooltip("キラキラの色")]
+    public Color menuSparkleColor = new Color(1f, 0.95f, 0.55f, 1f);
+    [Tooltip("キラキラの長さ(秒)")]
+    public float menuSparkleTime = 0.9f;
+    [Tooltip("キラキラの星の数")]
+    public int menuSparkleCount = 10;
     [Tooltip("ON: この試合の献立の食材は、棚で傾けずにまっすぐ立てて置く(Shelf Messy が ON でも)")]
     public bool menuIngredientUpright = true;
     [Tooltip("メモ用紙に付けるマークの大きさ(メモ用紙の高さの何倍か)")]

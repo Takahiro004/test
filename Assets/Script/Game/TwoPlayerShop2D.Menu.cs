@@ -58,6 +58,7 @@ public partial class TwoPlayerShop2D
         public TextMesh memo;          // 食材の一覧(2行目から)
         public MenuRecipe builtFor;    // どの献立で作ったか
         public SpriteRenderer badge;   // メモ用紙の左上の献立のマーク(TwoPlayerShop2D.MenuBadge.cs)
+        public bool[] gotBefore;       // 前のフレームで袋に入っていたか(入った瞬間にキラキラを出す。TwoPlayerShop2D.MenuSparkle.cs)
     }
     readonly MenuPanel[] menuPanels = new MenuPanel[2];
     Material spriteMaterial, silhouetteMaterial;   // ふつうの絵 / 形だけ1色で塗る(まだ袋に入っていない食材)
@@ -229,7 +230,15 @@ public partial class TwoPlayerShop2D
             var sr = panel.icons[k];
             string ing = currentMenu.ingredients[k];
             bool got = p.completedMenu != null || names.Contains(ing);
-            sr.transform.localPosition = new Vector3(iconAreaMin + slot * (k + 0.5f), bottom + bandH / 2f, 0f);
+            // まだ袋に入っていない食材でも、棚で手をかざしている・持っている間は、シルエットではなく商品の見た目を出す(Menu Hover Show Look)
+            bool peek = !got && menuHoverShowLook && IsLookingAtIngredient(i, p, ing);
+            bool look = got || peek;
+            Vector3 iconCenter = new Vector3(iconAreaMin + slot * (k + 0.5f), bottom + bandH / 2f, 0f);
+            // 袋に入った瞬間に、そのアイコンにキラキラ(Menu Sparkle)
+            if (panel.gotBefore == null || panel.gotBefore.Length != n) panel.gotBefore = new bool[n];
+            if (got && !panel.gotBefore[k] && menuSparkle) StartCoroutine(MenuIconSparkle(panel.root, iconCenter, iconSize, p.layer));
+            panel.gotBefore[k] = got;
+            sr.transform.localPosition = iconCenter;
             Vector2 size = sr.sprite.bounds.size;
             float fit = iconSize / Mathf.Max(0.01f, Mathf.Max(size.x, size.y));
             bool hasImage = panel.iconNames[k] == null;
@@ -239,20 +248,21 @@ public partial class TwoPlayerShop2D
                 // 見えている所の真ん中を、枠の真ん中に置く。縦横の長いほうが iconSize なので、枠からははみ出さない
                 var vis = VisibleBounds(sr.sprite);
                 fit = iconSize / Mathf.Max(0.01f, Mathf.Max(vis.size.x, vis.size.y));
+                if (peek) fit *= 1f + 0.06f * Mathf.Sin(Time.time * 6f);   // 見せている間は少しだけ脈打つ
                 sr.transform.localScale = new Vector3(fit, fit, 1f);
                 sr.transform.localPosition -= new Vector3(vis.center.x * fit, vis.center.y * fit, 0f);
-                sr.sharedMaterial = got ? spriteMaterial : panel.silhouettes[k];
-                sr.color = got ? Color.white : shadow;
+                sr.sharedMaterial = look ? spriteMaterial : panel.silhouettes[k];
+                sr.color = look ? Color.white : shadow;
             }
             else
             {
                 // 画像が無い食材: 名前の札(入ったら白い札・まだなら薄い札)
                 sr.transform.localScale = new Vector3(iconSize, iconSize * 0.6f, 1f);
-                sr.color = got ? Color.white : new Color(1f, 1f, 1f, 0.3f);
+                sr.color = look ? Color.white : new Color(1f, 1f, 1f, 0.3f);
                 var tm = panel.iconNames[k];
                 tm.transform.localPosition = sr.transform.localPosition;
                 FitTextWidth(tm, iconSize * 0.2f / 6.4f * 1.6f, iconSize * 0.9f);   // 長い名前は札の幅に収まるまで小さく
-                tm.color = got ? new Color(0.15f, 0.15f, 0.15f) : new Color(1f, 1f, 1f, 0.6f);
+                tm.color = look ? new Color(0.15f, 0.15f, 0.15f) : new Color(1f, 1f, 1f, 0.6f);
             }
         }
     }
