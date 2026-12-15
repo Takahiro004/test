@@ -29,7 +29,7 @@ public partial class TwoPlayerShop2D
         public Transform introBand;
         public TextMesh introText;
         public float introTimer;                    // 0より大きい間は始まりの表示中(連打はまだ数えない)
-        public GameObject hint;                     // 始まりの表示のあとの遊び方の帯「Aボタン連打で相手から奪え‼」
+        public GameObject hint;                     // 始まりの表示のあとの遊び方の帯「Aボタンを相手より早く10回連打‼」
         public float hintTimer, hintTotal;          // 0より大きい間は遊び方の帯を出している(連打はまだ数えない)
     }
 
@@ -449,7 +449,7 @@ public partial class TwoPlayerShop2D
         }
     }
 
-    // 遊び方の帯: 「掴み合い発生‼」と同じ形の帯(色 Clash Hint Band Color)に「Aボタン連打で相手から奪え‼」
+    // 遊び方の帯: 「掴み合い発生‼」と同じ形・同じ色の帯(Clash Intro Band Color)に「Aボタンを相手より早く10回連打‼」(Clash Hint Format)
     void BuildClashHint(Clash c)
     {
         Vector2 view = ShopViewSize();
@@ -461,16 +461,25 @@ public partial class TwoPlayerShop2D
         MakeClashRect(t, "Dim", 0f, 0f, view.x + 2f, view.y + 2f, new Color(0f, 0f, 0f, 0.45f), 3100);
         var band = new GameObject("Band").transform;
         band.SetParent(t, false);
-        MakeClashRect(band, "Fill", 0f, 0f, view.x + 2f, bandH, clashHintBandColor, 3101);
+        MakeClashRect(band, "Fill", 0f, 0f, view.x + 2f, bandH, clashIntroBandColor, 3101);
         var line = new Color(1f, 0.85f, 0.15f, 1f);
         MakeClashRect(band, "LineTop", 0f, bandH / 2f, view.x + 2f, bandH * 0.06f, line, 3102);
         MakeClashRect(band, "LineBottom", 0f, -bandH / 2f, view.x + 2f, bandH * 0.06f, line, 3102);
-        var text = MakeText("HintText", t, layerShop, clashHintText, Color.white, 3104);
+        string msg = ClashHintMessage();
+        var text = MakeText("HintText", t, layerShop, msg, new Color(1f, 0.95f, 0.3f), 3104);
         text.fontStyle = FontStyle.Bold;
-        SetTextSize(text, FitSize(clashHintText, view.x * 0.9f, bandH * 0.75f, 1f));
+        SetTextSize(text, FitSize(msg, view.x * 0.9f, bandH * 0.75f, 1f));
         text.transform.position = new Vector3(0f, 0f, -1f);
         AddTextShadow(text);
         AnimateClashHint(c);
+    }
+
+    // 遊び方の文字({0} を連打の回数にする。書き方がおかしければそのまま出す)
+    string ClashHintMessage()
+    {
+        string f = clashHintFormat ?? "";
+        try { return string.Format(f, Mathf.Max(1, clashMashCount)); }
+        catch (System.FormatException) { return f; }
     }
 
     // 帯は上下に開くように出て、文字はぽんと出る(「掴み合い発生‼」と同じ動き)。最後の 0.2 秒で閉じる
