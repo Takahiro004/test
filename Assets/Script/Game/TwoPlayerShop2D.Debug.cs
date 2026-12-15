@@ -3,6 +3,7 @@ using UnityEngine;
 // デバッグモード(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs のいちばん上「デバッグモード」)
 // debugMode を ON にして再生すると、試したいことだけをじっくり確かめられるように、次のようにする(再生を止めると元に戻る。シーンの値は変えない):
 //  - 棚はスライドしない(shelfSlide を OFF)
+//  - 商品は乱雑に置かず、まっすぐ立てて並べる(shelfMessy を OFF)
 //  - 棚に並ぶ商品を debugProducts の名前の商品だけにする(空なら全部。名前は表(CSV)・商品の一覧と同じ)。
 //    ランクごとの出やすさ(rankWeighting)は使わない(時間が進まないので、高いランクがいつまでも出ないため)
 //  - 制限時間なし(時間が減らない。タイマーの表示も出さない)
@@ -17,6 +18,7 @@ public partial class TwoPlayerShop2D
     {
         if (!debugMode) return;
         shelfSlide = false;
+        shelfMessy = false;
         kidEnabled = false;
         grannyEnabled = false;
         boxEventEnabled = false;
@@ -37,6 +39,6 @@ public partial class TwoPlayerShop2D
             if (list.Count > 0) productList = list.ToArray();
             else if (want.Count > 0) Debug.LogWarning("[Shop2D] デバッグモード: Debug Products の商品が1つも見つからないので、全部の商品を出します");
         }
-        Debug.Log($"[Shop2D] デバッグモード: 棚のスライドなし・制限時間なし・お邪魔なし・段ボールイベントなし・商品 {productList?.Length ?? 0} 種類");
+        Debug.Log($"[Shop2D] デバッグモード: 棚のスライドなし・まっすぐ並べる・制限時間なし・お邪魔なし・段ボールイベントなし・商品 {productList?.Length ?? 0} 種類");
     }
 }
