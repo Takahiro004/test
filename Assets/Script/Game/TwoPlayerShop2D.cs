@@ -640,6 +640,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Header("近づいてくる影(子ども・おばあさんが出てくる少し前に、袋の画面のはしから影がのぞく。TwoPlayerShop2D.Approach.cs)")]
     [Tooltip("ON: 子ども・おばあさんが出てくる少し前から、袋の画面のはし(来る側)にその人の形の黒い影を出して、近づいてくるのを知らせる")]
     public bool approachShadow = true;
+    [Tooltip("ON: おばあさんの知らせを、影の代わりに、子どもと同じ警告マーク(おばあさんの顔と「!」の丸いマークが点滅)にする。OFF なら影")]
+    public bool approachGrannyIcon = false;
+    [Tooltip("おばあさんの警告マークの中の顔の絵(空ならスクリプトで描いた、白髪のおだんごと丸めがねの顔)")]
+    public Sprite approachGrannyWarningFace;
     [Tooltip("影を出し始める、出てくる何秒前か")]
     public float approachShadowTime = 4f;
     [Tooltip("影の色(a = 濃さ)")]
