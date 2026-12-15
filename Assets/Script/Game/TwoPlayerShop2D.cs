@@ -213,6 +213,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool clashEnabled = true;
     [Tooltip("掴み合い: 引き分けならやり直す。OFFならランダムで勝ちを決める")]
     public bool clashRematchOnTie = true;
+    [Tooltip("掴み合い: 始まった瞬間、棚の画面の真ん中に大きな帯と文字(Clash Intro Text)を出し、Clash Intro Time 秒たってから連打(ゲージ)を始める")]
+    public bool clashIntro = true;
+    [Tooltip("始まりの表示の文字")]
+    public string clashIntroText = "掴み合い発生‼";
+    [Tooltip("始まりの表示を出す秒数(この間の A は連打に数えない)")]
+    public float clashIntroTime = 1.2f;
+    [Tooltip("始まりの表示の帯の高さ(棚の画面の高さの割合)")]
+    public float clashIntroBandHeight = 0.22f;
+    [Tooltip("始まりの表示の帯の色")]
+    public Color clashIntroBandColor = new Color(0.75f, 0.05f, 0.1f, 0.95f);
     [Tooltip("掴み合い: 掴み合いの間(勝ち負けを出している間も)は、制限時間を止める")]
     public bool clashPauseTimer = true;
     [Tooltip("掴み合い: 掴み合いの間は、2人の手(カーソル)を出さない(棚の画面・自分の画面とも)")]

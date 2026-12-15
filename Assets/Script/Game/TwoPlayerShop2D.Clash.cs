@@ -24,6 +24,11 @@ public partial class TwoPlayerShop2D
         public readonly Transform[] fill = new Transform[2];   // ゲージの中身(形で切り抜く)
         public readonly SpriteRenderer[] fillSr = new SpriteRenderer[2];
         public TextMesh title, result;
+        public GameObject gauge;                    // ゲージ一式(始まりの表示の間は隠す)
+        public GameObject intro;                    // 始まりの表示「掴み合い発生‼」(帯と文字)
+        public Transform introBand;
+        public TextMesh introText;
+        public float introTimer;                    // 0より大きい間は始まりの表示中(連打はまだ数えない)
     }
 
     Clash clash;
@@ -56,9 +61,20 @@ public partial class TwoPlayerShop2D
 
         clash.root = new GameObject("Clash");
         clash.root.layer = layerShop;
+        clash.gauge = new GameObject("Gauge");
+        clash.gauge.layer = layerShop;
+        clash.gauge.transform.SetParent(clash.root.transform, false);
 
-        if (clashGaugeDiagonal) BuildDiagonalClash(clash.root.transform);
-        else BuildHorizontalClash(clash.root.transform);
+        if (clashGaugeDiagonal) BuildDiagonalClash(clash.gauge.transform);
+        else BuildHorizontalClash(clash.gauge.transform);
+
+        // 始まりの表示: 棚の画面の真ん中に、大きな帯と「掴み合い発生‼」。少し間を置いてから連打(ゲージ)を始める(Clash Intro)
+        if (clashIntro && clashIntroTime > 0f)
+        {
+            BuildClashIntro(clash);
+            clash.introTimer = clashIntroTime;
+            clash.gauge.SetActive(false);
+        }
 
         lastEvent = $"掴み合い！ {go.name}";
         Debug.Log($"[Shop2D] {lastEvent}");
@@ -204,6 +220,17 @@ public partial class TwoPlayerShop2D
     void UpdateClash(bool press1, bool press2)
     {
         var c = clash;
+
+        // 始まりの表示中(この間の A は連打に数えない)
+        if (c.introTimer > 0f)
+        {
+            c.introTimer -= Time.deltaTime;
+            AnimateClashIntro(c);
+            if (c.introTimer > 0f) return;
+            if (c.intro != null) Destroy(c.intro);
+            c.gauge.SetActive(true);
+            return;
+        }
 
         // 勝ち負けの表示中
         if (c.resultTimer > 0f)
@@ -359,6 +386,46 @@ public partial class TwoPlayerShop2D
             yield return null;
         }
         if (label != null) Destroy(label.gameObject);
+    }
+
+    // 始まりの表示を作る: 画面を横切る大きな帯(上下に黄色の線)と、まんなかに大きな文字
+    void BuildClashIntro(Clash c)
+    {
+        Vector2 view = ShopViewSize();
+        c.intro = new GameObject("ClashIntro");
+        c.intro.layer = layerShop;
+        c.intro.transform.SetParent(c.root.transform, false);
+        var t = c.intro.transform;
+        float bandH = view.y * Mathf.Clamp(clashIntroBandHeight, 0.05f, 0.6f);
+        MakeClashRect(t, "Dim", 0f, 0f, view.x + 2f, view.y + 2f, new Color(0f, 0f, 0f, 0.45f), 3100);
+        c.introBand = new GameObject("Band").transform;
+        c.introBand.SetParent(t, false);
+        MakeClashRect(c.introBand, "Fill", 0f, 0f, view.x + 2f, bandH, clashIntroBandColor, 3101);
+        var line = new Color(1f, 0.85f, 0.15f, 1f);
+        MakeClashRect(c.introBand, "LineTop", 0f, bandH / 2f, view.x + 2f, bandH * 0.06f, line, 3102);
+        MakeClashRect(c.introBand, "LineBottom", 0f, -bandH / 2f, view.x + 2f, bandH * 0.06f, line, 3102);
+        c.introText = MakeText("IntroText", t, layerShop, clashIntroText, new Color(1f, 0.95f, 0.3f), 3104);
+        c.introText.fontStyle = FontStyle.Bold;
+        SetTextSize(c.introText, FitSize(clashIntroText, view.x * 0.9f, bandH * 0.7f, 1f));
+        c.introText.transform.position = new Vector3(0f, 0f, -1f);
+        AddTextShadow(c.introText);
+        AnimateClashIntro(c);
+    }
+
+    // 帯は上下に開くように出て、文字はぽんと大きく出てから少し揺れる。最後の 0.2 秒で消える
+    void AnimateClashIntro(Clash c)
+    {
+        if (c.intro == null) return;
+        float total = Mathf.Max(0.05f, clashIntroTime);
+        float t = total - c.introTimer;
+        float open = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.15f));
+        float close = Mathf.Clamp01(c.introTimer / 0.2f);
+        if (c.introBand != null) c.introBand.localScale = new Vector3(1f, open * close, 1f);
+        if (c.introText != null)
+        {
+            float pop = t < 0.12f ? Mathf.Lerp(2.2f, 0.9f, t / 0.12f) : t < 0.25f ? Mathf.Lerp(0.9f, 1f, (t - 0.12f) / 0.13f) : 1f + 0.03f * Mathf.Sin(t * 25f);
+            c.introText.transform.localScale = Vector3.one * pop * close;
+        }
     }
 
     void EndClash()
