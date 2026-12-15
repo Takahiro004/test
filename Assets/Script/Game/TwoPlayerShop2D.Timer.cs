@@ -70,7 +70,7 @@ public partial class TwoPlayerShop2D
         float spaceH = IsPortrait && portraitTopSpace > 0f ? view.y * portraitTopSpace : 2f;
         float w = view.x * Mathf.Clamp(timerGaugeWidth, 0.1f, 1f);
         float h = Mathf.Max(0.03f, spaceH * Mathf.Clamp(timerGaugeBarHeight, 0.01f, 0.6f));
-        float knobD = spaceH * Mathf.Clamp(timerKnobSize, 0.05f, 0.95f);
+        float knobD = spaceH * Mathf.Clamp(timerKnobDiameter, 0.05f, 0.95f);
         float gaugeY = view.y / 2f - spaceH / 2f;
         float left = -w / 2f;
 
@@ -104,7 +104,7 @@ public partial class TwoPlayerShop2D
             timerGaugeIconSr.transform.position = new Vector3(kx, gaugeY, -0.1f) - (Vector3)(icon.bounds.center * k);
         }
 
-        UpdateTimerEventMarks(left, w, gaugeY, knobD, spaceH);
+        UpdateTimerEventMarks(left, w, gaugeY, h, spaceH);
 
         // 数字は出さない。0 になったら「タイムアップ！」
         timerText.gameObject.SetActive(timeLeft <= 0f);
@@ -141,11 +141,11 @@ public partial class TwoPlayerShop2D
         if (boxEventEnabled) timerEvents.Add(("box", gameTime - Mathf.Max(0f, boxEventTime)));
     }
 
-    void UpdateTimerEventMarks(float left, float w, float gaugeY, float knobD, float spaceH)
+    void UpdateTimerEventMarks(float left, float w, float gaugeY, float h, float spaceH)
     {
         if (timerEventMarks && !shooterOn) CollectTimerEvents(); else timerEvents.Clear();
         float d = spaceH * Mathf.Clamp(timerEventMarkSize, 0.05f, 0.6f);
-        float y = gaugeY + knobD / 2f + d * 0.65f;   // 丸の上(頭上)
+        float y = gaugeY + h / 2f + d * Mathf.Max(0f, timerEventMarkGap);   // ゲージのすぐ上(しっぽの先が線の近くに来る)
         var seen = new System.Collections.Generic.HashSet<string>();
         foreach (var (key, at) in timerEvents)
         {
