@@ -49,6 +49,12 @@ using UnityEngine.InputSystem;
 /// </summary>
 public partial class TwoPlayerShop2D : MonoBehaviour
 {
+    [Header("デバッグモード(試したいことだけを確かめる。TwoPlayerShop2D.Debug.cs)")]
+    [Tooltip("ON にして再生すると: 棚がスライドしない・棚に Debug Products の商品だけ並ぶ・制限時間なし・お邪魔(子ども・おばあさん)なし・段ボールイベントなし。再生する前に ON にする")]
+    public bool debugMode = false;
+    [Tooltip("デバッグモードで棚に並べる商品の名前(表(CSV)と同じ名前。1つの欄に1つ)。空なら全部の商品")]
+    public string[] debugProducts = new string[0];
+
     [Header("参照・文字(フォント)。文字は再生する前に決める")]
     public DisplayTestSwitcher switcher;
     [Tooltip("ゲーム中の文字のフォント(.ttf / .otf を Assets に入れて、ここへドラッグ)。日本語が入っているフォントにする。空なら Unity の標準フォント")]
@@ -1346,6 +1352,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
 
         SetupPhysicsLayers();
         ApplyProductCsv();   // 商品のステータスを表(CSV)から読む(TwoPlayerShop2D.Csv.cs)。棚に並べる前に
+        ApplyDebugMode();    // デバッグモード(TwoPlayerShop2D.Debug.cs)。棚に並べる前に
         CreateProducts();
         if (arrangeCameras) ArrangeCameras();
 
