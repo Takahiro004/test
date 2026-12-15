@@ -120,10 +120,11 @@ public partial class TwoPlayerShop2D
         int id = go.GetInstanceID();
         angle = 0f; width = 0f; cx = 0f; over = 0f;
         float bestOver = float.MaxValue;
-        int tries = shelfMessy ? 24 : 1;
+        bool messy = shelfMessy && !IsUprightOnShelf(go);   // この試合の献立の食材は傾けずにまっすぐ立てる(TwoPlayerShop2D.MenuBadge.cs)
+        int tries = messy ? 24 : 1;
         for (int t = 0; t < tries; t++)
         {
-            float a = shelfMessy ? (Hash01(id, 10 + t) * 2f - 1f) * shelfMessyAngleMax : 0f;
+            float a = messy ? (Hash01(id, 10 + t) * 2f - 1f) * shelfMessyAngleMax : 0f;
             go.transform.rotation = Quaternion.Euler(0f, 0f, a);
             go.transform.position = slot.pos;
             if (!ShapeRect(go, out Rect r)) { angle = a; width = 0.5f; cx = 0f; over = 0f; return; }

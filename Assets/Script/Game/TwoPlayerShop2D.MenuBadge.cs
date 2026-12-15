@@ -3,7 +3,8 @@ using UnityEngine;
 
 // 献立のマーク(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「献立ミッション」→ Menu Badge)
 // どれが献立の食材か分かるように、同じマークを2か所にいつも出す:
-//  - 棚の画面: 棚に並んでいる献立の食材の左上(商品の見た目の範囲の左上の角。Menu Badge Size・Menu Badge Offset)。
+//  - 棚の画面: 棚に並んでいる献立の食材の左上(商品の形(当たり判定の形)のいちばん左上の点。Menu Badge Size・Menu Badge Offset)。
+//    献立の食材は、棚で傾けずにまっすぐ立てて置く(Menu Ingredient Upright。乱雑に置く Shelf Messy より優先。.Shelf.cs / .ShelfPack.cs の向きを決める所から IsUprightOnShelf)。
 //    棚から取ったら消す(手で持っている間・袋の中には出さない。2026-12-15 プログラマー)
 //  - 1P/2P の袋の画面: 下の帯の献立のメモ用紙の左上の角(Menu Badge Memo Size)。用紙と一緒に傾ける
 // マークの絵は Menu Badge Sprite。空ならスクリプトで描く(オレンジの丸に、白いお茶わんとおはし。オリジナル)
@@ -32,8 +33,8 @@ public partial class TwoPlayerShop2D
             {
                 var go = slot.go;
                 if (go == null || !go.activeInHierarchy || !slotOf.ContainsKey(go)) continue;
-                if (!infoOf.TryGetValue(go, out var info) || System.Array.IndexOf(currentMenu.ingredients, info.name) < 0) continue;
-                if (!ProductLookBounds(go, out var b)) continue;
+                if (!IsMenuIngredient(go)) continue;
+                if (!TopLeftOfShape(go, out Vector2 corner)) continue;
 
                 if (!shelfBadges.TryGetValue(go, out var sr) || sr == null)
                 {
@@ -46,8 +47,9 @@ public partial class TwoPlayerShop2D
                 Vector2 sz = sprite.bounds.size;
                 float k = size / Mathf.Max(0.01f, Mathf.Max(sz.x, sz.y));
                 sr.transform.localScale = new Vector3(k, k, 1f);
-                // 商品の左上の角に、マークの真ん中を置く(少し内側へ menuBadgeOffset)
-                sr.transform.position = new Vector3(b.min.x + menuBadgeOffset.x, b.max.y + menuBadgeOffset.y, -0.5f);
+                // 商品の形(当たり判定の形 = 正面から見た輪郭)のいちばん左上の点に、マークの真ん中を置く(ずらし menuBadgeOffset)。
+                // 見た目の四角の角だと、丸い商品では商品から離れた所に出てしまうため
+                sr.transform.position = new Vector3(corner.x + menuBadgeOffset.x, corner.y + menuBadgeOffset.y, -0.5f);
                 sr.transform.rotation = Quaternion.identity;
                 if (!sr.gameObject.activeSelf) sr.gameObject.SetActive(true);
                 shelfBadgeUsed.Add(go);
@@ -65,18 +67,55 @@ public partial class TwoPlayerShop2D
         }
     }
 
-    // 商品の見た目(絵・3Dモデル)の範囲。文字は入れない
-    static bool ProductLookBounds(GameObject go, out Bounds b)
+    // この試合の献立の食材か
+    bool IsMenuIngredient(GameObject go)
     {
-        b = default;
-        bool any = false;
-        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        if (!menuMission || currentMenu == null || currentMenu.ingredients == null || go == null) return false;
+        return infoOf.TryGetValue(go, out var info) && System.Array.IndexOf(currentMenu.ingredients, info.name) >= 0;
+    }
+
+    // 棚で傾けずにまっすぐ立てる商品(この試合の献立の食材。Menu Ingredient Upright)。乱雑に置く(Shelf Messy)より優先
+    bool IsUprightOnShelf(GameObject go) => menuIngredientUpright && IsMenuIngredient(go);
+
+    // 商品の形(当たり判定)の、いちばん左上の点(形の範囲の中で、左へ・上へいちばん出ている所)
+    static bool TopLeftOfShape(GameObject go, out Vector2 best)
+    {
+        best = default;
+        if (!ShapeRect(go, out Rect r)) return false;
+        float w = Mathf.Max(0.01f, r.width), h = Mathf.Max(0.01f, r.height), bestScore = float.MinValue;
+        void Try(Vector2 p)
         {
-            if (!r.enabled || r.GetComponent<TextMesh>() != null) continue;
-            if (r is SpriteRenderer s && s.sprite == null) continue;   // 3Dモデルの商品の親の、絵の無い SpriteRenderer
-            if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            float score = (p.y - r.yMin) / h - (p.x - r.xMin) / w;   // 上ほど・左ほど大きい
+            if (score > bestScore) { bestScore = score; best = p; }
         }
-        return any;
+        foreach (var col in go.GetComponentsInChildren<Collider2D>())
+        {
+            var t = col.transform;
+            if (col is PolygonCollider2D poly)
+            {
+                for (int i = 0; i < poly.pathCount; i++)
+                    foreach (var pt in poly.GetPath(i)) Try(t.TransformPoint(pt + poly.offset));
+            }
+            else if (col is BoxCollider2D box)
+            {
+                Vector2 hs = box.size / 2f;
+                for (int sx = -1; sx <= 1; sx += 2)
+                    for (int sy = -1; sy <= 1; sy += 2)
+                        Try(t.TransformPoint(box.offset + new Vector2(hs.x * sx, hs.y * sy)));
+            }
+            else if (col is CircleCollider2D circle)
+            {
+                Vector2 c = t.TransformPoint(circle.offset);
+                float rad = circle.radius * Mathf.Max(Mathf.Abs(t.lossyScale.x), Mathf.Abs(t.lossyScale.y));
+                Try(c + new Vector2(-0.7071f, 0.7071f) * rad);
+            }
+            else
+            {
+                var bb = col.bounds;
+                Try(new Vector2(bb.min.x, bb.max.y));
+            }
+        }
+        return bestScore > float.MinValue;
     }
 
     // 袋の画面の献立のメモ用紙の左上の角にマークを出す(LayoutMenuPanel のあとに、用紙の大きさが決まってから)
