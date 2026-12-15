@@ -864,12 +864,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public MenuRecipe[] menuList = MenuRecipe.Defaults();
     [Tooltip("献立に必要な食材の数。Menu List の食材の上から、この数だけ使う(0 なら全部)。どれを使うかは Menu List の並び順で決まる")]
     public int menuIngredientCount = 3;
-    [Tooltip("ON: 棚で献立の食材に手をかざすと、その商品と、その人の袋の画面の食材のシルエットのふちを、形に沿って黄色く光らせる")]
-    public bool menuHoverHighlight = true;
-    [Tooltip("その光の色(A = 濃さ)")]
-    public Color menuHoverColor = new Color(1f, 0.85f, 0.1f, 0.9f);
-    [Tooltip("その光の太さ(ゲームの長さ。形のふちから外へ。太いほどぼんやり)")]
-    public float menuHoverOutlineWidth = 0.12f;
+    [Tooltip("ON: 献立のマークを、棚の献立の食材の左上と、袋の画面の献立のメモ用紙の左上にいつも出す(どれが献立の食材か分かるように)")]
+    public bool menuBadge = true;
+    [Tooltip("献立のマークの絵。空ならスクリプトで描いたマーク(オレンジの丸にお茶わんとおはし)")]
+    public Sprite menuBadgeSprite;
+    [Tooltip("棚の商品に付けるマークの大きさ(ゲームの長さ)")]
+    public float menuBadgeSize = 0.6f;
+    [Tooltip("棚の商品に付けるマークの位置のずらし(商品の左上の角から。X 右・Y 上)")]
+    public Vector2 menuBadgeOffset = new Vector2(0.05f, -0.05f);
+    [Tooltip("メモ用紙に付けるマークの大きさ(メモ用紙の高さの何倍か)")]
+    public float menuBadgeMemoSize = 0.32f;
     [Tooltip("この試合の献立を決める(Menu List の番号。0始まり)。-1 ならランダム")]
     public int menuFixedIndex = -1;
     [Tooltip("袋の画面の献立を、下の帯(プレイヤーの色)・食材のアイコン・メモ用紙で出す。OFF なら前の文字だけの表示(Menu Label Position / Size)")]
