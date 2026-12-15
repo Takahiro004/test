@@ -6,8 +6,10 @@ using UnityEngine;
 //  - 子ども: 1P・2P の両方の画面の右のはし(2人の袋に入れに来るので)。影は approachKidShadow(初め OFF。子どもは擬音だけ)
 //  - おばあさん: 来る人の画面だけ(1P は左・2P は右のはし)。来る人は影を出し始めるときに決めて、その人の所に本当に来る(grannyPlanned)
 //  - 影の濃さ・色 approachShadowColor、どこまで画面の中へのぞくか approachShadowPeek(その人の横幅の割合)
-//  - 擬音(approachWords): 同じ間、来る側のはしに、足音の文字(子ども approachKidWord「タッ」・おばあさん approachGrannyWord「コツ」)を
-//    ぽん、ぽんと出す。近づくほど、大きく・画面の内側に出る(ApproachWord)
+//  - 擬音(approachWords): 同じ間、来る側のはしに、足音の文字(おばあさん approachGrannyWord「コツ」)を
+//    ぽん、ぽんと出す。近づくほど、大きく・画面の内側に出る(ApproachWord)。
+//    子どもの足音(approachKidWord「タッ」)は、出てきた子どもが歩いている間、子どもについていく(approachKidFollowWords。KidStepWord)。
+//    来る前に画面のはしに出すのは approachKidEdgeWords(初め OFF)
 //  - 子どものボール(approachKidBall): 同じ間、1P・2P の画面の右のはしから、子どものボールが机の上を転がってきて止まる。
 //    子どもが出てきたら、ふっと消える。絵は approachBallSprite(空ならスクリプトで描いたボール GetApproachBallSprite)
 public partial class TwoPlayerShop2D
@@ -33,7 +35,7 @@ public partial class TwoPlayerShop2D
         ShowKidBall(0, p1, approachKidBall ? kidK : -1f);
         ShowKidBall(1, p2, approachKidBall ? kidK : -1f);
         // 子どもの擬音(1P・2P の両方の右のはし)
-        if (approachWords && kidK >= 0f)
+        if (approachWords && approachKidEdgeWords && kidK >= 0f)
         {
             kidWordTimer -= Time.deltaTime;
             if (kidWordTimer <= 0f)
@@ -151,7 +153,41 @@ public partial class TwoPlayerShop2D
         return approachBallDefault;
     }
 
-    float kidWordTimer, grannyWordTimer;
+    float kidWordTimer, grannyWordTimer, kidStepTimer;
+
+    // 歩いている子どもについていく足音の文字(1つ)。子どもの後ろ(歩く向きと反対)・頭の横あたりに、ぽんと出て消える。
+    // 子どもが別の画面へ行ったら消す
+    System.Collections.IEnumerator KidStepWord(SpriteRenderer kid, bool walkingLeft, int step)
+    {
+        if (kid == null || string.IsNullOrEmpty(approachKidWord)) yield break;
+        int layer = kid.gameObject.layer;
+        float h = KidHeight(layer);
+        float back = walkingLeft ? 1f : -1f;   // 後ろ側
+        Vector3 offset = new Vector3(back * h * Random.Range(0.25f, 0.4f), h * (step % 2 == 0 ? 0.25f : 0.1f), -0.1f);
+        float size = HudTextSize * Mathf.Max(0.1f, approachWordSize) * (layer == layerShop ? 0.8f : 1f);
+        float rot = back * Random.Range(5f, 15f);
+        var tm = MakeText("KidStepWord", null, layer, approachKidWord, approachKidWordColor, kid.sortingOrder + 5);
+        tm.fontStyle = FontStyle.Bold;
+        var outline = MakeText("Outline", tm.transform, layer, approachKidWord, new Color(0f, 0f, 0f, 0.6f), kid.sortingOrder + 4);
+        outline.fontStyle = FontStyle.Bold;
+        const float life = 0.5f;
+        for (float t = 0f; t < life; t += Time.deltaTime)
+        {
+            if (kid == null || kid.gameObject.layer != layer) break;
+            float u = t / life;
+            float pop = 0.7f + 0.5f * Mathf.Min(1f, u * 5f);
+            SetTextSize(tm, size * pop);
+            SetTextSize(outline, size * pop);
+            tm.transform.position = kid.transform.position + offset + Vector3.up * u * h * 0.05f;
+            tm.transform.rotation = Quaternion.Euler(0f, 0f, rot);
+            outline.transform.localPosition = new Vector3(0.04f, -0.04f, 0.01f);
+            float a = 1f - Mathf.Max(0f, u - 0.6f) / 0.4f;
+            var c = approachKidWordColor; c.a *= a; tm.color = c;
+            outline.color = new Color(0f, 0f, 0f, 0.6f * a);
+            yield return null;
+        }
+        Destroy(tm.gameObject);
+    }
     int kidWordStep, grannyWordStep;
 
     // 足音の文字を1つ、ぽんと出して消す。side = 来る側(-1 左・1 右)。k = 近づき具合(0 → 1)。step = 何歩目(上下に互い違いにする)
