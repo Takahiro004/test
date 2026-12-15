@@ -870,8 +870,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Sprite menuBadgeSprite;
     [Tooltip("棚の商品に付けるマークの大きさ(ゲームの長さ)")]
     public float menuBadgeSize = 0.6f;
-    [Tooltip("棚の商品に付けるマークの位置のずらし(商品の左上の角から。X 右・Y 上)")]
+    [Tooltip("棚の商品に付けるマークの位置のずらし(商品の形のいちばん左上の点から。X 右・Y 上)")]
     public Vector2 menuBadgeOffset = new Vector2(0.05f, -0.05f);
+    [Tooltip("ON: この試合の献立の食材は、棚で傾けずにまっすぐ立てて置く(Shelf Messy が ON でも)")]
+    public bool menuIngredientUpright = true;
     [Tooltip("メモ用紙に付けるマークの大きさ(メモ用紙の高さの何倍か)")]
     public float menuBadgeMemoSize = 0.32f;
     [Tooltip("この試合の献立を決める(Menu List の番号。0始まり)。-1 ならランダム")]
@@ -1322,6 +1324,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         //  - 3Dモデルの商品は Size を使わず、Model Size を使う(Size は画像・図形に合わせた値なので)
         float scale = info.model != null ? info.modelSize : info.size;
         if (scale > 0f) go.transform.localScale *= scale;
+        infoOf[go] = info;   // 割れるか・重さ(TwoPlayerShop2D.Fragile.cs)。棚に置く前に入れる(献立の食材はまっすぐ立てるため)
         PutOnShelf(go, slot);   // 棚を出すときは板の上に乗せる
         RegisterProduct(go);
         slotOf[go] = slot;
@@ -1330,7 +1333,6 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         if (UseDeck) MarkShown(slot.product);   // この試合で棚に出した(献立の食材を必ず出すため。TwoPlayerShop2D.Deck.cs)
         SetSlotTag(slot);   // 値札をこの商品に
         priceOf[go] = info.price;
-        infoOf[go] = info;   // 割れるか・重さ(TwoPlayerShop2D.Fragile.cs)
     }
 
     System.Collections.IEnumerator RefillLater(ShelfSlot slot, GameObject taken)

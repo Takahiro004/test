@@ -150,21 +150,22 @@ public partial class TwoPlayerShop2D
                 return new ShelfPose { angle = 0f, dx = cx - r0.center.x, cellW = cellW, messy = shelfMessy, scatter = shelfMessyScatter, big = true };
             }
         }
-        if (!shelfMessy && !shelfMessyScatter) return new ShelfPose { angle = 0f, dx = 0f, cellW = cellW, messy = false, scatter = false };   // 両方 OFF: まっすぐ・マスの真ん中
+        bool messy = shelfMessy && !IsUprightOnShelf(go);   // この試合の献立の食材は傾けずにまっすぐ立てる(TwoPlayerShop2D.MenuBadge.cs)
+        if (!messy && !shelfMessyScatter) return new ShelfPose { angle = 0f, dx = 0f, cellW = cellW, messy = false, scatter = false };   // 両方 OFF: まっすぐ・マスの真ん中
         float bestAngle = 0f, bestW = float.MaxValue, bestC = 0f, bestOver = float.MaxValue;
         const int tries = 24;
         for (int t = 0; t < tries; t++)
         {
-            float angle = shelfMessy ? (Hash01(id, 10 + t) * 2f - 1f) * shelfMessyAngleMax : 0f;   // OFF: まっすぐ
+            float angle = messy ? (Hash01(id, 10 + t) * 2f - 1f) * shelfMessyAngleMax : 0f;   // OFF: まっすぐ
             go.transform.rotation = Quaternion.Euler(0f, 0f, angle);
             go.transform.position = slot.pos;
             if (!ShapeRect(go, out Rect r)) { bestAngle = angle; bestW = 0f; bestC = 0f; break; }
             // はみ出し具合(横も縦も入れば 1 以下)。いちばん小さい向きを選ぶ
             float over = Mathf.Max(r.width / Mathf.Max(0.01f, room), r.height / Mathf.Max(0.01f, roomH));
             if (over < bestOver) { bestOver = over; bestAngle = angle; bestW = r.width; bestC = r.center.x - slot.pos.x; }
-            if (over <= 1f || !shelfMessy) break;   // 横(隣)にも縦(上の段)にもぶつからない向きが見つかった(まっすぐなら1回だけ)
+            if (over <= 1f || !messy) break;   // 横(隣)にも縦(上の段)にもぶつからない向きが見つかった(まっすぐなら1回だけ)
         }
-        if (bestOver > 1f && shelfMessy && warnedBigProducts.Add(go.name))
+        if (bestOver > 1f && messy && warnedBigProducts.Add(go.name))
             Debug.Log($"[Shop2D] {go.name} はどの向きでも棚の1マスに入りきらない(いちばん小さい向きで {bestOver:0.00} 倍)。隣や上の段に少しかかる。表の大きさを小さくするか、段・列を減らす");
         float free = Mathf.Max(0f, room - bestW);
         float jitter = (Hash01(id, 2) * 2f - 1f) * free / 2f * Mathf.Clamp01(shelfMessySpread);
