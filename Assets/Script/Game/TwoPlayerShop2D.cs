@@ -261,12 +261,12 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float timerGaugeWidth = 0.86f;
     [Tooltip("ゲージの太さ(上の空き場所の高さの割合)")]
     public float timerGaugeBarHeight = 0.06f;
-    [Tooltip("アイコンの大きさ(上の空き場所の高さの割合)")]
-    public float timerGaugeIconSize = 0.5f;
-    [Tooltip("ゲージの色(残りが Timer Warning Time 秒より多いとき)")]
-    public Color timerGaugeColor = new Color(0.3f, 0.85f, 0.35f, 1f);
-    [Tooltip("ゲージの色(残りが少ないとき)")]
-    public Color timerGaugeWarningColor = new Color(1f, 0.3f, 0.25f, 1f);
+    [Tooltip("丸(つまみ)の大きさ(直径。上の空き場所の高さの割合)。アイコンはこの丸の中に入る")]
+    public float timerKnobSize = 0.42f;
+    [Tooltip("ゲージの残りの部分と丸の色")]
+    public Color timerBarColor = new Color(1f, 0.12f, 0.12f, 1f);
+    [Tooltip("ゲージの過ぎた部分(丸より右)の色")]
+    public Color timerBarPassedColor = new Color(1f, 1f, 1f, 0.45f);
     [Tooltip("タイムアップ: 操作を止めて、棚の画面を左右2つに分けて勝ち負けを出す。Aボタンでもう一度。OFFなら「タイムアップ！」と出るだけで続けられる")]
     public bool showResultOnTimeUp = true;
     [Tooltip("タイムアップ: 勝ち負けの前に、棚の画面で合計金額の棒グラフ(1P 赤・2P 青)が下から伸びる結果発表を出す")]
