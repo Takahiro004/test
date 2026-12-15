@@ -255,7 +255,7 @@ public partial class TwoPlayerShop2D
     // 手をかざした商品にだけ値札を出す(priceTagOnHover。LateUpdate から毎フレーム)。
     // 棚の画面にカーソルがあるプレイヤー(1P・2P)の、カーソルの下にある棚の商品
     readonly HashSet<GameObject> hoveredProducts = new HashSet<GameObject>();
-    readonly GameObject[] hoveredBy = new GameObject[2];   // 1P・2P それぞれが手をかざしている棚の商品(献立の食材の枠にも使う。TwoPlayerShop2D.MenuHover.cs)
+    readonly GameObject[] hoveredBy = new GameObject[2];   // 1P・2P それぞれが手をかざしている棚の商品
     void UpdatePriceTagHover()
     {
         hoveredProducts.Clear();

@@ -104,7 +104,7 @@ public partial class TwoPlayerShop2D
         UpdateShelfScroll();      // 棚をゆっくり左から右へ流す
         UpdateBlockedSlots();     // 大きな商品が取られたら、かかっていたマスを空ける(TwoPlayerShop2D.Shelf.cs)
         UpdatePriceTagHover();
-        UpdateMenuHover();        // 献立の食材に手をかざしたら黄色い枠(TwoPlayerShop2D.MenuHover.cs)    // 手をかざした商品にだけ値札を出す(TwoPlayerShop2D.Products.cs)
+        UpdateShelfMenuBadges();  // 棚の献立の食材の左上に献立のマーク(TwoPlayerShop2D.MenuBadge.cs)
         if (screenP1 != appliedScreenP1 || screenShop != appliedScreenShop || screenP2 != appliedScreenP2)
             ApplyScreenAssignment();   // Inspector で画面の割り当てを入れ替えた
         UpdateStackCamera();       // 積み上げでカメラを上げる量(TwoPlayerShop2D.StackCamera.cs)

@@ -57,7 +57,7 @@ public partial class TwoPlayerShop2D
         public TextMesh title;         // 献立名(1行目。長ければ用紙の幅に収まるまで小さくする)
         public TextMesh memo;          // 食材の一覧(2行目から)
         public MenuRecipe builtFor;    // どの献立で作ったか
-        public SpriteRenderer hoverGlow; // 手をかざしている食材のアイコンの後ろの黄色いモヤ(TwoPlayerShop2D.MenuHover.cs)
+        public SpriteRenderer badge;   // メモ用紙の左上の献立のマーク(TwoPlayerShop2D.MenuBadge.cs)
     }
     readonly MenuPanel[] menuPanels = new MenuPanel[2];
     Material spriteMaterial, silhouetteMaterial;   // ふつうの絵 / 形だけ1色で塗る(まだ袋に入っていない食材)
@@ -214,6 +214,7 @@ public partial class TwoPlayerShop2D
         panel.memo.transform.localRotation = panel.paper.localRotation;
         // 献立名(と「完成！」)の行のぶん下から
         panel.memo.transform.localPosition = textTop + panel.paper.localRotation * new Vector3(0f, -lineSize * 6.4f * (titleLines + extra), 0f);
+        PlaceMemoBadge(panel, paperW, paperH);   // メモ用紙の左上の献立のマーク(TwoPlayerShop2D.MenuBadge.cs)
 
         // 食材のアイコン(メモの反対側に並べる)
         float iconAreaMin = memoLeft ? -view.x / 2f + memoAreaW : -view.x / 2f;
