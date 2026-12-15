@@ -646,6 +646,14 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float approachShadowPeek = 0.35f;
     [Tooltip("ON: 子どもにも影を出す(OFF なら、子どもは擬音だけ。影はおばあさんだけ)")]
     public bool approachKidShadow = false;
+    [Tooltip("ON: 子どもが来る前に、1P・2P の画面の右のはしから、子どものボールが机の上を転がってきて止まる")]
+    public bool approachKidBall = true;
+    [Tooltip("ボールの絵(空ならスクリプトで描いたボール)")]
+    public Sprite approachBallSprite;
+    [Tooltip("ボールの大きさ(直径。袋の画面の横幅の割合)")]
+    public float approachBallSize = 0.12f;
+    [Tooltip("ボールが止まる所(右のはしから、袋の画面の横幅の割合だけ内側)")]
+    public float approachBallStop = 0.25f;
     [Tooltip("ON: 同じ間、来る側の画面のはしに足音の文字(擬音)をぽん、ぽんと出す。近づくほど大きく・内側に")]
     public bool approachWords = true;
     [Tooltip("子どもの足音の文字")]

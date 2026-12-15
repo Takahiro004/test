@@ -8,6 +8,8 @@ using UnityEngine;
 //  - 影の濃さ・色 approachShadowColor、どこまで画面の中へのぞくか approachShadowPeek(その人の横幅の割合)
 //  - 擬音(approachWords): 同じ間、来る側のはしに、足音の文字(子ども approachKidWord「タッ」・おばあさん approachGrannyWord「コツ」)を
 //    ぽん、ぽんと出す。近づくほど、大きく・画面の内側に出る(ApproachWord)
+//  - 子どものボール(approachKidBall): 同じ間、1P・2P の画面の右のはしから、子どものボールが机の上を転がってきて止まる。
+//    子どもが出てきたら、ふっと消える。絵は approachBallSprite(空ならスクリプトで描いたボール GetApproachBallSprite)
 public partial class TwoPlayerShop2D
 {
     readonly SpriteRenderer[] approachKid = new SpriteRenderer[2];   // 0 = 1P の画面・1 = 2P の画面
@@ -28,6 +30,8 @@ public partial class TwoPlayerShop2D
                     kidK = Mathf.Max(kidK, 1f - (timeLeft - kidTimes[i]) / T);
         ShowKidShadow(0, p1, approachKidShadow ? kidK : -1f);
         ShowKidShadow(1, p2, approachKidShadow ? kidK : -1f);
+        ShowKidBall(0, p1, approachKidBall ? kidK : -1f);
+        ShowKidBall(1, p2, approachKidBall ? kidK : -1f);
         // 子どもの擬音(1P・2P の両方の右のはし)
         if (approachWords && kidK >= 0f)
         {
@@ -66,6 +70,85 @@ public partial class TwoPlayerShop2D
             }
         }
         else grannyWordTimer = 0f;
+    }
+
+    // ---------- 子どものボール ----------
+    readonly SpriteRenderer[] approachBall = new SpriteRenderer[2];
+    readonly float[] approachBallAlpha = new float[2];
+    static Sprite approachBallDefault;
+
+    void ShowKidBall(int idx, Player p, float k)
+    {
+        var sr = approachBall[idx];
+        if (k < 0f || p == null)
+        {
+            // 子どもが出てきたら(窓が終わったら)、ふっと消える
+            if (sr != null && sr.gameObject.activeSelf)
+            {
+                approachBallAlpha[idx] -= Time.deltaTime / 0.4f;
+                var c = sr.color; c.a = Mathf.Clamp01(approachBallAlpha[idx]); sr.color = c;
+                if (approachBallAlpha[idx] <= 0f) sr.gameObject.SetActive(false);
+            }
+            return;
+        }
+        if (sr == null)
+        {
+            sr = approachBall[idx] = new GameObject("KidBall").AddComponent<SpriteRenderer>();
+            sr.sprite = approachBallSprite != null ? approachBallSprite : GetApproachBallSprite();
+        }
+        sr.gameObject.SetActive(true);
+        SetLayer(sr.gameObject, p.layer);
+        sr.sortingOrder = 1790;   // 袋の手前
+        approachBallAlpha[idx] = 1f;
+        sr.color = Color.white;
+        Vector2 view = PlayerViewSize();
+        float d = view.x * Mathf.Clamp(approachBallSize, 0.02f, 0.5f);
+        float s = d / Mathf.Max(0.01f, sr.sprite.bounds.size.x);
+        sr.transform.localScale = new Vector3(s, s, 1f);
+        // 右のはしの外から、だんだん遅くなりながら転がってきて止まる
+        float e = 1f - (1f - k) * (1f - k) * (1f - k);
+        float startX = view.x / 2f + d;
+        float stopX = view.x / 2f - view.x * Mathf.Clamp01(approachBallStop);
+        float x = Mathf.Lerp(startX, stopX, e);
+        // 小さく弾む(だんだん低く)
+        float bounce = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 5f)) * d * 0.5f * (1f - e);
+        sr.transform.position = new Vector3(x, BagFloorY + d / 2f + bounce, -0.05f);
+        // 転がった長さだけ回る(左へ転がるので反時計回り)
+        sr.transform.rotation = Quaternion.Euler(0f, 0f, (startX - x) / (d / 2f) * Mathf.Rad2Deg);
+    }
+
+    // スクリプトで描くボール(赤と黄の2色 + 白い帯 + 光)
+    static Sprite GetApproachBallSprite()
+    {
+        if (approachBallDefault != null) return approachBallDefault;
+        const int N = 128;
+        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        var px = new Color32[N * N];
+        float r = N / 2f - 1.5f;
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float dx = x + 0.5f - N / 2f, dy = y + 0.5f - N / 2f;
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01(r - dist + 0.5f);
+                // 斜めの帯で色を分ける(回ると分かるように)
+                float band = (dx + dy * 0.4f) / r;
+                Color c = band > 0.18f ? new Color(0.95f, 0.2f, 0.2f) : band < -0.18f ? new Color(1f, 0.82f, 0.15f) : Color.white;
+                if (dist > r - 5f) c = new Color(0.35f, 0.1f, 0.1f);   // ふち
+                // 左上に光
+                float hx = dx + r * 0.35f, hy = dy - r * 0.35f;
+                float hl = Mathf.Clamp01(1f - Mathf.Sqrt(hx * hx + hy * hy) / (r * 0.3f));
+                c = Color.Lerp(c, Color.white, hl * 0.7f);
+                // 右下を少し暗く
+                c *= Mathf.Lerp(1f, 0.8f, Mathf.Clamp01((dx - dy) / (2f * r) + 0.3f));
+                c.a = a;
+                px[y * N + x] = c;
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        approachBallDefault = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+        return approachBallDefault;
     }
 
     float kidWordTimer, grannyWordTimer;
