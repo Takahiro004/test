@@ -83,13 +83,17 @@ public partial class TwoPlayerShop2D
         timerGaugeBack.GetComponent<SpriteRenderer>().color = timerBarPassedColor;
         SetRect(timerGaugeFill, left + fw / 2f, gaugeY, Mathf.Max(0.001f, fw), h);
         timerGaugeFill.gameObject.SetActive(fw > 0.001f);
-        timerGaugeFill.GetComponent<SpriteRenderer>().color = timerBarColor;
+        // 高額商品が並び始めたら、ゲージの残りと丸の色を変える(ふわっと変わる)
+        float hrTarget = timerHighRankColor && InHighRankZone() ? 1f : 0f;
+        timerHighRankBlend = Mathf.MoveTowards(timerHighRankBlend, hrTarget, Time.deltaTime / 0.5f);
+        Color barColor = Color.Lerp(timerBarColor, timerBarHighRankColor, timerHighRankBlend);
+        timerGaugeFill.GetComponent<SpriteRenderer>().color = barColor;
 
         // 丸(つまみ): 外側は Timer Bar Color、内側は白(アイコンが見えるように)。残りが少ないと脈打つ
         bool warn = timeLeft > 0f && timeLeft <= timerWarningTime;
         float pulse = warn ? 1f + 0.08f * Mathf.Sin(Time.time * 10f) : 1f;
         float kx = Mathf.Clamp(cx, -view.x / 2f + knobD / 2f, view.x / 2f - knobD / 2f);   // 画面からはみ出さない
-        SetCircle(timerKnob, kx, gaugeY, knobD * pulse, timerBarColor);
+        SetCircle(timerKnob, kx, gaugeY, knobD * pulse, barColor);
         SetCircle(timerKnobInner, kx, gaugeY, knobD * 0.8f * pulse, Color.white);
 
         // アイコン: 丸の中に収める(縦横の長いほうが内側の丸の 0.75)
@@ -114,6 +118,21 @@ public partial class TwoPlayerShop2D
         float fit = IsPortrait ? Mathf.Max(1f, view.x / 8f) : 1f;
         SetTextSize(timerText, (timeLeft > 0f ? 0.08f : 0.16f) * fit * Mathf.Max(0.5f, textScale / 2f));
         timerText.transform.position = new Vector3(0f, timeLeft > 0f ? gaugeY - h : gaugeY, 0f);
+    }
+
+    float timerHighRankBlend;   // 0 = いつもの色・1 = 高額商品の時間の色
+
+    // 高額商品が並び始めた後か(「?」のマーク・予告と同じ条件。いちばん早く並び始めるランクの時刻から)
+    bool InHighRankZone()
+    {
+        if (gameTime <= 0f || timeLeft < 0f || InEntry || !(rankWeighting && UseDeck && rankStartProgress != null)) return false;
+        float first = 2f;
+        for (int rank = Mathf.Clamp(highRankNoticeFrom, 1, 5); rank <= 5; rank++)
+        {
+            float start = rank - 1 < rankStartProgress.Length ? rankStartProgress[rank - 1] : 0f;
+            if (start > 0f) first = Mathf.Min(first, start);
+        }
+        return first <= 1f && timeLeft <= gameTime * (1f - first);
     }
 
     // ---------- ゲージの「?」のマーク ----------
