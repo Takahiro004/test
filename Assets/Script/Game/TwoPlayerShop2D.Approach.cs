@@ -10,7 +10,10 @@ using UnityEngine;
 //    ぽん、ぽんと出す。近づくほど、大きく・画面の内側に出る(ApproachWord)。
 //    子どもの足音(approachKidWord「タッ」)は、出てきた子どもが歩いている間、子どもについていく(approachKidFollowWords。KidStepWord)。
 //    来る前に画面のはしに出すのは approachKidEdgeWords(初め OFF)
-//  - 子どものボール(approachKidBall): 同じ間、1P・2P の画面の右のはしから、子どものボールが机の上を転がってきて止まる。
+//  - 子どもの警告マーク(approachKidWarning): 同じ間、1P・2P の画面の右のはし(子どもが歩く高さ)に、子どもの顔と「!」の丸いマークを出して点滅させる。
+//    近づくほど点滅が速くなる。横に、子どもが歩いてくる向き(左)の矢印「<<<」が流れる。子どもが出てきたら消える。
+//    顔の絵は approachKidWarningFace(空ならスクリプトで描いた、帽子の子どもの顔 GetKidFaceSprite)。大きさ approachKidWarningSize
+//  - 子どものボール(approachKidBallOn。初め OFF。警告マークに変えた): 同じ間、1P・2P の画面の右のはしから、子どものボールが机の上を転がってきて止まる。
 //    子どもが出てきたら、ふっと消える。絵は approachBallSprite(空ならスクリプトで描いたボール GetApproachBallSprite)
 public partial class TwoPlayerShop2D
 {
@@ -32,8 +35,10 @@ public partial class TwoPlayerShop2D
                     kidK = Mathf.Max(kidK, 1f - (timeLeft - kidTimes[i]) / T);
         ShowKidShadow(0, p1, approachKidShadow ? kidK : -1f);
         ShowKidShadow(1, p2, approachKidShadow ? kidK : -1f);
-        ShowKidBall(0, p1, approachKidBall ? kidK : -1f);
-        ShowKidBall(1, p2, approachKidBall ? kidK : -1f);
+        ShowKidBall(0, p1, approachKidBallOn ? kidK : -1f);
+        ShowKidBall(1, p2, approachKidBallOn ? kidK : -1f);
+        ShowKidWarning(0, p1, approachKidWarning ? kidK : -1f);
+        ShowKidWarning(1, p2, approachKidWarning ? kidK : -1f);
         // 子どもの擬音(1P・2P の両方の右のはし)
         if (approachWords && approachKidEdgeWords && kidK >= 0f)
         {
@@ -72,6 +77,182 @@ public partial class TwoPlayerShop2D
             }
         }
         else grannyWordTimer = 0f;
+    }
+
+    // ---------- 子どもの警告マーク ----------
+    class KidWarning
+    {
+        public Transform root, arrows;
+        public SpriteRenderer glow, ring, inner, face, badge;
+        public TextMesh mark;
+        public SpriteRenderer[] chevrons;
+        public float phase;
+    }
+    readonly KidWarning[] kidWarnings = new KidWarning[2];
+    static Sprite kidFaceDefault, softGlowSprite, chevronSprite;
+
+    KidWarning BuildKidWarning(int layer)
+    {
+        var w = new KidWarning();
+        w.root = new GameObject("KidWarning").transform;
+        SpriteRenderer Part(string n, Sprite sp, int order, Transform parent)
+        {
+            var sr = new GameObject(n).AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(parent, false);
+            sr.sprite = sp;
+            sr.sortingOrder = order;
+            return sr;
+        }
+        // 大きさ 1 = マークの直径。中の部品は root の大きさで一緒に変わる
+        w.glow = Part("Glow", GetSoftGlowSprite(), 1810, w.root);
+        w.ring = Part("Ring", GetTimerCircleSprite(), 1811, w.root);
+        w.inner = Part("Inner", GetTimerCircleSprite(), 1812, w.root);
+        w.face = Part("Face", approachKidWarningFace != null ? approachKidWarningFace : GetKidFaceSprite(), 1813, w.root);
+        w.badge = Part("Badge", GetTimerCircleSprite(), 1814, w.root);
+        w.mark = MakeText("Mark", w.badge.transform, layer, "!", Color.white, 1815);
+        w.mark.fontStyle = FontStyle.Bold;
+        w.arrows = new GameObject("Arrows").transform;
+        w.arrows.SetParent(w.root, false);
+        w.chevrons = new SpriteRenderer[3];
+        for (int i = 0; i < 3; i++) w.chevrons[i] = Part($"Arrow{i}", GetChevronSprite(), 1811, w.arrows);
+        w.ring.color = new Color(0.9f, 0.15f, 0.15f);
+        w.inner.color = Color.white;
+        w.badge.color = new Color(0.9f, 0.15f, 0.15f);
+        SetLayer(w.root.gameObject, layer);
+        return w;
+    }
+
+    static void SetSpriteSize(SpriteRenderer sr, float d, Vector2 localPos)
+    {
+        float k = d / Mathf.Max(0.01f, Mathf.Max(sr.sprite.bounds.size.x, sr.sprite.bounds.size.y));
+        sr.transform.localScale = new Vector3(k, k, 1f);
+        sr.transform.localPosition = new Vector3(localPos.x, localPos.y, sr.transform.localPosition.z);
+    }
+
+    void ShowKidWarning(int idx, Player p, float k)
+    {
+        var w = kidWarnings[idx];
+        if (k < 0f || p == null) { if (w != null) w.root.gameObject.SetActive(false); return; }
+        if (w == null) w = kidWarnings[idx] = BuildKidWarning(p.layer);
+        if (!w.root.gameObject.activeSelf) w.phase = 0f;
+        w.root.gameObject.SetActive(true);
+        SetLayer(w.root.gameObject, p.layer);
+
+        Vector2 view = PlayerViewSize();
+        float d = view.x * Mathf.Clamp(approachKidWarningSize, 0.05f, 0.6f);
+        // 点滅: 近づくほど速く(1秒に 1.5 回 → 5 回)
+        w.phase += Time.deltaTime * Mathf.Lerp(1.5f, 5f, k) * Mathf.PI * 2f;
+        float blink = 0.5f + 0.5f * Mathf.Sin(w.phase);
+        float appear = Mathf.Min(1f, k * 8f);                           // 出始めは、ぽんと大きくなる
+        float pop = (appear < 1f ? Mathf.Lerp(0.3f, 1.15f, appear) : 1f) * (1f + 0.08f * blink);
+        float x = view.x / 2f - d * 0.62f;
+        float y = KidY(p.layer) + KidHeight(p.layer) * 0.25f;           // 子どもの頭のあたり(出てくる高さ)
+        w.root.position = new Vector3(x, y, -0.1f);
+        w.root.localScale = Vector3.one * pop;
+
+        SetSpriteSize(w.glow, d * 1.6f, Vector2.zero);
+        var gc = new Color(1f, 0.85f, 0.2f, 0.35f + 0.55f * blink); w.glow.color = gc;
+        SetSpriteSize(w.ring, d, Vector2.zero);
+        SetSpriteSize(w.inner, d * 0.86f, Vector2.zero);
+        if (w.face.sprite != null) SetSpriteSize(w.face, d * 0.62f, new Vector2(0f, -d * 0.03f));
+        Vector2 bp = new Vector2(-d * 0.36f, d * 0.36f);                 // 左上の「!」
+        SetSpriteSize(w.badge, d * 0.34f, bp);
+        w.mark.transform.localPosition = new Vector3(0f, 0f, -0.01f);
+        SetTextSize(w.mark, d * 0.04f / Mathf.Max(0.0001f, w.badge.transform.localScale.x));   // 「!」の高さ ≒ マークの 1/4
+        w.mark.transform.localScale = Vector3.one;
+
+        // 矢印「<<<」: マークの左に、左へ流れる
+        float step = d * 0.28f;
+        float flow = (Time.time * 1.5f) % 1f;
+        for (int i = 0; i < w.chevrons.Length; i++)
+        {
+            float t = (i + flow) / w.chevrons.Length;                    // 0(マークの近く) → 1(遠く)
+            SetSpriteSize(w.chevrons[i], d * 0.26f, new Vector2(-d * 0.62f - t * step * w.chevrons.Length, 0f));
+            w.chevrons[i].color = new Color(0.9f, 0.15f, 0.15f, Mathf.Sin(t * Mathf.PI));   // 両はしで消える
+        }
+    }
+
+    // 帽子の子どもの顔(警告マークの中の絵)
+    static Sprite GetKidFaceSprite()
+    {
+        if (kidFaceDefault != null) return kidFaceDefault;
+        const int N = 128;
+        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[N * N];
+        float c = N * 0.44f, cyy = N / 2f, r = N * 0.4f;   // 顔は少し左(右につばが出るので)
+        Color skin = new Color(1f, 0.85f, 0.71f), line = new Color(0.47f, 0.31f, 0.24f), cap = new Color(0.24f, 0.47f, 0.86f);
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float dx = x + 0.5f - c, dy = y + 0.5f - cyy;   // dy は上が +
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                Color col = new Color(0f, 0f, 0f, 0f);
+                if (dist <= r)
+                {
+                    col = dist > r - 3f ? line : skin;
+                    // 帽子: 上半分 + 右へのつば
+                    if (dy > r * 0.1f && dist <= r - 1f) col = cap;
+                    // 目
+                    foreach (float ex in new[] { -0.35f, 0.35f })
+                    {
+                        float ox = (dx - ex * r) / (r * 0.07f), oy = (dy + r * 0.15f) / (r * 0.1f);
+                        if (ox * ox + oy * oy <= 1f) col = new Color(0.16f, 0.12f, 0.12f);
+                        // ほっぺ
+                        float hx = (dx - ex * 1.55f * r) / (r * 0.12f), hy = (dy + r * 0.35f) / (r * 0.07f);
+                        if (hx * hx + hy * hy <= 1f && dy < r * 0.1f) col = new Color(1f, 0.63f, 0.63f);
+                    }
+                    // 口(にっこり)
+                    float mx = dx / (r * 0.35f), my = (dy + r * 0.3f) / (r * 0.25f);
+                    float md = mx * mx + my * my;
+                    if (md <= 1f && md >= 0.6f && dy < -r * 0.3f) col = new Color(0.63f, 0.16f, 0.16f);
+                }
+                // つば(顔の右へ出る)
+                if (dy > r * 0.1f && dy < r * 0.3f && dx > -r * 0.2f && dx < r * 1.35f) col = cap;
+                px[y * N + x] = col;
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        return kidFaceDefault = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    // ふんわりした光(真ん中が濃く、外へ向かって消える丸)
+    static Sprite GetSoftGlowSprite()
+    {
+        if (softGlowSprite != null) return softGlowSprite;
+        const int N = 128;
+        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[N * N];
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float dx = (x + 0.5f) / N * 2f - 1f, dy = (y + 0.5f) / N * 2f - 1f;
+                float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                px[y * N + x] = new Color(1f, 1f, 1f, a * a);
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        return softGlowSprite = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    // 左向きの矢印「<」(白。色は SpriteRenderer で付ける)
+    static Sprite GetChevronSprite()
+    {
+        if (chevronSprite != null) return chevronSprite;
+        const int N = 64;
+        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[N * N];
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                float u = (x + 0.5f) / N, v = (y + 0.5f) / N * 2f - 1f;   // u: 0 左 → 1 右・v: -1 下 → 1 上
+                // 「<」の太い線: 先(左)は u = 0.2、上下のはしは u = 0.8。太さ 0.25
+                float edge = 0.2f + 0.6f * Mathf.Abs(v);
+                bool on = u >= edge && u <= edge + 0.3f && Mathf.Abs(v) <= 0.95f;
+                px[y * N + x] = on ? new Color(1f, 1f, 1f, 1f) : new Color(1f, 1f, 1f, 0f);
+            }
+        tex.SetPixels32(px);
+        tex.Apply();
+        return chevronSprite = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
     }
 
     // ---------- 子どものボール ----------
