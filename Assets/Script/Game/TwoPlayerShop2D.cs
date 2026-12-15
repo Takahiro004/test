@@ -635,6 +635,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("「ガサゴソ」の文字の大きさ(1 でふつう)")]
     public float grannyRustleTextSize = 1.6f;
 
+    [Header("近づいてくる影(子ども・おばあさんが出てくる少し前に、袋の画面のはしから影がのぞく。TwoPlayerShop2D.Approach.cs)")]
+    [Tooltip("ON: 子ども・おばあさんが出てくる少し前から、袋の画面のはし(来る側)にその人の形の黒い影を出して、近づいてくるのを知らせる")]
+    public bool approachShadow = true;
+    [Tooltip("影を出し始める、出てくる何秒前か")]
+    public float approachShadowTime = 4f;
+    [Tooltip("影の色(a = 濃さ)")]
+    public Color approachShadowColor = new Color(0f, 0f, 0f, 0.75f);
+    [Tooltip("出てくる直前に、影が画面の中へどこまでのぞくか(その人の横幅の割合)")]
+    public float approachShadowPeek = 0.35f;
+
     [Header("キックのチュートリアル(段ボールイベント。試合の始めから決まった秒数で、棚を段ボールでふさぐ。2人ともキックすると開く)")]
     [Tooltip("ON: 段ボールイベントを出す")]
     public bool boxEventEnabled = true;

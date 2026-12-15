@@ -118,6 +118,7 @@ public partial class TwoPlayerShop2D
             timerPlaceholder.gameObject.SetActive(IsPortrait && showTimerPlaceholder && !showGameTimer && portraitTopSpace > 0f);
         UpdateGameTimer();
         UpdateHighRankNotice();   // 高額商品の予告を流す(TwoPlayerShop2D.Notice.cs)
+        UpdateApproachShadows();  // 子ども・おばあさんが来る前の影(TwoPlayerShop2D.Approach.cs)
         UpdateKid();              // おじゃまキッズ(TwoPlayerShop2D.Kid.cs)
         UpdateBoxEvent();         // キックのチュートリアル(段ボールイベント。TwoPlayerShop2D.BoxEvent.cs)
         UpdateGranny();           // 袋あらしのおばあさん(TwoPlayerShop2D.Granny.cs)
