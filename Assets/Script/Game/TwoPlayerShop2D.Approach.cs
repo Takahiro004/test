@@ -3,9 +3,11 @@ using UnityEngine;
 // 妨害が近づいてくる影(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「近づいてくる影」)
 // 子ども(kidTimes)・おばあさん(grannyTimes)が出てくる approachShadowTime 秒前から、袋の画面のはし(来る側)に、
 // その人の形の黒い影が少しずつ大きく・濃く、画面の中へのぞいてくる。出てくる時刻になったら影は消えて、本人が出てくる。
-//  - 子ども: 1P・2P の両方の画面の右のはし(2人の袋に入れに来るので)
+//  - 子ども: 1P・2P の両方の画面の右のはし(2人の袋に入れに来るので)。影は approachKidShadow(初め OFF。子どもは擬音だけ)
 //  - おばあさん: 来る人の画面だけ(1P は左・2P は右のはし)。来る人は影を出し始めるときに決めて、その人の所に本当に来る(grannyPlanned)
 //  - 影の濃さ・色 approachShadowColor、どこまで画面の中へのぞくか approachShadowPeek(その人の横幅の割合)
+//  - 擬音(approachWords): 同じ間、来る側のはしに、足音の文字(子ども approachKidWord「タッ」・おばあさん approachGrannyWord「コツ」)を
+//    ぽん、ぽんと出す。近づくほど、大きく・画面の内側に出る(ApproachWord)
 public partial class TwoPlayerShop2D
 {
     readonly SpriteRenderer[] approachKid = new SpriteRenderer[2];   // 0 = 1P の画面・1 = 2P の画面
@@ -16,7 +18,7 @@ public partial class TwoPlayerShop2D
     void UpdateApproachShadows()
     {
         float T = Mathf.Max(0.5f, approachShadowTime);
-        bool can = approachShadow && !shooterOn && !InEntry && timeLeft >= 0f && !IsTimeUp && !liftStarted && p1 != null && p2 != null;
+        bool can = (approachShadow || approachWords) && !shooterOn && !InEntry && timeLeft >= 0f && !IsTimeUp && !liftStarted && p1 != null && p2 != null;
 
         // 子ども
         float kidK = -1f;
@@ -24,8 +26,21 @@ public partial class TwoPlayerShop2D
             for (int i = 0; i < kidTimes.Length; i++)
                 if (!kidDone.Contains(i) && timeLeft > kidTimes[i] && timeLeft <= kidTimes[i] + T)
                     kidK = Mathf.Max(kidK, 1f - (timeLeft - kidTimes[i]) / T);
-        ShowKidShadow(0, p1, kidK);
-        ShowKidShadow(1, p2, kidK);
+        ShowKidShadow(0, p1, approachKidShadow ? kidK : -1f);
+        ShowKidShadow(1, p2, approachKidShadow ? kidK : -1f);
+        // 子どもの擬音(1P・2P の両方の右のはし)
+        if (approachWords && kidK >= 0f)
+        {
+            kidWordTimer -= Time.deltaTime;
+            if (kidWordTimer <= 0f)
+            {
+                kidWordTimer = Mathf.Max(0.05f, approachKidWordInterval);
+                kidWordStep++;
+                StartCoroutine(ApproachWord(p1, 1f, kidK, approachKidWord, approachKidWordColor, kidWordStep, false));
+                StartCoroutine(ApproachWord(p2, 1f, kidK, approachKidWord, approachKidWordColor, kidWordStep, false));
+            }
+        }
+        else kidWordTimer = 0f;
 
         // おばあさん
         float grannyK = -1f;
@@ -38,7 +53,58 @@ public partial class TwoPlayerShop2D
                 grannyK = 1f - (timeLeft - grannyTimes[i]) / T;
                 break;
             }
-        ShowGrannyShadow(target, grannyK);
+        ShowGrannyShadow(target, approachShadow ? grannyK : -1f);
+        // おばあさんの擬音(来る人の画面の、来る側のはし)
+        if (approachWords && grannyK >= 0f && target != null)
+        {
+            grannyWordTimer -= Time.deltaTime;
+            if (grannyWordTimer <= 0f)
+            {
+                grannyWordTimer = Mathf.Max(0.05f, approachGrannyWordInterval);
+                grannyWordStep++;
+                StartCoroutine(ApproachWord(target, target == p1 ? -1f : 1f, grannyK, approachGrannyWord, approachGrannyWordColor, grannyWordStep, true));
+            }
+        }
+        else grannyWordTimer = 0f;
+    }
+
+    float kidWordTimer, grannyWordTimer;
+    int kidWordStep, grannyWordStep;
+
+    // 足音の文字を1つ、ぽんと出して消す。side = 来る側(-1 左・1 右)。k = 近づき具合(0 → 1)。step = 何歩目(上下に互い違いにする)
+    System.Collections.IEnumerator ApproachWord(Player p, float side, float k, string word, Color color, int step, bool granny)
+    {
+        if (p == null || string.IsNullOrEmpty(word)) yield break;
+        Vector2 view = PlayerViewSize();
+        float e = 1f - (1f - k) * (1f - k);
+        // 横: はしから、近づくほど内側へ
+        float x = side * (view.x / 2f - view.x * Mathf.Lerp(0.1f, 0.28f, e));
+        // 縦: 子どもは頭の高さのあたり・おばあさんは体の真ん中あたり。1歩ごとに上下に互い違い
+        float baseY = granny ? -view.y / 2f + view.y * (grannyBottom + Mathf.Max(0.05f, grannyHeight) * 0.45f) + CameraYOfLayer(p.layer)
+                             : KidY(p.layer);
+        float y = baseY + (step % 2 == 0 ? 1f : -1f) * view.y * 0.03f;
+        float size = HudTextSize * Mathf.Max(0.1f, approachWordSize) * Mathf.Lerp(0.7f, 1.3f, e);
+        float rot = side * Random.Range(5f, 15f);
+        var tm = MakeText("ApproachWord", null, p.layer, word, color, 1860);
+        tm.fontStyle = FontStyle.Bold;
+        var back = MakeText("Outline", tm.transform, p.layer, word, new Color(0f, 0f, 0f, 0.6f), 1859);   // 読みやすいように、右下に黒いふち
+        back.fontStyle = FontStyle.Bold;
+        const float life = 0.55f;
+        for (float t = 0f; t < life; t += Time.deltaTime)
+        {
+            float u = t / life;
+            float pop = 0.7f + 0.5f * Mathf.Min(1f, u * 5f);   // ぽんと大きくなる
+            SetTextSize(tm, size * pop);
+            SetTextSize(back, size * pop);
+            tm.transform.position = new Vector3(x, y + u * view.y * 0.01f, -0.1f);
+            tm.transform.rotation = Quaternion.Euler(0f, 0f, rot);
+            back.transform.localPosition = new Vector3(0.04f, -0.04f, 0.01f);
+            float a = 1f - Mathf.Max(0f, u - 0.6f) / 0.4f;
+            var c = color; c.a *= a; tm.color = c;
+            back.color = new Color(0f, 0f, 0f, 0.6f * a);
+            yield return null;
+        }
+        Destroy(tm.gameObject);
     }
 
     // 影の色(k = 0 → 1 で、だんだん濃く)
