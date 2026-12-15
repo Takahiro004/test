@@ -3,43 +3,62 @@ using UnityEngine;
 // 妨害が近づいてくる影(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「近づいてくる影」)
 // 子ども(kidTimes)・おばあさん(grannyTimes)が出てくる approachShadowTime 秒前から、袋の画面のはし(来る側)に、
 // その人の形の黒い影が少しずつ大きく・濃く、画面の中へのぞいてくる。出てくる時刻になったら影は消えて、本人が出てくる。
-//  - 子ども: 1P・2P の両方の画面の右のはし(2人の袋に入れに来るので)。影は approachKidShadow(初め OFF。子どもは擬音だけ)
+//  - 子ども: 最初に出てくる人の画面だけ(右から来るなら 2P の画面の右のはし・左から来るなら 1P の画面の左のはし。どちらから来るかは
+//    kidRandomSide ならランダムで、知らせを出し始めるときに決める kidPlannedDir)。影は approachKidShadow(初め OFF。子どもは擬音だけ)
 //  - おばあさん: 来る人の画面だけ(1P は左・2P は右のはし)。来る人は影を出し始めるときに決めて、その人の所に本当に来る(grannyPlanned)
 //  - 影の濃さ・色 approachShadowColor、どこまで画面の中へのぞくか approachShadowPeek(その人の横幅の割合)
 //  - 擬音(approachWords): 同じ間、来る側のはしに、足音の文字(おばあさん approachGrannyWord「コツ」)を
 //    ぽん、ぽんと出す。近づくほど、大きく・画面の内側に出る(ApproachWord)。
 //    子どもの足音(approachKidWord「タッ」)は、出てきた子どもが歩いている間、子どもについていく(approachKidFollowWords。KidStepWord)。
 //    来る前に画面のはしに出すのは approachKidEdgeWords(初め OFF)
-//  - 子どもの警告マーク(approachKidWarning): 同じ間、1P・2P の画面の右のはし(子どもが歩く高さ)に、子どもの顔と「!」の丸いマークを出して点滅させる。
-//    近づくほど点滅が速くなる。横に、子どもが歩いてくる向き(左)の矢印「<<<」が流れる。子どもが出てきたら消える。
+//  - 子どもの警告マーク(approachKidWarning): 同じ間、その画面の来る側のはし(子どもが歩く高さ)に、子どもの顔と「!」の丸いマークを出して点滅させる。
+//    近づくほど点滅が速くなる。内側に、子どもが歩いてくる向きの矢印「<<<」(左から来るなら「>>>」)が流れる。子どもが出てきたら消える。
 //    顔の絵は approachKidWarningFace(空ならスクリプトで描いた、帽子の子どもの顔 GetKidFaceSprite)。大きさ approachKidWarningSize
-//  - 子どものボール(approachKidBallOn。初め OFF。警告マークに変えた): 同じ間、1P・2P の画面の右のはしから、子どものボールが机の上を転がってきて止まる。
+//  - 子どものボール(approachKidBallOn。初め OFF。警告マークに変えた): 同じ間、その画面の来る側のはしから、子どものボールが机の上を転がってきて止まる。
 //    子どもが出てきたら、ふっと消える。絵は approachBallSprite(空ならスクリプトで描いたボール GetApproachBallSprite)
 public partial class TwoPlayerShop2D
 {
     readonly SpriteRenderer[] approachKid = new SpriteRenderer[2];   // 0 = 1P の画面・1 = 2P の画面
     SpriteRenderer approachGranny;
+    // 子どもがどちらから来るか(kidTimes の番号ごと。1 = 右から(2P の画面から)・-1 = 左から(1P の画面から))。知らせを出し始めるときに決める
+    readonly System.Collections.Generic.Dictionary<int, float> kidPlannedDir = new System.Collections.Generic.Dictionary<int, float>();
+    float RandomKidDir() => !kidRandomSide || Random.value < 0.5f ? 1f : -1f;
+    float KidPlannedDir(int i)
+    {
+        if (!kidPlannedDir.TryGetValue(i, out float dir)) dir = kidPlannedDir[i] = RandomKidDir();
+        return dir;
+    }
+
     readonly System.Collections.Generic.Dictionary<int, Player> grannyPlanned = new System.Collections.Generic.Dictionary<int, Player>();   // おばあさんが来る人(grannyTimes の番号ごと)
 
     // LateUpdate から毎フレーム(UpdateKid・UpdateGranny より前)
     void UpdateApproachShadows()
     {
         float T = Mathf.Max(0.5f, approachShadowTime);
-        bool can = (approachShadow || approachWords) && !shooterOn && !InEntry && timeLeft >= 0f && !IsTimeUp && !liftStarted && p1 != null && p2 != null;
+        bool can = (approachShadow || approachWords || approachKidWarning || approachKidShadow || approachKidBallOn) && !shooterOn && !InEntry && timeLeft >= 0f && !IsTimeUp && !liftStarted && p1 != null && p2 != null;
 
         // 子ども
-        float kidK = -1f;
+        float kidK = -1f, kidDir = 1f;
         if (can && kidEnabled && kidTimes != null && !kidRunning)
             for (int i = 0; i < kidTimes.Length; i++)
                 if (!kidDone.Contains(i) && timeLeft > kidTimes[i] && timeLeft <= kidTimes[i] + T)
-                    kidK = Mathf.Max(kidK, 1f - (timeLeft - kidTimes[i]) / T);
-        ShowKidShadow(0, p1, approachKidShadow ? kidK : -1f);
-        ShowKidShadow(1, p2, approachKidShadow ? kidK : -1f);
-        ShowKidBall(0, p1, approachKidBallOn ? kidK : -1f);
-        ShowKidBall(1, p2, approachKidBallOn ? kidK : -1f);
-        ShowKidWarning(0, p1, approachKidWarning ? kidK : -1f);
-        ShowKidWarning(1, p2, approachKidWarning ? kidK : -1f);
-        // 子どもの擬音(1P・2P の両方の右のはし)
+                {
+                    kidK = 1f - (timeLeft - kidTimes[i]) / T;
+                    kidDir = KidPlannedDir(i);
+                    break;
+                }
+        // 知らせは、子どもが最初に出てくる人の画面だけ(右から来るなら 2P の画面の右のはし・左から来るなら 1P の画面の左のはし)
+        int kidIdx = kidDir > 0f ? 1 : 0;
+        Player kidFirst = kidDir > 0f ? p2 : p1;
+        for (int idx = 0; idx < 2; idx++)
+        {
+            Player p = idx == 0 ? p1 : p2;
+            float k = idx == kidIdx ? kidK : -1f;
+            ShowKidShadow(idx, p, approachKidShadow ? k : -1f, kidDir);
+            ShowKidBall(idx, p, approachKidBallOn ? k : -1f, kidDir);
+            ShowKidWarning(idx, p, approachKidWarning ? k : -1f, kidDir);
+        }
+        // 子どもの擬音(最初に出てくる人の画面の、来る側のはし)
         if (approachWords && approachKidEdgeWords && kidK >= 0f)
         {
             kidWordTimer -= Time.deltaTime;
@@ -47,8 +66,7 @@ public partial class TwoPlayerShop2D
             {
                 kidWordTimer = Mathf.Max(0.05f, approachKidWordInterval);
                 kidWordStep++;
-                StartCoroutine(ApproachWord(p1, 1f, kidK, approachKidWord, approachKidWordColor, kidWordStep, false));
-                StartCoroutine(ApproachWord(p2, 1f, kidK, approachKidWord, approachKidWordColor, kidWordStep, false));
+                StartCoroutine(ApproachWord(kidFirst, kidDir, kidK, approachKidWord, approachKidWordColor, kidWordStep, false));
             }
         }
         else kidWordTimer = 0f;
@@ -129,7 +147,8 @@ public partial class TwoPlayerShop2D
         sr.transform.localPosition = new Vector3(localPos.x, localPos.y, sr.transform.localPosition.z);
     }
 
-    void ShowKidWarning(int idx, Player p, float k)
+    // side = 来る側(1 = 右のはし・-1 = 左のはし)
+    void ShowKidWarning(int idx, Player p, float k, float side)
     {
         var w = kidWarnings[idx];
         if (k < 0f || p == null) { if (w != null) w.root.gameObject.SetActive(false); return; }
@@ -145,7 +164,7 @@ public partial class TwoPlayerShop2D
         float blink = 0.5f + 0.5f * Mathf.Sin(w.phase);
         float appear = Mathf.Min(1f, k * 8f);                           // 出始めは、ぽんと大きくなる
         float pop = (appear < 1f ? Mathf.Lerp(0.3f, 1.15f, appear) : 1f) * (1f + 0.08f * blink);
-        float x = view.x / 2f - d * 0.62f;
+        float x = side * (view.x / 2f - d * 0.62f);
         float y = KidY(p.layer) + KidHeight(p.layer) * 0.25f;           // 子どもの頭のあたり(出てくる高さ)
         w.root.position = new Vector3(x, y, -0.1f);
         w.root.localScale = Vector3.one * pop;
@@ -161,13 +180,14 @@ public partial class TwoPlayerShop2D
         SetTextSize(w.mark, d * 0.04f / Mathf.Max(0.0001f, w.badge.transform.localScale.x));   // 「!」の高さ ≒ マークの 1/4
         w.mark.transform.localScale = Vector3.one;
 
-        // 矢印「<<<」: マークの左に、左へ流れる
+        // 矢印「<<<」: マークの内側(右から来るなら左)に、子どもが歩く向きへ流れる
         float step = d * 0.28f;
         float flow = (Time.time * 1.5f) % 1f;
         for (int i = 0; i < w.chevrons.Length; i++)
         {
             float t = (i + flow) / w.chevrons.Length;                    // 0(マークの近く) → 1(遠く)
-            SetSpriteSize(w.chevrons[i], d * 0.26f, new Vector2(-d * 0.62f - t * step * w.chevrons.Length, 0f));
+            SetSpriteSize(w.chevrons[i], d * 0.26f, new Vector2(-side * (d * 0.62f + t * step * w.chevrons.Length), 0f));
+            w.chevrons[i].flipX = side < 0f;   // 左から来るときは「>」
             w.chevrons[i].color = new Color(0.9f, 0.15f, 0.15f, Mathf.Sin(t * Mathf.PI));   // 両はしで消える
         }
     }
@@ -260,7 +280,7 @@ public partial class TwoPlayerShop2D
     readonly float[] approachBallAlpha = new float[2];
     static Sprite approachBallDefault;
 
-    void ShowKidBall(int idx, Player p, float k)
+    void ShowKidBall(int idx, Player p, float k, float side)
     {
         var sr = approachBall[idx];
         if (k < 0f || p == null)
@@ -290,8 +310,8 @@ public partial class TwoPlayerShop2D
         sr.transform.localScale = new Vector3(s, s, 1f);
         // 右のはしの外から、だんだん遅くなりながら転がってきて止まる
         float e = 1f - (1f - k) * (1f - k) * (1f - k);
-        float startX = view.x / 2f + d;
-        float stopX = view.x / 2f - view.x * Mathf.Clamp01(approachBallStop);
+        float startX = side * (view.x / 2f + d);
+        float stopX = side * (view.x / 2f - view.x * Mathf.Clamp01(approachBallStop));
         float x = Mathf.Lerp(startX, stopX, e);
         // 小さく弾む(だんだん低く)
         float bounce = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 5f)) * d * 0.5f * (1f - e);
@@ -415,7 +435,7 @@ public partial class TwoPlayerShop2D
         return c;
     }
 
-    void ShowKidShadow(int idx, Player p, float k)
+    void ShowKidShadow(int idx, Player p, float k, float side)
     {
         var sr = approachKid[idx];
         if (k < 0f || p == null) { if (sr != null) sr.gameObject.SetActive(false); return; }
@@ -424,12 +444,12 @@ public partial class TwoPlayerShop2D
         SetLayer(sr.gameObject, p.layer);
         sr.sortingOrder = 1790;
         KidFrame(sr, false);                   // 歩くコマ
-        sr.flipX = kidSpriteFacesRight;        // 左向き(右から来る)
+        sr.flipX = side > 0f ? kidSpriteFacesRight : !kidSpriteFacesRight;   // 来る側から内側を向く
         float e = 1f - (1f - k) * (1f - k);    // はじめ速く、あとゆっくり
         float grow = Mathf.Lerp(0.7f, 1f, e);  // 近づくほど大きく
         float h = KidHeight(p.layer);
         float w = h * sr.sprite.bounds.size.x / Mathf.Max(0.01f, sr.sprite.bounds.size.y) * grow;
-        float x = PlayerViewSize().x / 2f + w / 2f - w * Mathf.Clamp01(approachShadowPeek) * e;
+        float x = side * (PlayerViewSize().x / 2f + w / 2f - w * Mathf.Clamp01(approachShadowPeek) * e);
         PlaceKid(sr, null, p.layer, x, Time.time);
         sr.transform.localScale *= grow;
         sr.color = ApproachColor(k);

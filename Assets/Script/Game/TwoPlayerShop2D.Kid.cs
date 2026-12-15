@@ -3,11 +3,13 @@ using UnityEngine;
 
 // おじゃまキッズ(妨害。TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「おじゃまキッズ」)
 // 試合中、残り時間が kidTimes の秒数になったら、小さい子どもが出てきて、2人の袋に勝手に商品を1つずつ入れていく。
+// どちらから来るかは kidRandomSide ならランダム(来る前の知らせ TwoPlayerShop2D.Approach.cs を出すときに決める)。右から来るとき:
 //  1. 2P の画面: 右のふちから出てきて、左へ歩いて抜ける(棚へ向かう)
 //  2. 棚の画面: 棚に今並んでいる商品からランダムに1つ選び(棚が空なら、真ん中で補充されるまで待つ)、その所まで歩いて取り(棚から無くなり、補充される。頭の上に持つ)、右へ戻る(2P の画面へ)
 //  3. 2P の画面: 左から出てきて、袋の上のランダムな位置まで歩き、商品を袋へ落とし、左へ戻る
 //  4. 棚の画面: 右から左へ横切りながら、棚の商品をもう1つ同じように取る
 //  5. 1P の画面: 右から袋の上のランダムな位置まで歩き、立ち止まって商品を袋へ落とし、左へ抜ける
+//  左から来るときは、左右と 1P・2P を入れかえた同じ道順(1P の画面の左のふちから出てくる)
 //  - 入れる商品は、棚に今並んでいる商品からランダム(棚が空なら商品の一覧の全部から)。落とした商品は、ふつうに落とした商品と同じ(袋に入ったら金額・重さに数える)
 //  - 子どもの絵は kidSprite(空なら自動生成の子ども)。色 kidColor・1つの画面を横切る秒数 kidCrossTime
 //  - 大きさ・高さは画面ごと(どちらも画面の高さの割合):
@@ -59,15 +61,18 @@ public partial class TwoPlayerShop2D
         {
             if (kidDone.Contains(i) || timeLeft > kidTimes[i]) continue;
             kidDone.Add(i);
-            StartCoroutine(KidRun());
+            StartCoroutine(KidRun(KidPlannedDir(i)));   // 知らせを出した側から来る
             return;
         }
     }
 
     bool KidShouldStop => IsTimeUp || liftStarted;
 
-    IEnumerator KidRun()
+    // dir = 1: 右から(2P の画面から)・-1: 左から(1P の画面から)
+    IEnumerator KidRun(float dir = 1f)
     {
+        float s = dir < 0f ? -1f : 1f;
+        Player first = s > 0f ? p2 : p1, second = s > 0f ? p1 : p2;   // 最初に行く人・最後に行く人
         kidRunning = true;
         var kid = MakeKid();
         var carried = new GameObject("KidCarry").AddComponent<SpriteRenderer>();   // 頭の上に持っている商品
@@ -75,24 +80,25 @@ public partial class TwoPlayerShop2D
         Vector2 pv = PlayerViewSize(), sv = ShopViewSize();
         float pEdge = pv.x / 2f + KidHeight(p1.layer) * 0.4f, sEdge = sv.x / 2f + KidHeight(layerShop) * 0.4f;   // 画面の外(子どもが見えなくなる所)
 
+        // (右から来るとき。左から来るときは左右と 1P・2P が入れかわる)
         // 1. 2P の画面を右から左へ
-        yield return KidMove(kid, carried, p2.layer, pEdge, -pEdge, pv.x);
+        yield return KidMove(kid, carried, first.layer, s * pEdge, -s * pEdge, pv.x);
         // 2. 棚の画面: 棚に並んでいる商品からランダムに1つ選び、その商品の所まで行って取り、右へ戻る(棚が空なら補充を待つ)
-        if (!KidShouldStop) yield return KidGetFromShelf(kid, carried, sEdge);
-        if (!KidShouldStop) yield return KidMove(kid, carried, layerShop, kidX, sEdge, sv.x);
+        if (!KidShouldStop) yield return KidGetFromShelf(kid, carried, s * sEdge);
+        if (!KidShouldStop) yield return KidMove(kid, carried, layerShop, kidX, s * sEdge, sv.x);
         // 3. 2P の画面: 左から袋の上のランダムな位置まで行って落とし、左へ戻る
         float drop2 = KidDropX();
-        if (!KidShouldStop) yield return KidMove(kid, carried, p2.layer, -pEdge, drop2, pv.x);
-        if (!KidShouldStop) { KidDrop(p2, carried); yield return KidPause(kid, carried); }
-        if (!KidShouldStop) yield return KidMove(kid, carried, p2.layer, drop2, -pEdge, pv.x);
+        if (!KidShouldStop) yield return KidMove(kid, carried, first.layer, -s * pEdge, drop2, pv.x);
+        if (!KidShouldStop) { KidDrop(first, carried); yield return KidPause(kid, carried); }
+        if (!KidShouldStop) yield return KidMove(kid, carried, first.layer, drop2, -s * pEdge, pv.x);
         // 4. 棚の画面: 横切りながら、棚に並んでいる商品をもう1つ取る(棚が空なら補充を待つ)
-        if (!KidShouldStop) yield return KidGetFromShelf(kid, carried, sEdge);
-        if (!KidShouldStop) yield return KidMove(kid, carried, layerShop, kidX, -sEdge, sv.x);
+        if (!KidShouldStop) yield return KidGetFromShelf(kid, carried, s * sEdge);
+        if (!KidShouldStop) yield return KidMove(kid, carried, layerShop, kidX, -s * sEdge, sv.x);
         // 5. 1P の画面: 袋の上のランダムな位置まで行って落とし、左へ抜ける
         float drop1 = KidDropX();
-        if (!KidShouldStop) yield return KidMove(kid, carried, p1.layer, pEdge, drop1, pv.x);
-        if (!KidShouldStop) { KidDrop(p1, carried); yield return KidPause(kid, carried); }
-        if (!KidShouldStop) yield return KidMove(kid, carried, p1.layer, drop1, -pEdge, pv.x);
+        if (!KidShouldStop) yield return KidMove(kid, carried, second.layer, s * pEdge, drop1, pv.x);
+        if (!KidShouldStop) { KidDrop(second, carried); yield return KidPause(kid, carried); }
+        if (!KidShouldStop) yield return KidMove(kid, carried, second.layer, drop1, -s * pEdge, pv.x);
 
         Destroy(kid.gameObject);
         Destroy(carried.gameObject);
