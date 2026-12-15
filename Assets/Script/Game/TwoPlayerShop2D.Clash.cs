@@ -27,6 +27,19 @@ public partial class TwoPlayerShop2D
     }
 
     Clash clash;
+    bool ClashPausingTimer => clash != null && clashPauseTimer;   // 掴み合いの間は制限時間を止める(TwoPlayerShop2D.Timer.cs)
+
+    // 掴み合いの間は、2人の手(カーソル)を出さない(LateUpdate から毎フレーム。手を動かす所が毎フレーム出し直すので、そのあとで消す)
+    void HideHandsDuringClash()
+    {
+        if (clash == null || !clashHideHands) return;
+        foreach (var p in new[] { p1, p2 })
+        {
+            if (p == null) continue;
+            if (p.cursorShop != null) p.cursorShop.gameObject.SetActive(false);
+            if (p.cursorOwn != null) p.cursorOwn.gameObject.SetActive(false);
+        }
+    }
     const float ClashBarWidth = 6.4f, ClashBarHeight = 1.1f, ClashBarEdge = 7.6f;
 
     // ---------- 掴み合い ----------
