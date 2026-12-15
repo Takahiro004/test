@@ -216,6 +216,16 @@ public partial class TwoPlayerShop2D
             if (KidShouldStop) yield break;
             KidFrame(kid, false);   // 歩くコマ
             PlaceKid(kid, carried, layer, Mathf.Lerp(fromX, toX, t / time), Time.time);
+            // 足音の文字「タッ」が、歩く子どもについていく(Approach Kid Follow Words。TwoPlayerShop2D.Approach.cs)
+            if (approachKidFollowWords)
+            {
+                kidStepTimer -= Time.deltaTime;
+                if (kidStepTimer <= 0f)
+                {
+                    kidStepTimer = Mathf.Max(0.05f, approachKidWordInterval);
+                    StartCoroutine(KidStepWord(kid, left, ++kidWordStep));
+                }
+            }
             yield return null;
         }
         PlaceKid(kid, carried, layer, toX, Time.time);

@@ -656,6 +656,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float approachBallStop = 0.25f;
     [Tooltip("ON: 同じ間、来る側の画面のはしに足音の文字(擬音)をぽん、ぽんと出す。近づくほど大きく・内側に")]
     public bool approachWords = true;
+    [Tooltip("ON: 子どもの足音の文字を、出てきた子どもが歩いている間、子どもについていくように出す")]
+    public bool approachKidFollowWords = true;
+    [Tooltip("ON: 子どもの足音の文字を、来る前に画面のはしにも出す(OFF なら、子どもについていく足音だけ)")]
+    public bool approachKidEdgeWords = false;
     [Tooltip("子どもの足音の文字")]
     public string approachKidWord = "タッ";
     [Tooltip("子どもの足音の文字を出す間かく(秒。小さいほど速く走ってくる感じ)")]
