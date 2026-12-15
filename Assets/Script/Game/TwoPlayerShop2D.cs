@@ -267,6 +267,12 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Color timerBarColor = new Color(1f, 0.12f, 0.12f, 1f);
     [Tooltip("ゲージの過ぎた部分(丸より右)の色")]
     public Color timerBarPassedColor = new Color(1f, 1f, 1f, 0.45f);
+    [Tooltip("ON: ゲージの、お邪魔キャラ(子ども・おばあさん)・高額商品・段ボールイベントが起きる所の上に「?」のマークを出す(丸がそこに着いたら消える)")]
+    public bool timerEventMarks = true;
+    [Tooltip("「?」のマークの大きさ(直径。上の空き場所の高さの割合)")]
+    public float timerEventMarkSize = 0.22f;
+    [Tooltip("「?」のマークの色(丸の色。? は黒)")]
+    public Color timerEventMarkColor = new Color(1f, 0.85f, 0.15f, 1f);
     [Tooltip("タイムアップ: 操作を止めて、棚の画面を左右2つに分けて勝ち負けを出す。Aボタンでもう一度。OFFなら「タイムアップ！」と出るだけで続けられる")]
     public bool showResultOnTimeUp = true;
     [Tooltip("タイムアップ: 勝ち負けの前に、棚の画面で合計金額の棒グラフ(1P 赤・2P 青)が下から伸びる結果発表を出す")]

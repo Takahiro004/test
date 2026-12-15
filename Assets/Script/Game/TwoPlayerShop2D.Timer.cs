@@ -6,6 +6,8 @@ using UnityEngine;
 //   動画の再生バーのような細い線(残り = Timer Bar Color・過ぎた所 = Timer Bar Passed Color)。減っていく端に丸(つまみ。Timer Knob Size)があり、
 //   その中にアイコン(Timer Gauge Icon。空なら Resources の TimerCart = 買い物カート)が入って、左へ進む。
 //   残りが Timer Warning Time 秒以下で丸が脈打つ。数字は出さない(0 になったら「タイムアップ！」だけ)
+//   何かが起きる所(子ども kidTimes・おばあさん grannyTimes・高額商品が並び始める所・段ボールイベント)の上に「?」のマーク(Timer Event Marks)。
+//   何が起きるかは書かない。丸がそこに着いたら、ぽんと消える
 public partial class TwoPlayerShop2D
 {
     TextMesh timerText;
@@ -102,6 +104,8 @@ public partial class TwoPlayerShop2D
             timerGaugeIconSr.transform.position = new Vector3(kx, gaugeY, -0.1f) - (Vector3)(icon.bounds.center * k);
         }
 
+        UpdateTimerEventMarks(left, w, gaugeY, knobD, spaceH);
+
         // 数字は出さない。0 になったら「タイムアップ！」
         timerText.gameObject.SetActive(timeLeft <= 0f);
         int sec = Mathf.CeilToInt(timeLeft);
@@ -110,6 +114,114 @@ public partial class TwoPlayerShop2D
         float fit = IsPortrait ? Mathf.Max(1f, view.x / 8f) : 1f;
         SetTextSize(timerText, (timeLeft > 0f ? 0.08f : 0.16f) * fit * Mathf.Max(0.5f, textScale / 2f));
         timerText.transform.position = new Vector3(0f, timeLeft > 0f ? gaugeY - h : gaugeY, 0f);
+    }
+
+    // ---------- ゲージの「?」のマーク ----------
+    class TimerMark { public float at; public Transform root; public float popTime = -1f; }
+    readonly System.Collections.Generic.Dictionary<string, TimerMark> timerMarks = new System.Collections.Generic.Dictionary<string, TimerMark>();
+    readonly System.Collections.Generic.List<(string key, float at)> timerEvents = new System.Collections.Generic.List<(string, float)>();
+    readonly System.Collections.Generic.List<string> timerMarkRemove = new System.Collections.Generic.List<string>();
+
+    // 何かが起きる時刻(残り秒数)の一覧
+    void CollectTimerEvents()
+    {
+        timerEvents.Clear();
+        if (gameTime <= 0f) return;
+        if (kidEnabled && kidTimes != null)
+            for (int i = 0; i < kidTimes.Length; i++) timerEvents.Add(($"kid{i}", kidTimes[i]));
+        if (grannyEnabled && grannyTimes != null)
+            for (int i = 0; i < grannyTimes.Length; i++) timerEvents.Add(($"granny{i}", grannyTimes[i]));
+        // 高額商品が並び始める所(予告と同じランク。TwoPlayerShop2D.Notice.cs)
+        if (rankWeighting && UseDeck && rankStartProgress != null)
+            for (int rank = Mathf.Clamp(highRankNoticeFrom, 1, 5); rank <= 5; rank++)
+            {
+                float start = rank - 1 < rankStartProgress.Length ? rankStartProgress[rank - 1] : 0f;
+                if (start > 0f) timerEvents.Add(($"rank{rank}", gameTime * (1f - start)));
+            }
+        if (boxEventEnabled) timerEvents.Add(("box", gameTime - Mathf.Max(0f, boxEventTime)));
+    }
+
+    void UpdateTimerEventMarks(float left, float w, float gaugeY, float knobD, float spaceH)
+    {
+        if (timerEventMarks && !shooterOn) CollectTimerEvents(); else timerEvents.Clear();
+        float d = spaceH * Mathf.Clamp(timerEventMarkSize, 0.05f, 0.6f);
+        float y = gaugeY + knobD / 2f + d * 0.65f;   // 丸の上(頭上)
+        var seen = new System.Collections.Generic.HashSet<string>();
+        foreach (var (key, at) in timerEvents)
+        {
+            if (at <= 0f || at >= gameTime) continue;
+            seen.Add(key);
+            if (!timerMarks.TryGetValue(key, out var m))
+            {
+                if (timeLeft >= 0f && timeLeft <= at) continue;   // もう過ぎている(途中で ON にしたとき)
+                m = timerMarks[key] = new TimerMark { at = at, root = BuildTimerMark(key) };
+            }
+            m.at = at;
+            // もう一度試合が始まった(残り時間が戻った)ら、消えたマークを作り直す
+            if (m.popTime >= 0f && timeLeft > at + 0.5f)
+            {
+                if (m.root != null) Destroy(m.root.gameObject);
+                timerMarks.Remove(key);
+                continue;
+            }
+            float x = left + w * Mathf.Clamp01(at / gameTime);
+            // 丸が着いたら、ぽんと大きくなって消える
+            if (m.popTime < 0f && timeLeft >= 0f && timeLeft <= at && !InEntry) m.popTime = 0f;
+            float s = 1f;
+            if (m.popTime >= 0f)
+            {
+                m.popTime += Time.deltaTime;
+                float u = m.popTime / 0.35f;
+                s = 1f + u * 0.8f;
+                foreach (var sr in m.root.GetComponentsInChildren<SpriteRenderer>()) { var c = sr.color; c.a = Mathf.Clamp01(1f - u); sr.color = c; }
+                foreach (var tm in m.root.GetComponentsInChildren<TextMesh>()) { var c = tm.color; c.a = Mathf.Clamp01(1f - u); tm.color = c; }
+                if (u >= 1f) { m.root.gameObject.SetActive(false); continue; }
+            }
+            else
+            {
+                // 近づいてきたら(残り 5 秒前から)ゆらゆら揺れて知らせる
+                float near = timeLeft - at;
+                if (near > 0f && near < 5f) m.root.localRotation = Quaternion.Euler(0f, 0f, 12f * Mathf.Sin(Time.time * 12f));
+                else m.root.localRotation = Quaternion.identity;
+                foreach (var sr in m.root.GetComponentsInChildren<SpriteRenderer>())
+                    sr.color = sr.name == "Pin" || sr.name == "Tail" ? timerEventMarkColor : sr.color;
+            }
+            m.root.position = new Vector3(x, y, -0.05f);
+            m.root.localScale = Vector3.one * d * s;
+        }
+        // 一覧から消えた(OFF にした・時刻を変えた)マークは消す
+        timerMarkRemove.Clear();
+        foreach (var kv in timerMarks) if (!seen.Contains(kv.Key)) timerMarkRemove.Add(kv.Key);
+        foreach (var key in timerMarkRemove)
+        {
+            if (timerMarks[key].root != null) Destroy(timerMarks[key].root.gameObject);
+            timerMarks.Remove(key);
+        }
+    }
+
+    // 「?」のマーク1つ(大きさ 1 の丸と、下向きのしっぽ。丸の真ん中に黒い「?」)。大きさは root の localScale で決める
+    Transform BuildTimerMark(string key)
+    {
+        var root = new GameObject($"TimerMark_{key}").transform;
+        root.SetParent(timerGaugeRoot.transform, false);
+        root.gameObject.layer = layerShop;
+        var tail = MakeBagPart("Tail", root, layerShop, timerEventMarkColor, 1496, false);
+        tail.localPosition = new Vector3(0f, -0.42f, 0f);
+        tail.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        tail.localScale = new Vector3(0.38f, 0.38f, 1f);
+        var pin = new GameObject("Pin").AddComponent<SpriteRenderer>();
+        pin.transform.SetParent(root, false);
+        pin.gameObject.layer = layerShop;
+        pin.sprite = GetTimerCircleSprite();
+        pin.sortingOrder = 1497;
+        pin.color = timerEventMarkColor;
+        float k = 1f / Mathf.Max(0.01f, pin.sprite.bounds.size.x);
+        pin.transform.localScale = new Vector3(k, k, 1f);
+        var q = MakeText("Q", root, layerShop, "?", new Color(0.1f, 0.1f, 0.1f), 1498);
+        q.fontStyle = FontStyle.Bold;
+        q.transform.localPosition = new Vector3(0f, 0f, -0.01f);
+        SetTextSize(q, 0.11f);   // 大きさ 1 の丸に収まる文字(root の大きさで一緒に変わる)
+        return root;
     }
 
     SpriteRenderer MakeTimerPart(string objName, Sprite sprite, int order)
