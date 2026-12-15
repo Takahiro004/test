@@ -253,22 +253,20 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Header("機能のON/OFF: 制限時間・タイムアップ")]
     [Tooltip("棚の画面: 残りのプレイ時間(制限時間)を出す。縦のときは上の空き場所、横のときは画面の上")]
     public bool showGameTimer = true;
-    [Tooltip("ON: 残り時間を横長のゲージで出す(右端から始まって左へ減る。ゲージの上にアイコンが乗って進む) / OFF: 前の数字だけ")]
+    [Tooltip("ON: 残り時間を横長のゲージで出す(右端から始まって左へ減る。減っていく端にアイコンが付いて進む) / OFF: 前の数字だけ")]
     public bool timerGauge = true;
     [Tooltip("ゲージの上に乗るアイコン。空なら Assets/Resources/TimerCart.png(買い物カート)")]
     public Sprite timerGaugeIcon;
     [Tooltip("ゲージの横幅(棚の画面の横幅の割合)")]
     public float timerGaugeWidth = 0.86f;
     [Tooltip("ゲージの太さ(上の空き場所の高さの割合)")]
-    public float timerGaugeThickness = 0.16f;
+    public float timerGaugeBarHeight = 0.06f;
     [Tooltip("アイコンの大きさ(上の空き場所の高さの割合)")]
     public float timerGaugeIconSize = 0.5f;
     [Tooltip("ゲージの色(残りが Timer Warning Time 秒より多いとき)")]
     public Color timerGaugeColor = new Color(0.3f, 0.85f, 0.35f, 1f);
     [Tooltip("ゲージの色(残りが少ないとき)")]
     public Color timerGaugeWarningColor = new Color(1f, 0.3f, 0.25f, 1f);
-    [Tooltip("ON: ゲージの下に残りの秒数も小さく出す")]
-    public bool timerGaugeShowNumber = true;
     [Tooltip("タイムアップ: 操作を止めて、棚の画面を左右2つに分けて勝ち負けを出す。Aボタンでもう一度。OFFなら「タイムアップ！」と出るだけで続けられる")]
     public bool showResultOnTimeUp = true;
     [Tooltip("タイムアップ: 勝ち負けの前に、棚の画面で合計金額の棒グラフ(1P 赤・2P 青)が下から伸びる結果発表を出す")]
