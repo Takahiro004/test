@@ -223,12 +223,14 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float clashIntroBandHeight = 0.22f;
     [Tooltip("始まりの表示の帯の色")]
     public Color clashIntroBandColor = new Color(0.75f, 0.05f, 0.1f, 0.95f);
-    [Tooltip("掴み合い: 始まりの表示(掴み合い発生‼)が消えたあと、ゲージを出す前に、吹き出しで遊び方(Clash Hint Text)を出す")]
+    [Tooltip("掴み合い: 始まりの表示(掴み合い発生‼)が消えたあと、ゲージを出す前に、同じ形の帯で遊び方(Clash Hint Text)を出す")]
     public bool clashHint = true;
-    [Tooltip("吹き出しの文字")]
+    [Tooltip("遊び方の帯の文字")]
     public string clashHintText = "Aボタン連打で\n相手から奪え‼";
-    [Tooltip("吹き出しを出す秒数(この間の A は連打に数えない)")]
+    [Tooltip("遊び方の帯を出す秒数(この間の A は連打に数えない)")]
     public float clashHintTime = 1.5f;
+    [Tooltip("遊び方の帯の色(帯の高さは Clash Intro Band Height と同じ)")]
+    public Color clashHintBandColor = new Color(0.08f, 0.2f, 0.6f, 0.95f);
     [Tooltip("掴み合い: 掴み合いの間(勝ち負けを出している間も)は、制限時間を止める")]
     public bool clashPauseTimer = true;
     [Tooltip("掴み合い: 掴み合いの間は、2人の手(カーソル)を出さない(棚の画面・自分の画面とも)")]
