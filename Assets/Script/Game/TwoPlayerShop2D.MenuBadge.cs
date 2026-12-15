@@ -83,10 +83,11 @@ public partial class TwoPlayerShop2D
         best = default;
         if (!ShapeRect(go, out Rect r)) return false;
         float w = Mathf.Max(0.01f, r.width), h = Mathf.Max(0.01f, r.height), bestScore = float.MinValue;
+        Vector2 found = default;   // out の引数は中の関数(Try)で使えないので、いったんここに入れる
         void Try(Vector2 p)
         {
             float score = (p.y - r.yMin) / h - (p.x - r.xMin) / w;   // 上ほど・左ほど大きい
-            if (score > bestScore) { bestScore = score; best = p; }
+            if (score > bestScore) { bestScore = score; found = p; }
         }
         foreach (var col in go.GetComponentsInChildren<Collider2D>())
         {
@@ -115,6 +116,7 @@ public partial class TwoPlayerShop2D
                 Try(new Vector2(bb.min.x, bb.max.y));
             }
         }
+        best = found;
         return bestScore > float.MinValue;
     }
 
