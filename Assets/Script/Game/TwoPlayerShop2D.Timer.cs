@@ -3,8 +3,8 @@ using UnityEngine;
 // 制限時間(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs)
 // ゲーム開始(エントリー画面のカウントダウンが終わったとき。エントリー画面が無ければ再生したとき)から gameTime 秒を数え、棚の画面に残り時間を出す。0 になったら「タイムアップ！」
 // 出し方(Timer Gauge が ON): 棚の画面の上の空き場所に横長のゲージ。はじめは満タンで、右端から左へ減っていく。
-//   ゲージの減っていく端(右端)の上にアイコン(Timer Gauge Icon。空なら Resources の TimerCart = 買い物カート)が乗って、左へ進む。
-//   残りが Timer Warning Time 秒以下でゲージを赤くする。下に残りの秒数を小さく出す(Timer Gauge Show Number)
+//   ゲージの減っていく端(右端)に、ゲージの真ん中の高さでアイコン(Timer Gauge Icon。空なら Resources の TimerCart = 買い物カート)を重ねて、左へ進む。
+//   残りが Timer Warning Time 秒以下でゲージを赤くする。数字は出さない(0 になったら「タイムアップ！」だけ)
 public partial class TwoPlayerShop2D
 {
     TextMesh timerText;
@@ -68,9 +68,9 @@ public partial class TwoPlayerShop2D
         float spaceH = IsPortrait && portraitTopSpace > 0f ? view.y * portraitTopSpace : 2f;
         float spaceTop = view.y / 2f;
         float w = view.x * Mathf.Clamp(timerGaugeWidth, 0.1f, 1f);
-        float h = Mathf.Max(0.05f, spaceH * Mathf.Clamp(timerGaugeThickness, 0.02f, 0.6f));
+        float h = Mathf.Max(0.03f, spaceH * Mathf.Clamp(timerGaugeBarHeight, 0.01f, 0.6f));
         float iconH = spaceH * Mathf.Clamp(timerGaugeIconSize, 0.05f, 0.9f);
-        float gaugeY = spaceTop - spaceH * 0.12f - iconH * 0.85f - h / 2f;   // アイコンがゲージの上に乗る分、上をあける
+        float gaugeY = spaceTop - spaceH / 2f;   // 上の空き場所の真ん中
         float left = -w / 2f;
 
         float ratio = gameTime > 0f ? Mathf.Clamp01(timeLeft / gameTime) : 0f;
@@ -81,7 +81,7 @@ public partial class TwoPlayerShop2D
         SetRect(timerGaugeFill, left + fw / 2f, gaugeY, Mathf.Max(0.001f, fw), h);
         timerGaugeFill.GetComponent<SpriteRenderer>().color = warn ? timerGaugeWarningColor : timerGaugeColor;
 
-        // アイコン: ゲージの減っていく端(右端)の上に乗せる。下のはしをゲージの上の面に合わせる
+        // アイコン: ゲージの減っていく端(右端)に、ゲージの真ん中の高さで重ねる
         var icon = timerGaugeIcon != null ? timerGaugeIcon : TimerCartSprite();
         timerGaugeIconSr.sprite = icon;
         timerGaugeIconSr.enabled = icon != null;
@@ -90,16 +90,14 @@ public partial class TwoPlayerShop2D
             Vector2 sz = icon.bounds.size;
             float k = iconH / Mathf.Max(0.01f, sz.y);
             timerGaugeIconSr.transform.localScale = new Vector3(k, k, 1f);
-            float bob = timeLeft > 0f && !BoxEventPausingTimer && !ClashPausingTimer && !InEntry ? Mathf.Abs(Mathf.Sin(Time.time * 8f)) * iconH * 0.04f : 0f;   // 進んでいる間はコトコト揺れる
             float cx = left + fw;
             float halfW = sz.x * k / 2f;
             cx = Mathf.Clamp(cx, -view.x / 2f + halfW, view.x / 2f - halfW);   // 画面からはみ出さない
-            timerGaugeIconSr.transform.position = new Vector3(cx, gaugeY + h / 2f + iconH / 2f - h * 0.2f + bob,
-                                                              -0.1f) - (Vector3)(icon.bounds.center * k);
+            timerGaugeIconSr.transform.position = new Vector3(cx, gaugeY, -0.1f) - (Vector3)(icon.bounds.center * k);
         }
 
-        // 残りの秒数(ゲージの下に小さく)。0 になったら「タイムアップ！」
-        timerText.gameObject.SetActive(timerGaugeShowNumber || timeLeft <= 0f);
+        // 数字は出さない。0 になったら「タイムアップ！」
+        timerText.gameObject.SetActive(timeLeft <= 0f);
         int sec = Mathf.CeilToInt(timeLeft);
         timerText.text = timeLeft > 0f ? $"{sec / 60}:{sec % 60:00}" : "タイムアップ！";
         timerText.color = warn && timeLeft > 0f ? timerGaugeWarningColor : Color.white;
