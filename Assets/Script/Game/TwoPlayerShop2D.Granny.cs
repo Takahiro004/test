@@ -43,7 +43,8 @@ public partial class TwoPlayerShop2D
         {
             if (grannyDone.Contains(i) || timeLeft > grannyTimes[i]) continue;
             grannyDone.Add(i);
-            StartCoroutine(GrannyRun(GrannyTarget()));
+            // 来る前の影(TwoPlayerShop2D.Approach.cs)を出した人の所に来る
+            StartCoroutine(GrannyRun(grannyPlanned.TryGetValue(i, out var planned) && planned != null ? planned : GrannyTarget()));
             return;
         }
     }
