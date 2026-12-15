@@ -265,9 +265,9 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float timerKnobDiameter = 0.3f;
     [Tooltip("ゲージの残りの部分と丸の色")]
     public Color timerBarColor = new Color(1f, 0.12f, 0.12f, 1f);
-    [Tooltip("ON: 高額商品が並び始めたら(「?」のマークと同じ時刻)、ゲージの残りの部分と丸の色を Timer Bar High Rank Color に変える")]
+    [Tooltip("ON: ゲージの高額商品ゾーン(高額商品が並び始める「?」のマークの所から左はし=終わりまで)を、初めから Timer Bar High Rank Color で塗って区切る。丸がゾーンに入ったら丸もその色に")]
     public bool timerHighRankColor = true;
-    [Tooltip("高額商品が並んでいる間の、ゲージの残りの部分と丸の色")]
+    [Tooltip("ゲージの高額商品ゾーンの色(丸がゾーンに入ったら丸もこの色)")]
     public Color timerBarHighRankColor = new Color(1f, 0.72f, 0.05f, 1f);
     [Tooltip("ゲージの過ぎた部分(丸より右)の色")]
     public Color timerBarPassedColor = new Color(1f, 1f, 1f, 0.45f);
