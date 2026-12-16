@@ -90,7 +90,7 @@ public partial class TwoPlayerShop2D
         SetRect(timerGaugeZone, (left + zr) / 2f, gaugeY, Mathf.Max(0.001f, zr - left), h);
         timerGaugeZone.gameObject.SetActive(zr - left > 0.001f);
         timerGaugeZone.GetComponent<SpriteRenderer>().color = timerBarRushColor;
-        UpdateTimerRushArrows(left, zr, gaugeY, h);
+        UpdateTimerRushArrows(left, zr, zx, gaugeY, h);
         // ゾーンより前の残り
         SetRect(timerGaugeFill, (zx + cx) / 2f, gaugeY, Mathf.Max(0.001f, cx - zx), h);
         timerGaugeFill.gameObject.SetActive(cx - zx > 0.001f);
@@ -133,7 +133,7 @@ public partial class TwoPlayerShop2D
 
     // 高額ラッシュの所(left 〜 right。丸より左だけ)に、加速の矢印(<)を並べて左へ流す。はしでは、ふっと消える
     readonly System.Collections.Generic.List<SpriteRenderer> timerRushArrowList = new System.Collections.Generic.List<SpriteRenderer>();
-    void UpdateTimerRushArrows(float left, float right, float y, float barH)
+    void UpdateTimerRushArrows(float left, float right, float zoneRight, float y, float barH)
     {
         float ah = barH * Mathf.Max(0.2f, timerRushArrowSize);   // 矢印の高さ
         float aw = ah * 0.6f;                                      // 矢印の幅
@@ -142,12 +142,11 @@ public partial class TwoPlayerShop2D
         int need = timerRushArrows && timerHighRankColor && span > aw ? Mathf.CeilToInt(span / step) + 2 : 0;
         while (timerRushArrowList.Count < need)
         {
-            var sr = MakeTimerPart("RushArrow", GetRushArrowSprite(), 1492);   // ゲージの線(1489〜1491)の上・丸(1493)より奥
+            var sr = MakeTimerPart("RushArrow", GetChevronSprite(), 1492);   // ゲージの線(1489〜1491)の上・丸(1493)より奥
             timerRushArrowList.Add(sr);
         }
         float shift = Mathf.Repeat(Time.time * Mathf.Max(0f, timerRushArrowSpeed) * step, step);   // 左へ流す
-        var arrowSprite = GetRushArrowSprite();   // 色を変えたら作り直す
-        Vector2 ss = arrowSprite.bounds.size;
+        Vector2 ss = GetChevronSprite().bounds.size;
         for (int i = 0; i < timerRushArrowList.Count; i++)
         {
             var sr = timerRushArrowList[i];
@@ -161,36 +160,13 @@ public partial class TwoPlayerShop2D
             if (!on) continue;
             sr.transform.localScale = new Vector3(aw / ss.x, ah / ss.y, 1f);
             sr.transform.position = new Vector3(x, y, -0.05f);
-            sr.sprite = arrowSprite;
-            sr.color = new Color(1f, 1f, 1f, a);
+            // 色: 矢印1つずつではなく、高額ラッシュの区間全体にかけたグラデーション(区間のどこにいるかで色が決まる。流れると色が変わる)
+            float t = Mathf.Clamp01((x - left) / Mathf.Max(0.001f, zoneRight - left));   // 0 = 左はし(終わり)・1 = 右はし(ラッシュの始まり)
+            Color c = timerRushRainbow
+                ? Color.HSVToRGB(Mathf.Repeat((1f - t) * 0.83f, 1f), Mathf.Clamp01(timerRushRainbowSaturation), 1f)   // 右はし 赤 → 橙 → 黄 → 緑 → 青 → 左はし 紫
+                : Color.Lerp(timerRushArrowLeftColor, timerRushArrowRightColor, t);
+            sr.color = new Color(c.r, c.g, c.b, c.a * a);
         }
-    }
-
-    // 加速の矢印の絵(「<」。先(左)= Timer Rush Arrow Tip Color → 後ろ(右)= Tail Color のグラデーション)。色を変えたら作り直す
-    static Sprite rushArrowSprite;
-    static Color rushArrowTipBuilt, rushArrowTailBuilt;
-    Sprite GetRushArrowSprite()
-    {
-        if (rushArrowSprite != null && rushArrowTipBuilt == timerRushArrowTipColor && rushArrowTailBuilt == timerRushArrowTailColor) return rushArrowSprite;
-        rushArrowTipBuilt = timerRushArrowTipColor;
-        rushArrowTailBuilt = timerRushArrowTailColor;
-        const int N = 64;
-        var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-        var px = new Color[N * N];
-        for (int y = 0; y < N; y++)
-            for (int x = 0; x < N; x++)
-            {
-                float u = (x + 0.5f) / N, v = (y + 0.5f) / N * 2f - 1f;   // u: 0 左 → 1 右・v: -1 下 → 1 上
-                float edge = 0.2f + 0.6f * Mathf.Abs(v);                    // 形は GetChevronSprite と同じ「<」
-                bool on = u >= edge && u <= edge + 0.3f && Mathf.Abs(v) <= 0.95f;
-                Color c = Color.Lerp(timerRushArrowTipColor, timerRushArrowTailColor, Mathf.Clamp01((u - 0.2f) / 0.9f));
-                px[y * N + x] = on ? c : new Color(c.r, c.g, c.b, 0f);
-            }
-        tex.SetPixels(px);
-        tex.Apply();
-        if (rushArrowSprite != null) { Destroy(rushArrowSprite.texture); Destroy(rushArrowSprite); }
-        rushArrowSprite = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
-        return rushArrowSprite;
     }
 
     float timerHighRankBlend;   // 0 = いつもの色・1 = 高額商品の時間の色
