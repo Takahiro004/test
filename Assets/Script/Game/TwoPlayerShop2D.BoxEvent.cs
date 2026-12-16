@@ -13,7 +13,7 @@ using UnityEngine;
 //  - 片方が蹴っただけでは、段ボールは壊れず、袋も画面も揺れない(足は飛ぶ。KickImpact で揺らさず BoxEventFootLanded)。
 //    2人とも蹴って足が届いたら、真ん中の棚の画面を暗くして、2人の袋を boxEventAfterDarkTime 秒(3秒)揺らす。
 //    揺れが収まったら、棚の画面を明るく戻して、段ボールを吹き飛ばす → 「棚が開いた！」→ いつもどおり
-//  - どちらかのキックのゲージが出ている間も、棚の画面を暗くする(boxEventDarkOnGauge。袋の画面は逆に明るくなる。蹴ったらまた明るく)
+//  - 棚の画面は、段ボールが出てキックのゲージがたまる所から、袋の揺れが収まって段ボールが消えるまで、ずっと暗くしておく(boxEventDarkShop。boxShopBright で明るく戻す)
 //    暗い間は「キックすると相手の袋の商品が揺れる！」(boxEventShakeText)を出し、2人の袋と袋の画面を揺らし続ける
 //    (boxEventAfterShake・boxEventAfterScreenShake。BoxAfterShakeBag / BoxAfterShakeScreen)。袋の商品が揺れることに気付いてもらうため。
 //    この間もイベント中のままなので、棚は動かず、操作もできない(2人とも蹴ったあとなので、キックもできない)
@@ -32,6 +32,7 @@ public partial class TwoPlayerShop2D
     static Sprite boxSprite;
     bool boxEventAfter;          // 2人とも蹴ったあと(棚の画面を暗くしている)
     bool boxShakeOn;             // 2人の袋と袋の画面を揺らしている
+    bool boxShopBright;          // 棚の画面を明るく戻した(段ボールが消えるとき)
     bool boxAfterStarted;        // 2人とも蹴ったあとの流れ(FinishBoxEvent)を始めた
     float boxBothKickedAt;       // 2人目が蹴った時刻
     readonly bool[] boxEventLanded = new bool[2];   // 足が袋に届いた
@@ -109,7 +110,7 @@ public partial class TwoPlayerShop2D
         boxEventActive = true;
         boxEventKicked[0] = boxEventKicked[1] = false;
         boxEventLanded[0] = boxEventLanded[1] = false;
-        boxAfterStarted = boxShakeOn = false;
+        boxAfterStarted = boxShakeOn = boxShopBright = false;
         // 掴んでいる商品は、いったん消して棚の操作に戻す(キックは商品を持っていると出せないため)。終わったら戻す(EndBoxEvent)
         for (int i = 0; i < 2; i++)
         {
@@ -252,6 +253,7 @@ public partial class TwoPlayerShop2D
     {
         if (boxEventAfterDarkTime <= 0f)
         {
+            boxShopBright = true;
             if (boxEventBanner != null)
             {
                 boxEventBanner.text = "棚が開いた！";
@@ -295,6 +297,7 @@ public partial class TwoPlayerShop2D
         yield return new WaitForSeconds(0.5f);    // 揺れが収まるのを待つ
         // 揺れが収まったら、棚の画面を明るく戻して、段ボールを吹き飛ばす
         boxEventAfter = false;
+        boxShopBright = true;
         if (boxEventBanner != null)
         {
             boxEventBanner.text = "棚が開いた！";
@@ -355,9 +358,9 @@ public partial class TwoPlayerShop2D
     // 2人ともどけた直後の、棚の画面の暗い幕(段ボール(2600〜)より手前・文字(2690)より奥)
     void UpdateBoxAfterDark()
     {
-        // 2人とも蹴ったあと(boxEventAfter)と、どちらかのキックのゲージが出ている間(boxEventDarkOnGauge)は暗くする
-        bool gauge = boxEventDarkOnGauge && boxEventActive && ((p1 != null && p1.kick != null) || (p2 != null && p2.kick != null));
-        boxAfterDarkNow = Mathf.MoveTowards(boxAfterDarkNow, boxEventAfter || gauge ? 1f : 0f, Time.deltaTime / 0.3f);
+        // 段ボールイベントの間ずっと(boxEventDarkShop)、または2人とも蹴ったあと(boxEventAfter)は暗くする。段ボールが消えるときに明るく(boxShopBright)
+        bool dark = boxEventAfter || (boxEventDarkShop && boxEventActive && !boxShopBright);
+        boxAfterDarkNow = Mathf.MoveTowards(boxAfterDarkNow, dark ? 1f : 0f, Time.deltaTime / 0.3f);
         if (boxAfterDark == null)
         {
             if (boxAfterDarkNow <= 0f || boxEventRoot == null) return;
