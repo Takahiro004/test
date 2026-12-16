@@ -744,6 +744,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public string boxEventKickText = "Xボタンを押して蹴れ！";
     [Tooltip("2人とも段ボールをどけた直後、真ん中の棚の画面を暗くしておく秒数(キックで袋の商品が揺れたことに気付いてもらうため)。この間は棚も動かず、2人とも操作できない。0 なら暗くせず、前のように「棚が開いた！」を少し出すだけ")]
     public float boxEventAfterDarkTime = 3f;
+    [Tooltip("棚の画面が暗い間、2人の袋をずっと揺らし続ける強さ(キックの揺れ Kick Shake Max の何倍か。大きいと商品がこぼれる。0 なら揺らさない)")]
+    public float boxEventAfterShake = 0.5f;
+    [Tooltip("棚の画面が暗い間、2人の袋の画面(カメラ)をずっと揺らし続ける強さ(Kick Screen Shake の何倍か。0 なら揺らさない)")]
+    public float boxEventAfterScreenShake = 0.5f;
     [Tooltip("そのときの棚の画面の暗さ(0〜1)")]
     [Range(0f, 1f)] public float boxEventAfterDarkAmount = 0.75f;
     [Tooltip("そのときに、棚の画面と 1P/2P の画面に出す文字")]

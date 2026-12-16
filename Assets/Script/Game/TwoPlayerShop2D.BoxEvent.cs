@@ -12,6 +12,7 @@ using UnityEngine;
 //  - このイベントの前は、キックの表示を出さず、キックもできない(boxEventHideKickUntil)
 //  - この間のキックは、自分の側の段ボールを壊し、相手の袋もいつもより強く(boxEventShakeBoost 倍)揺らす(キックで袋が揺れることを伝えるため。LockKick から BoxEventKick)
 //  - 2人ともどけた直後は、真ん中の棚の画面を boxEventAfterDarkTime 秒(3秒)暗くして、「キックすると相手の袋の商品が揺れる！」(boxEventShakeText)を出す。
+//    この間、2人の袋と袋の画面をずっと揺らし続ける(boxEventAfterShake・boxEventAfterScreenShake。BoxAfterShakeBag / BoxAfterShakeScreen)。
 //    袋の画面の商品が揺れたことに気付いてもらうため。この間もイベント中のままなので、棚は動かず、操作もできない(2人とも蹴ったあとなので、キックもできない)
 //  - この間は制限時間を止める(boxEventPauseTimer。TwoPlayerShop2D.Timer.cs)
 //  - この間は、キック(X)以外の操作(カーソル・掴む/離す・回す)はできない(TwoPlayerShop2D.cs の Update)
@@ -245,10 +246,71 @@ public partial class TwoPlayerShop2D
             boxEventBanner.transform.position = new Vector3(0f, 0f, -1f);   // 棚の画面の真ん中
         }
         if (boxEventStatus != null) boxEventStatus.gameObject.SetActive(false);
+        // 暗い間は、2人の袋と袋の画面をずっと揺らし続ける(終わりにふわっと止まる)
+        foreach (var p in new[] { p1, p2 })
+        {
+            float dir = p == p1 ? -1f : 1f;
+            if (kickShakeBag && boxEventAfterShake > 0f && p.bag != null && p.bag.body != null)
+            {
+                if (p.shakeRoutine != null) StopCoroutine(p.shakeRoutine);
+                p.shakeRoutine = StartCoroutine(BoxAfterShakeBag(p, dir));
+            }
+            if (kickShakeScreen && boxEventAfterScreenShake > 0f && kickScreenShake > 0f)
+            {
+                if (p.screenShakeRoutine != null) StopCoroutine(p.screenShakeRoutine);
+                p.screenShakeRoutine = StartCoroutine(BoxAfterShakeScreen(p, dir));
+            }
+        }
         yield return new WaitForSeconds(Mathf.Max(0.3f, boxEventAfterDarkTime - 0.3f));
         boxEventAfter = false;   // 最後の 0.3 秒で明るく戻す
         yield return new WaitForSeconds(0.3f);
         EndBoxEvent();
+    }
+
+    // 棚の画面が暗い間(boxEventAfter)、袋を左右にずっと揺らす。中の商品は袋に押されて動く。終わったらふわっと止めて元の位置へ
+    IEnumerator BoxAfterShakeBag(Player p, float dir)
+    {
+        var body = p.bag.body;
+        float amp = kickShakeMax * Mathf.Max(0f, boxEventAfterShake);
+        float up = kickShakeUp * Mathf.Max(0f, boxEventAfterShake);
+        float env = 0f;
+        for (float time = 0f; ; time += Time.fixedDeltaTime)
+        {
+            env = Mathf.MoveTowards(env, boxEventAfter ? 1f : 0f, Time.fixedDeltaTime / 0.3f);
+            if (!boxEventAfter && env <= 0f) break;
+            foreach (var go in p.inBag)   // 袋の中で止まっている商品を起こす
+            {
+                var rb = go != null ? go.GetComponent<Rigidbody2D>() : null;
+                if (rb != null) rb.WakeUp();
+            }
+            float wave = time * kickShakeFrequency * Mathf.PI * 2f;
+            body.MovePosition(new Vector2(dir * amp * env * Mathf.Sin(wave), up * env * Mathf.Abs(Mathf.Sin(wave))));
+            yield return new WaitForFixedUpdate();
+        }
+        body.MovePosition(Vector2.zero);
+        p.shakeRoutine = null;
+    }
+
+    // 棚の画面が暗い間(boxEventAfter)、袋の画面(カメラ)を左右にずっと揺らす。終わったらふわっと止めて元の位置へ
+    IEnumerator BoxAfterShakeScreen(Player p, float dir)
+    {
+        if (switcher == null || p.screen < 0 || p.screen >= switcher.screens.Length) { p.screenShakeRoutine = null; yield break; }
+        var cam = switcher.screens[p.screen].camera;
+        if (cam == null) { p.screenShakeRoutine = null; yield break; }
+        if (!p.hasCameraBase) { p.cameraBase = cam.transform.position; p.hasCameraBase = true; }
+        float amp = kickScreenShake * Mathf.Max(0f, boxEventAfterScreenShake);
+        float speed = Mathf.PI * 7f / Mathf.Max(0.05f, kickScreenShakeTime);   // キックで揺れるときと同じ速さ
+        float env = 0f;
+        for (float time = 0f; ; time += Time.deltaTime)
+        {
+            env = Mathf.MoveTowards(env, boxEventAfter ? 1f : 0f, Time.deltaTime / 0.3f);
+            if (!boxEventAfter && env <= 0f) break;
+            float shift = dir * amp * env * Mathf.Sin(time * speed);
+            cam.transform.position = new Vector3(p.cameraBase.x - shift, CameraYOf(p), p.cameraBase.z);
+            yield return null;
+        }
+        cam.transform.position = new Vector3(p.cameraBase.x, CameraYOf(p), p.cameraBase.z);
+        p.screenShakeRoutine = null;
     }
 
     // 2人ともどけた直後の、棚の画面の暗い幕(段ボール(2600〜)より手前・文字(2690)より奥)
