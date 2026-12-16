@@ -3,7 +3,8 @@ using UnityEngine;
 // 制限時間(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs)
 // ゲーム開始(エントリー画面のカウントダウンが終わったとき。エントリー画面が無ければ再生したとき)から gameTime 秒を数え、棚の画面に残り時間を出す。0 になったら「タイムアップ！」
 // 出し方(Timer Gauge が ON): 棚の画面の上の空き場所に横長のゲージ。はじめは満タンで、右端から左へ減っていく。
-//   動画の再生バーのような細い線(残り = Timer Bar Color・過ぎた所 = Timer Bar Passed Color)。減っていく端に丸(つまみ。Timer Knob Size)があり、
+//   動画の再生バーのような細い線(残り = Timer Bar Main Color(黄色)・過ぎた所 = Timer Bar Passed Color)。減っていく端に丸(つまみ。Timer Knob Size)があり、
+//   高額ラッシュ(高額商品が並び始めてから終わりまで)は、少し明るい黄色(Timer Bar Rush Color)で初めから区切り、加速の矢印(<<<)を重ねて左へ流す(Timer Rush Arrows)。
 //   その中にアイコン(Timer Gauge Icon。空なら Resources の TimerCart = 買い物カート)が入って、左へ進む。
 //   残りが Timer Warning Time 秒以下で丸が脈打つ。数字は出さない(0 になったら「タイムアップ！」だけ)
 //   何かが起きる所(子ども kidTimes・おばあさん grannyTimes・高額商品が並び始める所・段ボールイベント)の上に「?」のマーク(Timer Event Marks)。
@@ -57,9 +58,9 @@ public partial class TwoPlayerShop2D
         {
             timerGaugeRoot = new GameObject("TimerGauge");
             timerGaugeRoot.layer = layerShop;
-            timerGaugeBack = MakeBagPart("Passed", timerGaugeRoot.transform, layerShop, timerBarPassedColor, 1490, false);
-            timerGaugeFill = MakeBagPart("Left", timerGaugeRoot.transform, layerShop, timerBarColor, 1491, false);
-            timerGaugeZone = MakeBagPart("HighRankZone", timerGaugeRoot.transform, layerShop, timerBarHighRankColor, 1492, false);
+            timerGaugeBack = MakeBagPart("Passed", timerGaugeRoot.transform, layerShop, timerBarPassedColor, 1489, false);
+            timerGaugeFill = MakeBagPart("Left", timerGaugeRoot.transform, layerShop, timerBarMainColor, 1490, false);
+            timerGaugeZone = MakeBagPart("HighRankZone", timerGaugeRoot.transform, layerShop, timerBarRushColor, 1491, false);
             timerKnob = MakeTimerPart("Knob", GetTimerCircleSprite(), 1493);
             timerKnobInner = MakeTimerPart("KnobInner", GetTimerCircleSprite(), 1494);
             timerGaugeIconSr = MakeTimerPart("Icon", null, 1495);
@@ -78,7 +79,7 @@ public partial class TwoPlayerShop2D
         float ratio = gameTime > 0f ? Mathf.Clamp01(timeLeft / gameTime) : 0f;
         float fw = w * ratio;
         float cx = left + fw;   // 丸の真ん中 = 残りと過ぎた部分の境目
-        // 過ぎた部分(右)は薄く、残り(左)は Timer Bar Color
+        // 過ぎた部分(右)は薄く、残り(左)は Timer Bar Main Color
         SetRect(timerGaugeBack, (cx + w / 2f) / 2f, gaugeY, Mathf.Max(0.001f, w / 2f - cx), h);
         timerGaugeBack.gameObject.SetActive(w / 2f - cx > 0.001f);
         timerGaugeBack.GetComponent<SpriteRenderer>().color = timerBarPassedColor;
@@ -88,17 +89,18 @@ public partial class TwoPlayerShop2D
         float zr = Mathf.Min(cx, zx);
         SetRect(timerGaugeZone, (left + zr) / 2f, gaugeY, Mathf.Max(0.001f, zr - left), h);
         timerGaugeZone.gameObject.SetActive(zr - left > 0.001f);
-        timerGaugeZone.GetComponent<SpriteRenderer>().color = timerBarHighRankColor;
+        timerGaugeZone.GetComponent<SpriteRenderer>().color = timerBarRushColor;
+        UpdateTimerRushArrows(left, zr, gaugeY, h);
         // ゾーンより前の残り
         SetRect(timerGaugeFill, (zx + cx) / 2f, gaugeY, Mathf.Max(0.001f, cx - zx), h);
         timerGaugeFill.gameObject.SetActive(cx - zx > 0.001f);
-        timerGaugeFill.GetComponent<SpriteRenderer>().color = timerBarColor;
+        timerGaugeFill.GetComponent<SpriteRenderer>().color = timerBarMainColor;
         // 丸がゾーンに入ったら、丸の色もゾーンの色に(ふわっと変わる)
         float hrTarget = zoneAt > 0f && !InEntry && timeLeft >= 0f && timeLeft <= zoneAt ? 1f : 0f;
         timerHighRankBlend = Mathf.MoveTowards(timerHighRankBlend, hrTarget, Time.deltaTime / 0.5f);
-        Color barColor = Color.Lerp(timerBarColor, timerBarHighRankColor, timerHighRankBlend);
+        Color barColor = Color.Lerp(timerBarMainColor, timerBarRushColor, timerHighRankBlend);
 
-        // 丸(つまみ): 外側は Timer Bar Color、内側は白(アイコンが見えるように)。残りが少ないと脈打つ
+        // 丸(つまみ): 外側は Timer Bar Main Color、内側は白(アイコンが見えるように)。残りが少ないと脈打つ
         bool warn = timeLeft > 0f && timeLeft <= timerWarningTime;
         float pulse = warn ? 1f + 0.08f * Mathf.Sin(Time.time * 10f) : 1f;
         float kx = Mathf.Clamp(cx, -view.x / 2f + knobD / 2f, view.x / 2f - knobD / 2f);   // 画面からはみ出さない
@@ -127,6 +129,40 @@ public partial class TwoPlayerShop2D
         float fit = IsPortrait ? Mathf.Max(1f, view.x / 8f) : 1f;
         SetTextSize(timerText, (timeLeft > 0f ? 0.08f : 0.16f) * fit * Mathf.Max(0.5f, textScale / 2f));
         timerText.transform.position = new Vector3(0f, timeLeft > 0f ? gaugeY - h : gaugeY, 0f);
+    }
+
+    // 高額ラッシュの所(left 〜 right。丸より左だけ)に、加速の矢印(<)を並べて左へ流す。はしでは、ふっと消える
+    readonly System.Collections.Generic.List<SpriteRenderer> timerRushArrowList = new System.Collections.Generic.List<SpriteRenderer>();
+    void UpdateTimerRushArrows(float left, float right, float y, float barH)
+    {
+        float ah = barH * Mathf.Max(0.2f, timerRushArrowSize);   // 矢印の高さ
+        float aw = ah * 0.6f;                                      // 矢印の幅
+        float step = aw * 1.4f;                                    // 矢印の間
+        float span = right - left;
+        int need = timerRushArrows && timerHighRankColor && span > aw ? Mathf.CeilToInt(span / step) + 2 : 0;
+        while (timerRushArrowList.Count < need)
+        {
+            var sr = MakeTimerPart("RushArrow", GetChevronSprite(), 1492);   // ゲージの線(1489〜1491)の上・丸(1493)より奥
+            timerRushArrowList.Add(sr);
+        }
+        float shift = Mathf.Repeat(Time.time * Mathf.Max(0f, timerRushArrowSpeed) * step, step);   // 左へ流す
+        Vector2 ss = GetChevronSprite().bounds.size;
+        for (int i = 0; i < timerRushArrowList.Count; i++)
+        {
+            var sr = timerRushArrowList[i];
+            if (i >= need) { sr.gameObject.SetActive(false); continue; }
+            float x = right - aw / 2f - i * step - shift + step;   // 右はしから左へ並べる(流れる分ずらす)
+            // ゾーンの外にははみ出さない。はしに近づくと、ふっと薄くなって消える
+            float inL = (x - aw / 2f - left) / aw, inR = (right - (x + aw / 2f)) / aw;   // はしまでの余り(矢印の幅いくつ分)
+            float a = Mathf.Clamp01(Mathf.Min(inL, inR) * 2f);
+            bool on = a > 0.01f;
+            sr.gameObject.SetActive(on);
+            if (!on) continue;
+            sr.transform.localScale = new Vector3(aw / ss.x, ah / ss.y, 1f);
+            sr.transform.position = new Vector3(x, y, -0.05f);
+            var c = timerRushArrowColor;
+            sr.color = new Color(c.r, c.g, c.b, c.a * a);
+        }
     }
 
     float timerHighRankBlend;   // 0 = いつもの色・1 = 高額商品の時間の色
