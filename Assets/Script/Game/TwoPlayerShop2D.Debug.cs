@@ -14,6 +14,8 @@ using UnityEngine.InputSystem;
 //  - 制限時間なし(時間が減らない。タイマーの表示も出さない)
 //  - お邪魔なし(子ども kidEnabled・おばあさん grannyEnabled を OFF)
 //  - キックのチュートリアル(段ボールイベント boxEventEnabled)なし。キックは初めから使える
+//  - エントリー画面なし(showEntryScreen を OFF)。そのため、試合開始のカウントダウン(3・2・1・スタート！)と、
+//    献立の紙を大きく出す演出(TwoPlayerShop2D.EntryMenu.cs)も出ない。再生したらすぐ遊べる
 // Start(TwoPlayerShop2D.cs)から、商品の表(CSV)を読んだあと・棚に並べる前に呼ぶ
 public partial class TwoPlayerShop2D
 {
@@ -161,6 +163,7 @@ public partial class TwoPlayerShop2D
         kidEnabled = false;
         grannyEnabled = false;
         boxEventEnabled = false;
+        showEntryScreen = false;   // エントリー画面・カウントダウン・献立の紙の演出なし
         showGameTimer = false;
         rankWeighting = false;
 
@@ -187,6 +190,6 @@ public partial class TwoPlayerShop2D
             float x = (inRound % perRow + 0.5f) / perRow + round * 0.5f / perRow / 3f;
             debugSlots.Add(new DebugSlot { row = inRound / perRow, x = Mathf.Clamp(x, 0.02f, 0.98f) });
         }
-        Debug.Log($"[Shop2D] デバッグモード: 棚のスライドなし・まっすぐ並べる・制限時間なし・お邪魔なし・段ボールイベントなし・商品 {productList?.Length ?? 0} 種類");
+        Debug.Log($"[Shop2D] デバッグモード: 棚のスライドなし・まっすぐ並べる・制限時間なし・お邪魔なし・段ボールイベントなし・エントリー画面なし・商品 {productList?.Length ?? 0} 種類");
     }
 }
