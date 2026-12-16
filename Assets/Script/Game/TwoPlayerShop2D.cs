@@ -50,7 +50,7 @@ using UnityEngine.InputSystem;
 public partial class TwoPlayerShop2D : MonoBehaviour
 {
     [Header("デバッグモード(試したいことだけを確かめる。TwoPlayerShop2D.Debug.cs)")]
-    [Tooltip("ON にして再生すると: 棚がスライドしない・商品をまっすぐ立てて並べる・棚に Debug Products の商品だけ並ぶ・制限時間なし・お邪魔(子ども・おばあさん)なし・段ボールイベントなし。再生する前に ON にする")]
+    [Tooltip("ON にして再生すると: 棚がスライドしない・商品をまっすぐ立てて並べる・棚に Debug Products の商品だけ並ぶ・制限時間なし・お邪魔(子ども・おばあさん)なし・段ボールイベントなし・エントリー画面(カウントダウン・献立の紙の演出)なし。再生する前に ON にする")]
     public bool debugMode = false;
     [Tooltip("デバッグモードで棚に並べる商品の名前(表(CSV)と同じ名前。1つの欄に1つ)。空なら全部の商品")]
     public string[] debugProducts = new string[0];
