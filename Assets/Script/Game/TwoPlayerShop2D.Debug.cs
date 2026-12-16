@@ -34,6 +34,16 @@ public partial class TwoPlayerShop2D
     GameObject debugDragGo;
     Vector3 debugDragOffset;
 
+    // デバッグモード: 棚に初めて置いた商品の、表(CSV)の大きさと、実際の大きさ(画面の上の縦横)を Console に出す。
+    // 表の値が効いているか確かめる用(3Dモデルは「モデルの大きさ」、絵・図形は「大きさ」を使う)
+    void LogDebugSize(GameObject go, ProductInfo info)
+    {
+        string used = info.model != null ? $"モデルの大きさ {info.modelSize}" : $"大きさ {info.size}";
+        string real = ShapeRect(go, out Rect r) ? $"{r.width:0.00} x {r.height:0.00}" : "(測れない)";
+        string model = info.model != null ? $"3Dモデル {info.model.name}" : (info.sprite != null ? $"絵 {info.sprite.name}" : "仮の図形");
+        Debug.Log($"[Shop2D] デバッグ: {info.name}({model}) 表の{used} → 画面の上の大きさ {real}(当たり判定の縦横)");
+    }
+
     // デバッグモードの棚の i 番目の場所(ShelfSlotPosition と同じ決まり: 棚を出すときは板の上の面・出さないときは段の真ん中)
     Vector2 DebugSlotPosition(int i)
     {
