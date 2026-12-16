@@ -1,11 +1,16 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // デバッグモード(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs のいちばん上「デバッグモード」)
 // debugMode を ON にして再生すると、試したいことだけをじっくり確かめられるように、次のようにする(再生を止めると元に戻る。シーンの値は変えない):
 //  - 棚はスライドしない(shelfSlide を OFF)
 //  - 商品は乱雑に置かず、まっすぐ立てて並べる(shelfMessy を OFF)
 //  - 棚に並ぶ商品を debugProducts の名前の商品だけにする(空なら全部。名前は表(CSV)・商品の一覧と同じ)。
-//    ランクごとの出やすさ(rankWeighting)は使わない(時間が進まないので、高いランクがいつまでも出ないため)
+//    ランクごとの出やすさ(rankWeighting)・山札(randomRefill)は使わない。1種類1つずつ、名前の順に、上の段の左から debugPerRow 個ずつ並べて、
+//    並んだら次の段へ。全部の段がうまったら、少し右へずらして上の段からまた並べる(商品どうしは重なってもいい。画面の外へは出さない)。
+//    取られたら、同じ場所に同じ商品を補充する。棚を詰めて並べる(shelfPacked)・大きな商品で隣を空ける(shelfBigNoOverlap)・値札は使わない
+//  - 棚の商品をマウスでドラッグ＆ドロップして、好きな段・好きな横の位置に置ける(離した所のすぐ下の段の板に乗る。UpdateDebugDrag)。
+//    Game の画面を棚の画面(Display 2)にして使う
 //  - 制限時間なし(時間が減らない。タイマーの表示も出さない)
 //  - お邪魔なし(子ども kidEnabled・おばあさん grannyEnabled を OFF)
 //  - キックのチュートリアル(段ボールイベント boxEventEnabled)なし。キックは初めから使える
@@ -14,11 +19,118 @@ public partial class TwoPlayerShop2D
 {
     bool DebugNoTimeLimit => debugMode;
 
+    // デバッグモードの棚の置き場所(1種類1つ)。row = 段(0 が一番上)・x = 棚の左のはしから右のはしまでの割合(0〜1)
+    class DebugSlot { public int row; public float x; }
+    readonly System.Collections.Generic.List<DebugSlot> debugSlots = new System.Collections.Generic.List<DebugSlot>();
+    bool DebugLayout => debugMode && debugSlots.Count > 0;
+    GameObject debugDragGo;
+    Vector3 debugDragOffset;
+
+    // デバッグモードの棚の i 番目の場所(ShelfSlotPosition と同じ決まり: 棚を出すときは板の上の面・出さないときは段の真ん中)
+    Vector2 DebugSlotPosition(int i)
+    {
+        var d = debugSlots[i];
+        Rect a = ShelfArea();
+        int rows = ShelfRows;
+        float cellH = a.height / rows;
+        int row = Mathf.Clamp(d.row, 0, rows - 1);
+        Vector2 shift = ProductShift(row);
+        float x = a.xMin + a.width * d.x + shift.x;
+        float rowTop = a.yMax - cellH * row + shift.y;
+        if (!showShelf) return new Vector2(x, rowTop - cellH / 2f);
+        return new Vector2(x, rowTop - cellH + shelfBoardThickness);
+    }
+
+    // マウスの位置(棚の画面のゲームの中の位置。z = 0 の面)。取れなければ false
+    bool DebugMouseWorld(out Vector3 world)
+    {
+        world = Vector3.zero;
+        var mouse = Mouse.current;
+        if (mouse == null || switcher == null || screenShop < 0 || screenShop >= switcher.screens.Length) return false;
+        var cam = switcher.screens[screenShop].camera;
+        if (cam == null) return false;
+        Vector2 sp = mouse.position.ReadValue();
+#if !UNITY_EDITOR
+        // ビルドしてモニターを何台も使うときは、マウスがどのモニターにあるかを見る(棚のモニターの上だけ)
+        if (Display.displays.Length > 1)
+        {
+            Vector3 rel = Display.RelativeMouseAt(new Vector3(sp.x, sp.y, 0f));
+            if (rel != Vector3.zero)
+            {
+                if ((int)rel.z != cam.targetDisplay) return false;
+                sp = rel;
+            }
+        }
+#endif
+        Ray ray = cam.ScreenPointToRay(sp);
+        if (Mathf.Abs(ray.direction.z) < 0.0001f) return false;
+        float t = -ray.origin.z / ray.direction.z;
+        world = ray.origin + ray.direction * t;
+        world.z = 0f;
+        return true;
+    }
+
+    // マウスで棚の商品をドラッグ＆ドロップする(LateUpdate から毎フレーム)
+    void UpdateDebugDrag()
+    {
+        if (!DebugLayout) return;
+        var mouse = Mouse.current;
+        if (mouse == null) return;
+        bool haveWorld = DebugMouseWorld(out Vector3 world);
+
+        // 押した: マウスの下の、棚に置いてある商品をつかむ
+        if (mouse.leftButton.wasPressedThisFrame && haveWorld && debugDragGo == null)
+        {
+            foreach (var col in Physics2D.OverlapPointAll(world, 1 << layerShop))
+            {
+                if (col == null || !products.TryGetValue(col, out var go) || go == null || !slotOf.ContainsKey(go)) continue;
+                debugDragGo = go;
+                debugDragOffset = go.transform.position - world;
+                break;
+            }
+        }
+        if (debugDragGo == null) return;
+        if (!slotOf.TryGetValue(debugDragGo, out var slot)) { debugDragGo = null; return; }   // プレイヤーが取った
+
+        // ドラッグ中: マウスについていく
+        if (mouse.leftButton.isPressed)
+        {
+            if (haveWorld) debugDragGo.transform.position = new Vector3(world.x + debugDragOffset.x, world.y + debugDragOffset.y, debugDragGo.transform.position.z);
+            return;
+        }
+
+        // 離した: 商品の下のはしのすぐ下の段の板に乗せる(横は離した所。棚の中に収める)
+        int i = slots.IndexOf(slot);
+        if (i >= 0 && i < debugSlots.Count)
+        {
+            Rect a = ShelfArea();
+            int rows = ShelfRows;
+            float cellH = a.height / rows;
+            float bottom = ShapeRect(debugDragGo, out Rect r) ? r.yMin : debugDragGo.transform.position.y;
+            int best = rows - 1;
+            for (int row = 0; row < rows; row++)
+            {
+                float boardY = a.yMax - cellH * row + ProductShift(row).y - cellH + (showShelf ? shelfBoardThickness : cellH / 2f);
+                if (boardY <= bottom + cellH * 0.5f) { best = row; break; }   // 上の段から見て、最初に下にある板
+            }
+            debugSlots[i].row = best;
+            debugSlots[i].x = Mathf.Clamp01((debugDragGo.transform.position.x - a.xMin - ProductShift(best).x) / Mathf.Max(0.01f, a.width));
+            slot.pos = ShelfSlotPosition(i);
+            PutOnShelf(debugDragGo, slot);
+        }
+        debugDragGo = null;
+    }
+
     void ApplyDebugMode()
     {
         if (!debugMode) return;
         shelfSlide = false;
         shelfMessy = false;
+        shelfMessyScatter = false;
+        shelfPacked = false;
+        shelfBigNoOverlap = false;
+        randomRefill = false;
+        showPriceTags = false;
         kidEnabled = false;
         grannyEnabled = false;
         boxEventEnabled = false;
@@ -38,6 +150,15 @@ public partial class TwoPlayerShop2D
                 if (!found.Contains(n)) Debug.LogWarning($"[Shop2D] デバッグモード: 商品「{n}」が商品の一覧にありません(名前を確かめてください)");
             if (list.Count > 0) productList = list.ToArray();
             else if (want.Count > 0) Debug.LogWarning("[Shop2D] デバッグモード: Debug Products の商品が1つも見つからないので、全部の商品を出します");
+        }
+        // 並べ方: 上の段の左から debugPerRow 個ずつ。全部の段がうまったら少し右へずらして上からまた
+        debugSlots.Clear();
+        int perRow = Mathf.Max(1, debugPerRow), rows = ShelfRows, n = productList?.Length ?? 0;
+        for (int k = 0; k < n; k++)
+        {
+            int inRound = k % (perRow * rows), round = k / (perRow * rows);
+            float x = (inRound % perRow + 0.5f) / perRow + round * 0.5f / perRow / 3f;
+            debugSlots.Add(new DebugSlot { row = inRound / perRow, x = Mathf.Clamp(x, 0.02f, 0.98f) });
         }
         Debug.Log($"[Shop2D] デバッグモード: 棚のスライドなし・まっすぐ並べる・制限時間なし・お邪魔なし・段ボールイベントなし・商品 {productList?.Length ?? 0} 種類");
     }
