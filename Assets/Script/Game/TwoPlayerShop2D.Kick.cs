@@ -152,9 +152,8 @@ public partial class TwoPlayerShop2D
         StartCoroutine(Popup(p.layer, new Vector2(0f, 0.5f + CameraYOf(p)), perfect ? $"パーフェクト！！ {score}" : $"キック {score}",
             perfect ? new Color(1f, 0.85f, 0.2f) : Color.white, 0.12f));
 
-        // 段ボールイベントの間は、自分の側の段ボールを壊し、相手の袋もいつもより強く揺らす
-        // (キックで相手の袋が揺れることを伝えるため。Box Event Shake Boost 倍。TwoPlayerShop2D.BoxEvent.cs)
-        float boost = BoxEventKick(p) ? Mathf.Max(0f, boxEventShakeBoost) : 1f;
+        // 段ボールイベントの間は -1(足が届いても揺らさない。2人とも届いたら BoxEvent.cs がまとめて揺らす)
+        float boost = BoxEventKick(p) ? -1f : 1f;
         var target = p == p1 ? p2 : p1;
         StartCoroutine(FlyFoot(p, target, power, boost));
         lastEvent = $"{p.name}のキック 威力 {score}" + (perfect ? " パーフェクト！！" : "");
@@ -498,6 +497,7 @@ public partial class TwoPlayerShop2D
     void KickImpact(Player from, Player target, float power, float boost = 1f)
     {
         // 蹴った向き: 1Pが蹴ると右へ、2Pが蹴ると左へ
+        if (boost < 0f) { BoxEventFootLanded(from); return; }   // 段ボールイベントのキック: ここでは揺らさない(TwoPlayerShop2D.BoxEvent.cs)
         float toTarget = from == p1 ? 1f : -1f;
         // 蹴る強さ(kickStrength)を、袋と画面の揺れの全部にかける
         power *= Mathf.Max(0f, kickStrength) * Mathf.Max(0f, boost);   // boost: 段ボールイベントのキックは強め

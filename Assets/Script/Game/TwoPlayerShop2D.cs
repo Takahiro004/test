@@ -728,7 +728,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool boxEventGiveCharge = true;
     [Tooltip("ON: 段ボールイベントの間は、制限時間を止める")]
     public bool boxEventPauseTimer = true;
-    [Tooltip("段ボールイベントのキックで、相手の袋と画面を揺らす強さ(いつものキックの何倍か。キックで袋が揺れることを伝えるため)")]
+    [Tooltip("(今は使っていない。段ボールイベントの揺れの強さは Box Event After Shake / Box Event After Screen Shake)")]
     public float boxEventShakeBoost = 2f;
     [Tooltip("ON: 段ボールイベントの前は、キックの表示(足のマーク・ランプ)を出さず、キックもできない")]
     public bool boxEventHideKickUntil = true;
@@ -742,7 +742,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float boxEventFillStep = 0.4f;
     [Tooltip("ゲージが満タンになったら、それぞれの画面に出す文字")]
     public string boxEventKickText = "Xボタンを押して蹴れ！";
-    [Tooltip("2人とも段ボールをどけた直後、真ん中の棚の画面を暗くしておく秒数(キックで袋の商品が揺れたことに気付いてもらうため)。この間は棚も動かず、2人とも操作できない。0 なら暗くせず、前のように「棚が開いた！」を少し出すだけ")]
+    [Tooltip("2人とも蹴って足が届いたら、真ん中の棚の画面を暗くして、2人の袋を揺らす秒数(揺れが収まってから明るく戻して段ボールを吹き飛ばす。キックで袋の商品が揺れることに気付いてもらうため)。この間は棚も動かず、2人とも操作できない。0 なら暗くせず、前のように「棚が開いた！」を少し出すだけ")]
     public float boxEventAfterDarkTime = 3f;
     [Tooltip("棚の画面が暗い間、2人の袋をずっと揺らし続ける強さ(キックの揺れ Kick Shake Max の何倍か。大きいと商品がこぼれる。0 なら揺らさない)")]
     public float boxEventAfterShake = 0.5f;
