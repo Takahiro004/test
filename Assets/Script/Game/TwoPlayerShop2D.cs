@@ -57,6 +57,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("デバッグモードで、1つの段に並べる商品の数(並んだら次の段へ)。棚の商品はマウスでドラッグ＆ドロップして、好きな段に置ける")]
     public int debugPerRow = 4;
 
+    [Header("動きの重さ")]
+    [Tooltip("1秒に描く回数の上限(60 なら 1秒に 60 回まで)。上限が無いと PC が全力で描き続けて、熱や電気の使いすぎで電源が落ちることがある。0 なら上限なし")]
+    public int targetFrameRate = 60;
+
     [Header("参照・文字(フォント)。文字は再生する前に決める")]
     public DisplayTestSwitcher switcher;
     [Tooltip("ゲーム中の文字のフォント(.ttf / .otf を Assets に入れて、ここへドラッグ)。日本語が入っているフォントにする。空なら Unity の標準フォント")]
@@ -1345,6 +1349,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
 
     void Start()
     {
+        // 1秒に描く回数の上限(Target Frame Rate)。上限が無いと、再生中ずっと PC が全力で描き続けて、熱・電気の使いすぎで落ちることがある
+        if (targetFrameRate > 0) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = targetFrameRate; }
         ApplyTextFont();   // 文字のフォントと解像度(TwoPlayerShop2D.Bag.cs)。文字を作る前に決める
         if (switcher == null) switcher = FindAnyObjectByType<DisplayTestSwitcher>();
         if (switcher == null) { Debug.LogError("[Shop2D] DisplayTestSwitcher が見つかりません"); return; }
