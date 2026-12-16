@@ -11,6 +11,8 @@ using UnityEngine;
 //    満タンになったら画面の真ん中に「Xボタンを押して蹴れ！」(boxEventKickText)。X でゲージ(威力)を出したら暗さを消す
 //  - このイベントの前は、キックの表示を出さず、キックもできない(boxEventHideKickUntil)
 //  - この間のキックは、自分の側の段ボールを壊し、相手の袋もいつもより強く(boxEventShakeBoost 倍)揺らす(キックで袋が揺れることを伝えるため。LockKick から BoxEventKick)
+//  - 2人ともどけた直後は、真ん中の棚の画面を boxEventAfterDarkTime 秒(3秒)暗くして、「キックすると相手の袋の商品が揺れる！」(boxEventShakeText)を出す。
+//    袋の画面の商品が揺れたことに気付いてもらうため。この間もイベント中のままなので、棚は動かず、操作もできない(2人とも蹴ったあとなので、キックもできない)
 //  - この間は制限時間を止める(boxEventPauseTimer。TwoPlayerShop2D.Timer.cs)
 //  - この間は、キック(X)以外の操作(カーソル・掴む/離す・回す)はできない(TwoPlayerShop2D.cs の Update)
 //  - 始まるときに商品を掴んでいたら、その商品はいったん消して(棚の操作に戻して)、キックできるようにする。終わったら、また掴んだ状態に戻す(boxStash)
@@ -24,6 +26,9 @@ public partial class TwoPlayerShop2D
     TextMesh boxEventBanner, boxEventStatus;
     readonly TextMesh[] boxEventPlayerText = new TextMesh[2];
     static Sprite boxSprite;
+    bool boxEventAfter;          // 2人ともどけた直後(棚の画面を暗くしている)
+    float boxAfterDarkNow;       // 今の暗さ(0〜1。ふわっと変える)
+    Transform boxAfterDark;      // 棚の画面の暗い幕
     readonly GameObject[] boxStash = new GameObject[2];   // 始まるときに掴んでいた商品(いったん消しておく)
 
     bool BoxEventPausingTimer => boxEventActive && boxEventPauseTimer;
@@ -70,7 +75,8 @@ public partial class TwoPlayerShop2D
             var tm = boxEventPlayerText[i];
             if (tm != null)
             {
-                tm.text = boxEventKicked[i] ? "OK！\n相手を待っている…"
+                tm.text = boxEventAfter ? boxEventShakeText
+                        : boxEventKicked[i] ? "OK！\n相手を待っている…"
                         : p.held != null ? "商品を落としてから\nXでキック！"
                         : p.kick != null ? ""
                         : full ? boxEventKickText : "キックのゲージが たまっていく…";
@@ -83,6 +89,7 @@ public partial class TwoPlayerShop2D
             }
             UpdateBoxSpotlight(i, p, full, pv);
         }
+        UpdateBoxAfterDark();
         if (boxEventStatus != null)
             boxEventStatus.text = $"{p1.name} {(boxEventKicked[0] ? "OK！" : "まだ")}　　{p2.name} {(boxEventKicked[1] ? "OK！" : "まだ")}";
     }
@@ -216,13 +223,49 @@ public partial class TwoPlayerShop2D
 
     IEnumerator FinishBoxEvent()
     {
+        if (boxEventAfterDarkTime <= 0f)
+        {
+            if (boxEventBanner != null)
+            {
+                boxEventBanner.text = "棚が開いた！";
+                boxEventBanner.color = new Color(0.5f, 1f, 0.5f);
+            }
+            yield return new WaitForSeconds(1.2f);
+            EndBoxEvent();
+            yield break;
+        }
+        // 2人ともどけた直後: 棚の画面を暗くして、真ん中に「キックすると相手の袋の商品が揺れる！」。袋の画面に目を向けてもらう
+        boxEventAfter = true;
         if (boxEventBanner != null)
         {
-            boxEventBanner.text = "棚が開いた！";
-            boxEventBanner.color = new Color(0.5f, 1f, 0.5f);
+            Vector2 sv = ShopViewSize();
+            boxEventBanner.text = "棚が開いた！\n" + boxEventShakeText;
+            boxEventBanner.color = new Color(1f, 0.9f, 0.3f);
+            SetTextSize(boxEventBanner, FitSize(boxEventBanner.text, sv.x * 0.9f, sv.y * 0.22f, 0.14f));
+            boxEventBanner.transform.position = new Vector3(0f, 0f, -1f);   // 棚の画面の真ん中
         }
-        yield return new WaitForSeconds(1.2f);
+        if (boxEventStatus != null) boxEventStatus.gameObject.SetActive(false);
+        yield return new WaitForSeconds(Mathf.Max(0.3f, boxEventAfterDarkTime - 0.3f));
+        boxEventAfter = false;   // 最後の 0.3 秒で明るく戻す
+        yield return new WaitForSeconds(0.3f);
         EndBoxEvent();
+    }
+
+    // 2人ともどけた直後の、棚の画面の暗い幕(段ボール(2600〜)より手前・文字(2690)より奥)
+    void UpdateBoxAfterDark()
+    {
+        boxAfterDarkNow = Mathf.MoveTowards(boxAfterDarkNow, boxEventAfter ? 1f : 0f, Time.deltaTime / 0.3f);
+        if (boxAfterDark == null)
+        {
+            if (boxAfterDarkNow <= 0f || boxEventRoot == null) return;
+            boxAfterDark = MakeBagPart("AfterDark", boxEventRoot.transform, layerShop, Color.black, 2680, false);
+        }
+        boxAfterDark.gameObject.SetActive(boxAfterDarkNow > 0f);
+        if (boxAfterDarkNow <= 0f) return;
+        Vector2 sv = ShopViewSize();
+        SetRect(boxAfterDark, 0f, 0f, sv.x * 2f, sv.y * 2f);   // 画面より広めに
+        boxAfterDark.position = new Vector3(0f, 0f, -0.9f);
+        boxAfterDark.GetComponent<SpriteRenderer>().color = new Color(0f, 0f, 0f, Mathf.Clamp01(boxEventAfterDarkAmount) * boxAfterDarkNow);
     }
 
     // 暗い幕: 画面全体を暗くして、キックの表示(足のマーク。満タンならランプ)のまわりだけ丸く明るく残す。
@@ -282,6 +325,9 @@ public partial class TwoPlayerShop2D
         if (boxEventRoot != null) Destroy(boxEventRoot);
         boxEventRoot = null;
         boxSpot[0] = boxSpot[1] = null;
+        boxEventAfter = false;
+        boxAfterDarkNow = 0f;
+        boxAfterDark = null;   // boxEventRoot と一緒に消える
         // いったん消していた商品を、また掴んだ状態に戻す
         for (int i = 0; i < 2; i++)
         {
