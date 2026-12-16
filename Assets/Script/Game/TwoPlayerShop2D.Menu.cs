@@ -107,7 +107,9 @@ public partial class TwoPlayerShop2D
             var p = i == 0 ? p1 : p2;
             if (p == null) continue;
             // 袋持ち上げターンが始まったら隠す(カメラを引くと、画面の下の帯が宙に浮いて見えるため)
-            bool show = menuMission && currentMenu != null && currentMenu.ingredients != null && !liftStarted;
+            // エントリーの間(参加待ち)と、棚の画面の真ん中に献立の紙を出している間は、まだ出さない。紙が消えてから出す(TwoPlayerShop2D.EntryMenu.cs)
+            bool beforeReveal = entryPhase == -1 || entryPhase == 1 || entryPhase == 3;
+            bool show = menuMission && currentMenu != null && currentMenu.ingredients != null && !liftStarted && !beforeReveal;
             UpdateMenuPanel(i, p, show && menuPanelLayout);
             if (menuPanelLayout)
             {

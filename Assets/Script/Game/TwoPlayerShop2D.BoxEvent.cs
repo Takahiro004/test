@@ -12,6 +12,8 @@ using UnityEngine;
 //  - このイベントの前は、キックの表示を出さず、キックもできない(boxEventHideKickUntil)
 //  - この間のキックは、自分の側の段ボールを壊し、相手の袋もいつもより強く(boxEventShakeBoost 倍)揺らす(キックで袋が揺れることを伝えるため。LockKick から BoxEventKick)
 //  - この間は制限時間を止める(boxEventPauseTimer。TwoPlayerShop2D.Timer.cs)
+//  - この間は、キック(X)以外の操作(カーソル・掴む/離す・回す)はできない(TwoPlayerShop2D.cs の Update)
+//  - 始まるときに商品を掴んでいたら、その商品はいったん消して(棚の操作に戻して)、キックできるようにする。終わったら、また掴んだ状態に戻す(boxStash)
 //  - 段ボールの絵はスクリプトで描く(GetBoxSprite)。シーンは使わない
 public partial class TwoPlayerShop2D
 {
@@ -22,6 +24,7 @@ public partial class TwoPlayerShop2D
     TextMesh boxEventBanner, boxEventStatus;
     readonly TextMesh[] boxEventPlayerText = new TextMesh[2];
     static Sprite boxSprite;
+    readonly GameObject[] boxStash = new GameObject[2];   // 始まるときに掴んでいた商品(いったん消しておく)
 
     bool BoxEventPausingTimer => boxEventActive && boxEventPauseTimer;
 
@@ -88,6 +91,16 @@ public partial class TwoPlayerShop2D
     {
         boxEventActive = true;
         boxEventKicked[0] = boxEventKicked[1] = false;
+        // 掴んでいる商品は、いったん消して棚の操作に戻す(キックは商品を持っていると出せないため)。終わったら戻す(EndBoxEvent)
+        for (int i = 0; i < 2; i++)
+        {
+            var p = i == 0 ? p1 : p2;
+            boxStash[i] = p.held;
+            if (p.held == null) continue;
+            p.held.SetActive(false);
+            p.held = null;
+            p.inShop = true;
+        }
         lastEvent = "段ボールで棚がふさがれた！ 2人ともキックで壊そう";
         Debug.Log($"[Shop2D] {lastEvent}");
         boxEventRoot = new GameObject("BoxEvent");
@@ -269,6 +282,19 @@ public partial class TwoPlayerShop2D
         if (boxEventRoot != null) Destroy(boxEventRoot);
         boxEventRoot = null;
         boxSpot[0] = boxSpot[1] = null;
+        // いったん消していた商品を、また掴んだ状態に戻す
+        for (int i = 0; i < 2; i++)
+        {
+            var p = i == 0 ? p1 : p2;
+            var go = boxStash[i];
+            boxStash[i] = null;
+            if (go == null || p == null) continue;
+            if (p.kick != null) EndKickGauge(p);
+            go.SetActive(true);
+            p.held = go;
+            p.inShop = false;
+            go.transform.position = new Vector3(p.ownPos.x, p.ownPos.y, 0f);
+        }
         lastEvent = "棚が開いた！ 商品を取れるようになった";
     }
 
