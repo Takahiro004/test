@@ -4,16 +4,18 @@ using UnityEngine;
 
 // キックのチュートリアル「段ボールイベント」(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「キックのチュートリアル(段ボールイベント)」)
 // 試合が始まって boxEventTime 秒(20秒)たったら、棚の画面を段ボールでふさいで、商品を取れなくする。
-//  - 棚の左半分は 1P の段ボール、右半分は 2P の段ボール。それぞれのプレイヤーがキック(X → X)すると、自分の側の段ボールが吹き飛ぶ
-//  - 2人ともキックしたら「棚が開いた！」→ 棚がまた使えるようになる。それまでは2人とも商品を取れない(TryPickUp)
+//  - 棚の左半分は 1P の段ボール、右半分は 2P の段ボール。2人ともキック(X → X)すると、段ボールが吹き飛ぶ(下の流れ)
+//  - 段ボールが吹き飛んだら「棚が開いた！」→ 棚がまた使えるようになる。それまでは2人とも商品を取れない(TryPickUp)
 //  - 始まるときに、2人ともキックのゲージを 0 から boxEventFillStep 秒ごとに1つずつ満タンまでためる(boxEventGiveCharge。キックを知らなくても蹴れるように)
 //  - この間、1P/2P の画面を暗くして、キックの表示(足のマーク・満タンならランプ)のまわりだけ丸く明るくする(boxEventSpotlight)。
 //    満タンになったら画面の真ん中に「Xボタンを押して蹴れ！」(boxEventKickText)。X でゲージ(威力)を出したら暗さを消す
 //  - このイベントの前は、キックの表示を出さず、キックもできない(boxEventHideKickUntil)
-//  - この間のキックは、自分の側の段ボールを壊し、相手の袋もいつもより強く(boxEventShakeBoost 倍)揺らす(キックで袋が揺れることを伝えるため。LockKick から BoxEventKick)
-//  - 2人ともどけた直後は、真ん中の棚の画面を boxEventAfterDarkTime 秒(3秒)暗くして、「キックすると相手の袋の商品が揺れる！」(boxEventShakeText)を出す。
-//    この間、2人の袋と袋の画面をずっと揺らし続ける(boxEventAfterShake・boxEventAfterScreenShake。BoxAfterShakeBag / BoxAfterShakeScreen)。
-//    袋の画面の商品が揺れたことに気付いてもらうため。この間もイベント中のままなので、棚は動かず、操作もできない(2人とも蹴ったあとなので、キックもできない)
+//  - 片方が蹴っただけでは、段ボールは壊れず、袋も画面も揺れない(足は飛ぶ。KickImpact で揺らさず BoxEventFootLanded)。
+//    2人とも蹴って足が届いたら、真ん中の棚の画面を暗くして、2人の袋を boxEventAfterDarkTime 秒(3秒)揺らす。
+//    揺れが収まったら、棚の画面を明るく戻して、段ボールを吹き飛ばす → 「棚が開いた！」→ いつもどおり
+//    暗い間は「キックすると相手の袋の商品が揺れる！」(boxEventShakeText)を出し、2人の袋と袋の画面を揺らし続ける
+//    (boxEventAfterShake・boxEventAfterScreenShake。BoxAfterShakeBag / BoxAfterShakeScreen)。袋の商品が揺れることに気付いてもらうため。
+//    この間もイベント中のままなので、棚は動かず、操作もできない(2人とも蹴ったあとなので、キックもできない)
 //  - この間は制限時間を止める(boxEventPauseTimer。TwoPlayerShop2D.Timer.cs)
 //  - この間は、キック(X)以外の操作(カーソル・掴む/離す・回す)はできない(TwoPlayerShop2D.cs の Update)
 //  - 始まるときに商品を掴んでいたら、その商品はいったん消して(棚の操作に戻して)、キックできるようにする。終わったら、また掴んだ状態に戻す(boxStash)
@@ -27,7 +29,11 @@ public partial class TwoPlayerShop2D
     TextMesh boxEventBanner, boxEventStatus;
     readonly TextMesh[] boxEventPlayerText = new TextMesh[2];
     static Sprite boxSprite;
-    bool boxEventAfter;          // 2人ともどけた直後(棚の画面を暗くしている)
+    bool boxEventAfter;          // 2人とも蹴ったあと(棚の画面を暗くしている)
+    bool boxShakeOn;             // 2人の袋と袋の画面を揺らしている
+    bool boxAfterStarted;        // 2人とも蹴ったあとの流れ(FinishBoxEvent)を始めた
+    float boxBothKickedAt;       // 2人目が蹴った時刻
+    readonly bool[] boxEventLanded = new bool[2];   // 足が袋に届いた
     float boxAfterDarkNow;       // 今の暗さ(0〜1。ふわっと変える)
     Transform boxAfterDark;      // 棚の画面の暗い幕
     readonly GameObject[] boxStash = new GameObject[2];   // 始まるときに掴んでいた商品(いったん消しておく)
@@ -76,7 +82,7 @@ public partial class TwoPlayerShop2D
             var tm = boxEventPlayerText[i];
             if (tm != null)
             {
-                tm.text = boxEventAfter ? boxEventShakeText
+                tm.text = boxAfterStarted ? boxEventShakeText
                         : boxEventKicked[i] ? "OK！\n相手を待っている…"
                         : p.held != null ? "商品を落としてから\nXでキック！"
                         : p.kick != null ? ""
@@ -90,6 +96,8 @@ public partial class TwoPlayerShop2D
             }
             UpdateBoxSpotlight(i, p, full, pv);
         }
+        // 念のため: 2人とも蹴ったのに足が届かないまま(BoxEventFootLanded が来ない)なら、少し待って始める
+        if (!boxAfterStarted && boxEventKicked[0] && boxEventKicked[1] && Time.time - boxBothKickedAt > 3f) StartBoxAfter();
         UpdateBoxAfterDark();
         if (boxEventStatus != null)
             boxEventStatus.text = $"{p1.name} {(boxEventKicked[0] ? "OK！" : "まだ")}　　{p2.name} {(boxEventKicked[1] ? "OK！" : "まだ")}";
@@ -99,6 +107,8 @@ public partial class TwoPlayerShop2D
     {
         boxEventActive = true;
         boxEventKicked[0] = boxEventKicked[1] = false;
+        boxEventLanded[0] = boxEventLanded[1] = false;
+        boxAfterStarted = boxShakeOn = false;
         // 掴んでいる商品は、いったん消して棚の操作に戻す(キックは商品を持っていると出せないため)。終わったら戻す(EndBoxEvent)
         for (int i = 0; i < 2; i++)
         {
@@ -166,7 +176,8 @@ public partial class TwoPlayerShop2D
         boxFillTimer[0] = boxFillTimer[1] = 0f;
     }
 
-    // イベント中のキック(LockKick から)。イベント中なら true(相手の袋は強めに揺らす)
+    // イベント中のキック(LockKick から)。イベント中なら true。
+    // 片方が蹴っただけでは、袋も画面も揺らさない(足は飛ぶ)。2人とも蹴って、足が届いたら、まとめて揺らす(BoxEventFootLanded → FinishBoxEvent)
     bool BoxEventKick(Player p)
     {
         if (!boxEventActive) return false;
@@ -174,12 +185,26 @@ public partial class TwoPlayerShop2D
         if (!boxEventKicked[i])
         {
             boxEventKicked[i] = true;
-            StartCoroutine(BreakBoxes(i));
-            lastEvent = $"{p.name}がキックで段ボールを壊した！";
+            lastEvent = $"{p.name}がキックした！";
             Debug.Log($"[Shop2D] {lastEvent}");
-            if (boxEventKicked[0] && boxEventKicked[1]) StartCoroutine(FinishBoxEvent());
+            if (boxEventKicked[0] && boxEventKicked[1]) boxBothKickedAt = Time.time;
         }
         return true;
+    }
+
+    // イベント中のキックの足が、相手の袋に届いた(KickImpact から。このときは揺らさない)。2人とも届いたら、揺らし始める
+    void BoxEventFootLanded(Player from)
+    {
+        if (!boxEventActive) return;
+        boxEventLanded[from == p1 ? 0 : 1] = true;
+        if (boxEventKicked[0] && boxEventKicked[1] && boxEventLanded[0] && boxEventLanded[1]) StartBoxAfter();
+    }
+
+    void StartBoxAfter()
+    {
+        if (boxAfterStarted) return;
+        boxAfterStarted = true;
+        StartCoroutine(FinishBoxEvent());
     }
 
     // その側の段ボールを吹き飛ばす(回りながら外へ飛んで、小さくなって消える)
@@ -231,16 +256,19 @@ public partial class TwoPlayerShop2D
                 boxEventBanner.text = "棚が開いた！";
                 boxEventBanner.color = new Color(0.5f, 1f, 0.5f);
             }
+            StartCoroutine(BreakBoxes(0));
+            StartCoroutine(BreakBoxes(1));
             yield return new WaitForSeconds(1.2f);
             EndBoxEvent();
             yield break;
         }
-        // 2人ともどけた直後: 棚の画面を暗くして、真ん中に「キックすると相手の袋の商品が揺れる！」。袋の画面に目を向けてもらう
+        // 2人とも蹴った: 棚の画面を暗くして、真ん中に「キックすると相手の袋の商品が揺れる！」。袋の画面に目を向けてもらう
         boxEventAfter = true;
+        boxShakeOn = true;
         if (boxEventBanner != null)
         {
             Vector2 sv = ShopViewSize();
-            boxEventBanner.text = "棚が開いた！\n" + boxEventShakeText;
+            boxEventBanner.text = boxEventShakeText;
             boxEventBanner.color = new Color(1f, 0.9f, 0.3f);
             SetTextSize(boxEventBanner, FitSize(boxEventBanner.text, sv.x * 0.9f, sv.y * 0.22f, 0.14f));
             boxEventBanner.transform.position = new Vector3(0f, 0f, -1f);   // 棚の画面の真ん中
@@ -261,9 +289,19 @@ public partial class TwoPlayerShop2D
                 p.screenShakeRoutine = StartCoroutine(BoxAfterShakeScreen(p, dir));
             }
         }
-        yield return new WaitForSeconds(Mathf.Max(0.3f, boxEventAfterDarkTime - 0.3f));
-        boxEventAfter = false;   // 最後の 0.3 秒で明るく戻す
-        yield return new WaitForSeconds(0.3f);
+        yield return new WaitForSeconds(Mathf.Max(0.3f, boxEventAfterDarkTime));
+        boxShakeOn = false;                       // 揺れを止める(ふわっと小さくなる)
+        yield return new WaitForSeconds(0.5f);    // 揺れが収まるのを待つ
+        // 揺れが収まったら、棚の画面を明るく戻して、段ボールを吹き飛ばす
+        boxEventAfter = false;
+        if (boxEventBanner != null)
+        {
+            boxEventBanner.text = "棚が開いた！";
+            boxEventBanner.color = new Color(0.5f, 1f, 0.5f);
+        }
+        StartCoroutine(BreakBoxes(0));
+        StartCoroutine(BreakBoxes(1));
+        yield return new WaitForSeconds(1.2f);
         EndBoxEvent();
     }
 
@@ -276,8 +314,8 @@ public partial class TwoPlayerShop2D
         float env = 0f;
         for (float time = 0f; ; time += Time.fixedDeltaTime)
         {
-            env = Mathf.MoveTowards(env, boxEventAfter ? 1f : 0f, Time.fixedDeltaTime / 0.3f);
-            if (!boxEventAfter && env <= 0f) break;
+            env = Mathf.MoveTowards(env, boxShakeOn ? 1f : 0f, Time.fixedDeltaTime / 0.3f);
+            if (!boxShakeOn && env <= 0f) break;
             foreach (var go in p.inBag)   // 袋の中で止まっている商品を起こす
             {
                 var rb = go != null ? go.GetComponent<Rigidbody2D>() : null;
@@ -303,8 +341,8 @@ public partial class TwoPlayerShop2D
         float env = 0f;
         for (float time = 0f; ; time += Time.deltaTime)
         {
-            env = Mathf.MoveTowards(env, boxEventAfter ? 1f : 0f, Time.deltaTime / 0.3f);
-            if (!boxEventAfter && env <= 0f) break;
+            env = Mathf.MoveTowards(env, boxShakeOn ? 1f : 0f, Time.deltaTime / 0.3f);
+            if (!boxShakeOn && env <= 0f) break;
             float shift = dir * amp * env * Mathf.Sin(time * speed);
             cam.transform.position = new Vector3(p.cameraBase.x - shift, CameraYOf(p), p.cameraBase.z);
             yield return null;
@@ -388,6 +426,7 @@ public partial class TwoPlayerShop2D
         boxEventRoot = null;
         boxSpot[0] = boxSpot[1] = null;
         boxEventAfter = false;
+        boxShakeOn = false;
         boxAfterDarkNow = 0f;
         boxAfterDark = null;   // boxEventRoot と一緒に消える
         // いったん消していた商品を、また掴んだ状態に戻す
