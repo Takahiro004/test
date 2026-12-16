@@ -245,6 +245,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool clashPauseTimer = true;
     [Tooltip("掴み合い: 掴み合いの間は、2人の手(カーソル)を出さない(棚の画面・自分の画面とも)")]
     public bool clashHideHands = true;
+    [Tooltip("掴み合い: 掴み合いの間は、2人の袋の画面を暗くする(キックのチュートリアルと同じように)。終わったら元に戻る")]
+    public bool clashDarkPlayers = true;
+    [Tooltip("掴み合いの間の袋の画面の暗さ(0 = 暗くしない・1 = 真っ黒)")]
+    public float clashDarkAmount = 0.7f;
     [Tooltip("掴み合い: ゲージを、画面を大きく使う斜めの形にする(左下から1P・右上から2Pが真ん中のVSへ伸びる)。OFFなら横に2本の形")]
     public bool clashGaugeDiagonal = true;
     [Tooltip("掴み合い: 横に2本の形のとき、ゲージを棚の画面の真ん中に出す(連打式でもタイミング式でも効く)")]
@@ -309,6 +313,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float entryCountdown = 3f;
     [Tooltip("2人そろったら、カウントダウンの前に、棚の画面の真ん中に大きく献立の紙を出す秒数(0 で出さない)。献立ミッションが OFF のときは出さない")]
     public float menuRevealTime = 5f;
+    [Tooltip("始まりに出す献立の紙の左上の、献立のマークの大きさ(紙の縦横の短いほうの割合)。献立名はマークにかからない幅に収める")]
+    public float menuRevealBadgeSize = 0.28f;
     [Tooltip("エントリー画面: 棚の画面に出すゲーム名")]
     public string entryTitle = "詰め放題バトル";
     [Tooltip("残りがこの秒数以下になったら、時間の文字を赤くする")]
@@ -714,6 +720,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool boxEventHideKickUntil = true;
     [Tooltip("ON: 段ボールイベントの間、1P/2P の画面を暗くして、キックの表示のまわりだけ丸く明るくする")]
     public bool boxEventSpotlight = true;
+    [Tooltip("キックのチュートリアルの間は、2人の手(カーソル)を出さない(棚のスライドと、棚の献立のマークもこの間は止める・出さない)")]
+    public bool boxEventHideHands = true;
     [Tooltip("暗くする濃さ(0〜1)")]
     [Range(0f, 1f)] public float boxEventSpotlightDark = 0.75f;
     [Tooltip("段ボールイベントの間、キックのゲージを 0 から1つずつためる間隔(秒。ゆっくりたまるのを見せる)")]

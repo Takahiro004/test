@@ -24,7 +24,8 @@ public partial class TwoPlayerShop2D
     void UpdateShelfMenuBadges()
     {
         shelfBadgeUsed.Clear();
-        bool on = menuBadge && menuMission && currentMenu != null && currentMenu.ingredients != null && !shooterOn;
+        bool on = menuBadge && menuMission && currentMenu != null && currentMenu.ingredients != null && !shooterOn
+                  && !boxEventActive;   // キックのチュートリアルの間は出さない(段ボールより手前に出てしまうため)
         if (on)
         {
             var sprite = MenuBadgeSprite;

@@ -4,6 +4,8 @@ using UnityEngine;
 // (TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「エントリー画面」→ Menu Reveal Time)
 //  - 紙は献立のメモと同じ絵(Menu Memo Sprite。空なら白っぽい四角)。少し傾けて、ぽんと大きくなって出る
 //  - 上に「今回の献立」、真ん中に献立名(大きく)、下に食材の絵と名前を横に並べる(絵は商品の画像・3Dモデルを撮った絵)
+//  - 紙の左上に、献立のマーク(棚の献立の食材に付くのと同じ。Menu Badge)を大きく出す(大きさ Menu Reveal Badge Size)。
+//    「今回の献立」と献立名は、マークにかからない幅に収める
 //  - menuRevealTime 秒(5秒)出したら消して、カウントダウンへ(TwoPlayerShop2D.Entry.cs の entryPhase 3)
 //  - 献立ミッションが OFF・献立が無い・射的ミニゲーム(サイバーパンク風)のときは出さない
 public partial class TwoPlayerShop2D
@@ -64,11 +66,30 @@ public partial class TwoPlayerShop2D
         paper.localScale = new Vector3(paperW / Mathf.Max(0.01f, ps.x), paperH / Mathf.Max(0.01f, ps.y), 1f);
 
         Color ink = new Color(0.2f, 0.14f, 0.08f);
+        // 献立のマーク(左上に大きく)。文字はマークにかからない幅にする(真ん中にそろえるので、左右とも同じだけ空ける)
+        bool badgeOn = menuBadge && MenuBadgeSprite != null;
+        float badgeD = badgeOn ? Mathf.Min(paperW, paperH) * Mathf.Clamp(menuRevealBadgeSize, 0.05f, 0.5f) : 0f;
+        float margin = Mathf.Min(paperW, paperH) * 0.05f;
+        float textW = badgeOn ? Mathf.Min(paperW * 0.84f, 2f * (paperW / 2f - margin - badgeD - margin)) : paperW * 0.84f;
+        if (badgeOn)
+        {
+            var badge = new GameObject("MenuBadge").AddComponent<SpriteRenderer>();
+            badge.transform.SetParent(paperRoot, false);
+            badge.gameObject.layer = layerShop;
+            badge.sprite = MenuBadgeSprite;
+            badge.sortingOrder = 4953;
+            Vector2 bs = badge.sprite.bounds.size;
+            float bk = badgeD / Mathf.Max(0.01f, Mathf.Max(bs.x, bs.y));
+            badge.transform.localScale = new Vector3(bk, bk, 1f);
+            badge.transform.localPosition = new Vector3(-paperW / 2f + margin + badgeD / 2f, paperH / 2f - margin - badgeD / 2f, -0.02f);
+            badge.transform.localRotation = Quaternion.Euler(0f, 0f, 8f);   // 少し傾けて、はんこのように
+        }
+
         TextMesh Text(string objName, string s, float y, float maxH, float cap, Color c)
         {
             var tm = MakeText(objName, paperRoot, layerShop, s, c, 4952);
             tm.fontStyle = FontStyle.Bold;
-            SetTextSize(tm, FitSize(s, paperW * 0.84f, maxH, cap));
+            SetTextSize(tm, FitSize(s, Mathf.Max(paperW * 0.3f, textW), maxH, cap));
             tm.transform.localPosition = new Vector3(0f, y, -0.01f);
             tm.transform.localRotation = Quaternion.identity;
             return tm;
