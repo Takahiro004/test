@@ -354,6 +354,7 @@ public partial class TwoPlayerShop2D
     void UpdateShelfScroll()
     {
         if (!shelfSlide || InEntry || entryPhase == -1 || IsTimeUp) return;
+        if (boxEventActive) return;   // キックのチュートリアル(段ボールイベント)の間は止める(TwoPlayerShop2D.BoxEvent.cs)
         if (clash != null) return;   // 掴み合い中は止める(取り合っている商品が棚に戻っているので、置いていかれないように)
         // ずっと流す: 止まらずに同じ速さで右へ(区切りなし。sliding にしないので、流れている間も取れる)
         if (shelfScrollContinuous)

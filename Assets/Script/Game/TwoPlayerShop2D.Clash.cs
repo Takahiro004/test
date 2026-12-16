@@ -37,9 +37,11 @@ public partial class TwoPlayerShop2D
     bool ClashPausingTimer => clash != null && clashPauseTimer;   // 掴み合いの間は制限時間を止める(TwoPlayerShop2D.Timer.cs)
 
     // 掴み合いの間は、2人の手(カーソル)を出さない(LateUpdate から毎フレーム。手を動かす所が毎フレーム出し直すので、そのあとで消す)
+    // 掴み合いの間(clashHideHands)・キックのチュートリアル(段ボールイベント)の間(boxEventHideHands)は、2人の手を出さない
     void HideHandsDuringClash()
     {
-        if (clash == null || !clashHideHands) return;
+        bool hide = (clash != null && clashHideHands) || (boxEventActive && boxEventHideHands);
+        if (!hide) return;
         foreach (var p in new[] { p1, p2 })
         {
             if (p == null) continue;
@@ -47,6 +49,33 @@ public partial class TwoPlayerShop2D
             if (p.cursorOwn != null) p.cursorOwn.gameObject.SetActive(false);
         }
     }
+    // 掴み合いの間は、2人の袋の画面を暗くする(Clash Dark Players。暗さ Clash Dark Amount)。終わったら元に戻す。
+    // 「勝ち」「負け」の文字(2500)より奥に置くので、決着の文字は暗くならない。LateUpdate から毎フレーム
+    readonly Transform[] clashDark = new Transform[2];
+    float clashDarkNow;   // 今の暗さ(0〜1。ふわっと変える)
+    void UpdateClashDark()
+    {
+        bool on = clash != null && clashDarkPlayers;
+        clashDarkNow = Mathf.MoveTowards(clashDarkNow, on ? 1f : 0f, Time.deltaTime / 0.25f);
+        Vector2 pv = PlayerViewSize();
+        for (int i = 0; i < 2; i++)
+        {
+            Player p = i == 0 ? p1 : p2;
+            if (p == null) continue;
+            if (clashDark[i] == null)
+            {
+                if (clashDarkNow <= 0f) continue;
+                clashDark[i] = MakeBagPart($"ClashDark{i + 1}P", null, p.layer, Color.black, 2450, false);   // 商品・袋より手前・「勝ち」「負け」(2500)より奥
+            }
+            var t = clashDark[i];
+            t.gameObject.SetActive(clashDarkNow > 0f);
+            if (clashDarkNow <= 0f) continue;
+            SetRect(t, 0f, CameraYOf(p), pv.x * 2f, pv.y * 2f);   // 画面より広めに
+            t.position = new Vector3(t.position.x, t.position.y, -0.8f);
+            t.GetComponent<SpriteRenderer>().color = new Color(0f, 0f, 0f, Mathf.Clamp01(clashDarkAmount) * clashDarkNow);
+        }
+    }
+
     const float ClashBarWidth = 6.4f, ClashBarHeight = 1.1f, ClashBarEdge = 7.6f;
 
     // ---------- 掴み合い ----------
