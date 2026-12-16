@@ -279,12 +279,20 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float timerGaugeBarHeight = 0.06f;
     [Tooltip("丸(つまみ)の大きさ(直径。上の空き場所の高さの割合)。アイコンはこの丸の中に入る")]
     public float timerKnobDiameter = 0.3f;
-    [Tooltip("ゲージの残りの部分と丸の色")]
-    public Color timerBarColor = new Color(1f, 0.12f, 0.12f, 1f);
-    [Tooltip("ON: ゲージの高額商品ゾーン(高額商品が並び始める「?」のマークの所から左はし=終わりまで)を、初めから Timer Bar High Rank Color で塗って区切る。丸がゾーンに入ったら丸もその色に")]
+    [Tooltip("ゲージの残りの部分と丸の色(黄色にそろえる)")]
+    public Color timerBarMainColor = new Color(1f, 0.78f, 0.05f, 1f);
+    [Tooltip("ON: ゲージの高額ラッシュ(高額商品が並び始める「?」のマークの所から左はし=終わりまで)を、初めから Timer Bar Rush Color(少し明るい黄色)で塗って区切り、加速の矢印を重ねる。丸がそこに入ったら丸もその色に")]
     public bool timerHighRankColor = true;
-    [Tooltip("ゲージの高額商品ゾーンの色(丸がゾーンに入ったら丸もこの色)")]
-    public Color timerBarHighRankColor = new Color(1f, 0.72f, 0.05f, 1f);
+    [Tooltip("ゲージの高額ラッシュの色(いつもの黄色を少し明るく。丸がそこに入ったら丸もこの色)")]
+    public Color timerBarRushColor = new Color(1f, 0.92f, 0.45f, 1f);
+    [Tooltip("ON: 高額ラッシュの所に、加速の矢印(<<<。丸が進む左向き)を重ねて、左へ流す")]
+    public bool timerRushArrows = true;
+    [Tooltip("加速の矢印の色")]
+    public Color timerRushArrowColor = new Color(1f, 0.45f, 0.05f, 1f);
+    [Tooltip("加速の矢印の高さ(ゲージの太さの何倍か。1 より大きいとゲージから少しはみ出す)")]
+    public float timerRushArrowSize = 1.8f;
+    [Tooltip("加速の矢印が流れる速さ(1秒に矢印いくつ分)")]
+    public float timerRushArrowSpeed = 1.5f;
     [Tooltip("ゲージの過ぎた部分(丸より右)の色")]
     public Color timerBarPassedColor = new Color(1f, 1f, 1f, 0.45f);
     [Tooltip("ON: ゲージの、お邪魔キャラ(子ども・おばあさん)・高額商品・段ボールイベントが起きる所の上に「?」のマークを出す(丸がそこに着いたら消える)")]
