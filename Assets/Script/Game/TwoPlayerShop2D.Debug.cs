@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 //    並んだら次の段へ。全部の段がうまったら、少し右へずらして上の段からまた並べる(商品どうしは重なってもいい。画面の外へは出さない)。
 //    取られたら、同じ場所に同じ商品を補充する。棚を詰めて並べる(shelfPacked)・大きな商品で隣を空ける(shelfBigNoOverlap)・値札は使わない
 //  - 棚の商品をマウスでドラッグ＆ドロップして、好きな段・好きな横の位置に置ける(離した所のすぐ下の段の板に乗る。UpdateDebugDrag)。
-//    Game の画面を棚の画面(Display 2)にして使う
+//    Game の画面を棚の画面(Display 2)にして使う。つかんでいる間にスペースキーを押すと、90度ずつ回る(左回り。離しても、その向きのまま置く。DebugSlot.angle)
 //  - 制限時間なし(時間が減らない。タイマーの表示も出さない)
 //  - お邪魔なし(子ども kidEnabled・おばあさん grannyEnabled を OFF)
 //  - キックのチュートリアル(段ボールイベント boxEventEnabled)なし。キックは初めから使える
@@ -20,7 +20,15 @@ public partial class TwoPlayerShop2D
     bool DebugNoTimeLimit => debugMode;
 
     // デバッグモードの棚の置き場所(1種類1つ)。row = 段(0 が一番上)・x = 棚の左のはしから右のはしまでの割合(0〜1)
-    class DebugSlot { public int row; public float x; }
+    class DebugSlot { public int row; public float x; public float angle; }   // angle = 置く向き(度。スペースキーで 90 度ずつ)
+
+    // デバッグモードで、その場所に置く向き(PutOnShelf から。デバッグモードでなければ angle のまま)
+    float DebugSlotAngle(ShelfSlot slot, float angle)
+    {
+        if (!DebugLayout) return angle;
+        int i = slots.IndexOf(slot);
+        return i >= 0 && i < debugSlots.Count ? debugSlots[i].angle : angle;
+    }
     readonly System.Collections.Generic.List<DebugSlot> debugSlots = new System.Collections.Generic.List<DebugSlot>();
     bool DebugLayout => debugMode && debugSlots.Count > 0;
     GameObject debugDragGo;
@@ -95,6 +103,15 @@ public partial class TwoPlayerShop2D
         // ドラッグ中: マウスについていく
         if (mouse.leftButton.isPressed)
         {
+            // スペースキー: つかんだ所を中心に 90 度回す(左回り)
+            var kb = Keyboard.current;
+            if (kb != null && kb.spaceKey.wasPressedThisFrame)
+            {
+                int si = slots.IndexOf(slot);
+                if (si >= 0 && si < debugSlots.Count) debugSlots[si].angle = Mathf.Repeat(debugSlots[si].angle + 90f, 360f);
+                debugDragGo.transform.rotation = Quaternion.Euler(0f, 0f, 90f) * debugDragGo.transform.rotation;
+                debugDragOffset = Quaternion.Euler(0f, 0f, 90f) * debugDragOffset;
+            }
             if (haveWorld) debugDragGo.transform.position = new Vector3(world.x + debugDragOffset.x, world.y + debugDragOffset.y, debugDragGo.transform.position.z);
             return;
         }

@@ -114,7 +114,7 @@ public partial class TwoPlayerShop2D
             pose = ChooseShelfPose(go, slot, cellW);
             shelfPoses[go] = pose;
         }
-        go.transform.rotation = Quaternion.Euler(0f, 0f, pose.angle);
+        go.transform.rotation = Quaternion.Euler(0f, 0f, DebugSlotAngle(slot, pose.angle));   // デバッグモードはスペースキーで回した向き(TwoPlayerShop2D.Debug.cs)
         go.transform.position = (Vector3)slot.pos + new Vector3(pose.dx, 0f, 0f);
         if (showShelf) go.transform.position += new Vector3(0f, slot.pos.y - LowestY(go), 0f);
         PlaceTagNear(go, slot);
