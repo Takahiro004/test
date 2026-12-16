@@ -1441,6 +1441,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         //  - 3Dモデルの商品は Size を使わず、Model Size を使う(Size は画像・図形に合わせた値なので)
         float scale = info.model != null ? info.modelSize : info.size;
         if (scale > 0f) go.transform.localScale *= scale;
+        if (debugMode && slot.count == 1) LogDebugSize(go, info);   // デバッグモード: 表の大きさと実際の大きさを Console に(TwoPlayerShop2D.Debug.cs)
         infoOf[go] = info;   // 割れるか・重さ(TwoPlayerShop2D.Fragile.cs)。棚に置く前に入れる(献立の食材はまっすぐ立てるため)
         PutOnShelf(go, slot);   // 棚を出すときは板の上に乗せる
         RegisterProduct(go);
