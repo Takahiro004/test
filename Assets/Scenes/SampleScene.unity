@@ -699,6 +699,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81c91237261edd44caa737bb399b4a94, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
+  debugMode: 0
+  debugProducts:
+  - "\u304E\u3085\u3046\u306B\u3085\u3046"
+  - "\u3053\u30FC\u3089"
+  - "\u308A\u3093\u3054"
+  - "\u3076\u3069\u3046"
+  - "\u3059\u3044\u304B"
+  - "\u305A\u308F\u3044\u304B\u306B"
+  debugPerRow: 4
+  targetFrameRate: 60
   switcher: {fileID: 0}
   textFont: {fileID: 12800000, guid: 0559c085bf29bb14e94a115ae822b7c7, type: 3}
   textResolution: 2
@@ -807,6 +817,18 @@ MonoBehaviour:
   menuMission: 1
   clashEnabled: 1
   clashRematchOnTie: 1
+  clashIntro: 1
+  clashIntroText: "\u63B4\u307F\u5408\u3044\u767A\u751F\u203C"
+  clashIntroTime: 1.2
+  clashIntroBandHeight: 0.22
+  clashIntroBandColor: {r: 0.75, g: 0.05, b: 0.1, a: 0.95}
+  clashHint: 1
+  clashHintFormat: "A\u30DC\u30BF\u30F3\u3092\u76F8\u624B\u3088\u308A\u65E9\u304F{0}\u56DE\u9023\u6253\u203C"
+  clashHintTime: 1.5
+  clashPauseTimer: 1
+  clashHideHands: 1
+  clashDarkPlayers: 1
+  clashDarkAmount: 0.7
   clashGaugeDiagonal: 1
   clashGaugeCentered: 1
   showClashWinLose: 1
@@ -816,6 +838,26 @@ MonoBehaviour:
   kickShakeScreen: 1
   kickShakeSelf: 1
   showGameTimer: 1
+  timerGauge: 1
+  timerGaugeIcon: {fileID: 0}
+  timerGaugeWidth: 0.86
+  timerGaugeBarHeight: 0.06
+  timerKnobDiameter: 0.3
+  timerBarMainColor: {r: 1, g: 0.78, b: 0.05, a: 1}
+  timerHighRankColor: 1
+  timerBarRushColor: {r: 1, g: 0.92, b: 0.45, a: 1}
+  timerRushArrows: 1
+  timerRushRainbow: 1
+  timerRushRainbowSaturation: 0.85
+  timerRushArrowLeftColor: {r: 0.9, g: 0.08, b: 0.15, a: 1}
+  timerRushArrowRightColor: {r: 1, g: 0.62, b: 0.05, a: 1}
+  timerRushArrowSize: 1
+  timerRushArrowSpeed: 1.5
+  timerBarPassedColor: {r: 1, g: 1, b: 1, a: 0.45}
+  timerEventMarks: 1
+  timerEventMarkSize: 0.22
+  timerEventMarkColor: {r: 1, g: 0.85, b: 0.15, a: 1}
+  timerEventMarkGap: 0.8
   showResultOnTimeUp: 1
   showResultBars: 1
   bagLiftOnTimeUp: 1
@@ -824,6 +866,7 @@ MonoBehaviour:
   gameTime: 120
   entryCountdown: 3
   menuRevealTime: 5
+  menuRevealBadgeSize: 0.28
   entryTitle: "\u8A70\u3081\u653E\u984C\u30D0\u30C8\u30EB"
   timerWarningTime: 10
   resultRestartDelay: 1.5
@@ -947,6 +990,7 @@ MonoBehaviour:
   auraWhileHeld: 1
   auraInBag: 0
   kidEnabled: 1
+  kidRandomSide: 1
   kidPreview: 0
   kidTimes:
   - 90
@@ -1009,6 +1053,47 @@ MonoBehaviour:
   grannyRustleText: 1
   grannyRustleTextColor: {r: 1, g: 0.95, b: 0.4, a: 1}
   grannyRustleTextSize: 1.6
+  approachShadow: 1
+  approachGrannyIcon: 0
+  approachGrannyWarningFace: {fileID: 0}
+  approachShadowTime: 4
+  approachShadowColor: {r: 0, g: 0, b: 0, a: 0.75}
+  approachShadowPeek: 0.35
+  approachKidShadow: 0
+  approachKidWarning: 1
+  approachKidWarningFace: {fileID: 0}
+  approachKidWarningSize: 0.2
+  approachKidBallOn: 0
+  approachBallSprite: {fileID: 0}
+  approachBallSize: 0.12
+  approachBallStop: 0.25
+  approachWords: 1
+  approachKidFollowWords: 1
+  approachKidEdgeWords: 0
+  approachKidWord: "\u30BF\u30C3"
+  approachKidWordInterval: 0.3
+  approachKidWordColor: {r: 1, g: 0.55, b: 0.1, a: 1}
+  approachGrannyWord: "\u30B3\u30C4"
+  approachGrannyWordInterval: 0.7
+  approachGrannyWordColor: {r: 0.75, g: 0.45, b: 1, a: 1}
+  approachWordSize: 1.8
+  boxEventEnabled: 1
+  boxEventTime: 20
+  boxEventGiveCharge: 1
+  boxEventPauseTimer: 1
+  boxEventShakeBoost: 2
+  boxEventHideKickUntil: 1
+  boxEventSpotlight: 1
+  boxEventHideHands: 1
+  boxEventSpotlightDark: 0.75
+  boxEventFillStep: 0.4
+  boxEventKickText: "X\u30DC\u30BF\u30F3\u3092\u62BC\u3057\u3066\u8E74\u308C\uFF01"
+  boxEventAfterDarkTime: 3
+  boxEventAfterShake: 0.5
+  boxEventAfterScreenShake: 0.5
+  boxEventDarkShop: 1
+  boxEventAfterDarkAmount: 0.75
+  boxEventShakeText: "\u30AD\u30C3\u30AF\u3059\u308B\u3068\n\u76F8\u624B\u306E\u888B\u306E\u5546\u54C1\u304C\u63FA\u308C\u308B\uFF01"
   stackCamera: 1
   stackCameraLine: 0.8
   stackCameraLineVisible: 0
@@ -1930,6 +2015,7 @@ MonoBehaviour:
   deskHitOffset: {x: 0, y: 1.95}
   bagWallThickness: 0.2
   bagWallOuterThickness: 0.6
+  bagWallOuterSlope: 1
   bagColor: {r: 1, g: 1, b: 1, a: 0.85}
   bagPositionOffset: {x: 0, y: 2.1}
   bagHitSize: {x: 0.16, y: 2.3}
@@ -1977,9 +2063,17 @@ MonoBehaviour:
     - "\u3076\u308D\u3063\u3053\u308A\u30FC"
     - "\u304A\u308A\u30FC\u3076\u304A\u3044\u308B"
   menuIngredientCount: 3
-  menuHoverHighlight: 1
-  menuHoverColor: {r: 1, g: 0.41822314, b: 0.10196078, a: 1}
-  menuHoverOutlineWidth: 0.12
+  menuBadge: 1
+  menuBadgeSprite: {fileID: 0}
+  menuBadgeSize: 0.6
+  menuBadgeOffset: {x: 0.05, y: -0.05}
+  menuHoverShowLook: 1
+  menuSparkle: 1
+  menuSparkleColor: {r: 1, g: 0.95, b: 0.55, a: 1}
+  menuSparkleTime: 0.9
+  menuSparkleCount: 10
+  menuIngredientUpright: 1
+  menuBadgeMemoSize: 0.32
   menuFixedIndex: -1
   menuPanelLayout: 1
   menuBandHeight: 0.11
@@ -2040,6 +2134,7 @@ MonoBehaviour:
     m_NumColorKeys: 6
     m_NumAlphaKeys: 2
   kickIconSingleColor: 1
+  kickIconRightFor2P: 1
   kickLamp: 1
   kickLampBlink: 0
   kickLampColor: {r: 1, g: 0.2, b: 0.35, a: 1}
