@@ -1709,6 +1709,18 @@ public partial class TwoPlayerShop2D : MonoBehaviour
             return;
         }
 
+        // キックのチュートリアル(段ボールイベント)の間は、キック(X)だけ使える。カーソル・掴む/離す・回すは止める(TwoPlayerShop2D.BoxEvent.cs)
+        if (boxEventActive)
+        {
+            MoveCursor(p1, Vector2.zero);
+            MoveCursor(p2, Vector2.zero);
+            if (kick1) ToggleKick(p1);
+            if (kick2) ToggleKick(p2);
+            UpdateKick(p1);
+            UpdateKick(p2);
+            return;
+        }
+
         // キックのゲージ中はカーソルを止める
         MoveCursor(p1, p1.kick != null ? Vector2.zero : GetMove1P());
         MoveCursor(p2, p2.kick != null ? Vector2.zero : GetMove2P());
