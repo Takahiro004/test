@@ -742,6 +742,12 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float boxEventFillStep = 0.4f;
     [Tooltip("ゲージが満タンになったら、それぞれの画面に出す文字")]
     public string boxEventKickText = "Xボタンを押して蹴れ！";
+    [Tooltip("2人とも段ボールをどけた直後、真ん中の棚の画面を暗くしておく秒数(キックで袋の商品が揺れたことに気付いてもらうため)。この間は棚も動かず、2人とも操作できない。0 なら暗くせず、前のように「棚が開いた！」を少し出すだけ")]
+    public float boxEventAfterDarkTime = 3f;
+    [Tooltip("そのときの棚の画面の暗さ(0〜1)")]
+    [Range(0f, 1f)] public float boxEventAfterDarkAmount = 0.75f;
+    [Tooltip("そのときに、棚の画面と 1P/2P の画面に出す文字")]
+    public string boxEventShakeText = "キックすると\n相手の袋の商品が揺れる！";
 
     [Header("積み上げでカメラを上げる(袋の商品が線を超えたら、その人の袋の画面のカメラを上げる。手と UI は画面の同じ位置のまま)")]
     [Tooltip("ON: 袋に積んだ商品のてっぺんが線(Stack Camera Line)を超えたら、超えた分だけカメラを上げる(手のカーソルも一緒に上がるので、高い山の上から落とせる)")]
