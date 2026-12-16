@@ -26,7 +26,7 @@ public partial class TwoPlayerShop2D
     int ShelfRows => Mathf.Max(1, IsPortrait ? portraitRows : landscapeRows);
     int ShelfCount => ShelfColumns * ShelfRows;                 // 1画面ぶんの棚に置く数
     int RingSections => shelfSlide ? 2 : 1;                    // 輪にする棚の数(流れるときは2つ)
-    int TotalSlotCount => ShelfCount * RingSections;            // 全部の棚に置く数
+    int TotalSlotCount => DebugLayout ? debugSlots.Count : ShelfCount * RingSections;   // 全部の棚に置く数(デバッグモードは1種類1つ。TwoPlayerShop2D.Debug.cs)
 
     // 1画面ぶんの棚の横幅(隣の棚は、この分だけ横にある。画面の外に出るように、画面の横幅以上にする)
     float ShelfSectionWidth => Mathf.Max(ShelfArea().width, ShopViewSize().x) + 0.4f;
@@ -65,6 +65,7 @@ public partial class TwoPlayerShop2D
     // 棚を出すときは「板の上の面」の高さ、出さないときはマスの真ん中
     Vector2 ShelfSlotPosition(int i)
     {
+        if (DebugLayout && i < debugSlots.Count) return DebugSlotPosition(i);   // デバッグモードの置き方(TwoPlayerShop2D.Debug.cs)
         Rect a = ShelfArea();
         int cols = ShelfColumns, rows = ShelfRows;
         float cellW = a.width / cols, cellH = a.height / rows;

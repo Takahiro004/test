@@ -102,6 +102,7 @@ public partial class TwoPlayerShop2D
         if (switcher == null || p1 == null) return;
         UpdateShelfIfChanged();   // 段・列・棚の見た目を再生中に変えた
         UpdateShelfScroll();      // 棚をゆっくり左から右へ流す
+        UpdateDebugDrag();        // デバッグモード: マウスで棚の商品をドラッグ＆ドロップ(TwoPlayerShop2D.Debug.cs)
         UpdateBlockedSlots();     // 大きな商品が取られたら、かかっていたマスを空ける(TwoPlayerShop2D.Shelf.cs)
         UpdatePriceTagHover();
         UpdateShelfMenuBadges();  // 棚の献立の食材の左上に献立のマーク(TwoPlayerShop2D.MenuBadge.cs)

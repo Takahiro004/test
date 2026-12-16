@@ -54,6 +54,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool debugMode = false;
     [Tooltip("デバッグモードで棚に並べる商品の名前(表(CSV)と同じ名前。1つの欄に1つ)。空なら全部の商品")]
     public string[] debugProducts = new string[0];
+    [Tooltip("デバッグモードで、1つの段に並べる商品の数(並んだら次の段へ)。棚の商品はマウスでドラッグ＆ドロップして、好きな段に置ける")]
+    public int debugPerRow = 4;
 
     [Header("参照・文字(フォント)。文字は再生する前に決める")]
     public DisplayTestSwitcher switcher;
