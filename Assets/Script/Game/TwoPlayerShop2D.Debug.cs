@@ -153,8 +153,8 @@ public partial class TwoPlayerShop2D
         }
         // 並べ方: 上の段の左から debugPerRow 個ずつ。全部の段がうまったら少し右へずらして上からまた
         debugSlots.Clear();
-        int perRow = Mathf.Max(1, debugPerRow), rows = ShelfRows, n = productList?.Length ?? 0;
-        for (int k = 0; k < n; k++)
+        int perRow = Mathf.Max(1, debugPerRow), rows = ShelfRows, total = productList?.Length ?? 0;
+        for (int k = 0; k < total; k++)
         {
             int inRound = k % (perRow * rows), round = k / (perRow * rows);
             float x = (inRound % perRow + 0.5f) / perRow + round * 0.5f / perRow / 3f;
