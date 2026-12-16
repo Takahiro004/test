@@ -13,6 +13,7 @@ using UnityEngine;
 //  - 片方が蹴っただけでは、段ボールは壊れず、袋も画面も揺れない(足は飛ぶ。KickImpact で揺らさず BoxEventFootLanded)。
 //    2人とも蹴って足が届いたら、真ん中の棚の画面を暗くして、2人の袋を boxEventAfterDarkTime 秒(3秒)揺らす。
 //    揺れが収まったら、棚の画面を明るく戻して、段ボールを吹き飛ばす → 「棚が開いた！」→ いつもどおり
+//  - どちらかのキックのゲージが出ている間も、棚の画面を暗くする(boxEventDarkOnGauge。袋の画面は逆に明るくなる。蹴ったらまた明るく)
 //    暗い間は「キックすると相手の袋の商品が揺れる！」(boxEventShakeText)を出し、2人の袋と袋の画面を揺らし続ける
 //    (boxEventAfterShake・boxEventAfterScreenShake。BoxAfterShakeBag / BoxAfterShakeScreen)。袋の商品が揺れることに気付いてもらうため。
 //    この間もイベント中のままなので、棚は動かず、操作もできない(2人とも蹴ったあとなので、キックもできない)
@@ -354,7 +355,9 @@ public partial class TwoPlayerShop2D
     // 2人ともどけた直後の、棚の画面の暗い幕(段ボール(2600〜)より手前・文字(2690)より奥)
     void UpdateBoxAfterDark()
     {
-        boxAfterDarkNow = Mathf.MoveTowards(boxAfterDarkNow, boxEventAfter ? 1f : 0f, Time.deltaTime / 0.3f);
+        // 2人とも蹴ったあと(boxEventAfter)と、どちらかのキックのゲージが出ている間(boxEventDarkOnGauge)は暗くする
+        bool gauge = boxEventDarkOnGauge && boxEventActive && ((p1 != null && p1.kick != null) || (p2 != null && p2.kick != null));
+        boxAfterDarkNow = Mathf.MoveTowards(boxAfterDarkNow, boxEventAfter || gauge ? 1f : 0f, Time.deltaTime / 0.3f);
         if (boxAfterDark == null)
         {
             if (boxAfterDarkNow <= 0f || boxEventRoot == null) return;

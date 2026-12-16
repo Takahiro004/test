@@ -748,6 +748,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float boxEventAfterShake = 0.5f;
     [Tooltip("棚の画面が暗い間、2人の袋の画面(カメラ)をずっと揺らし続ける強さ(Kick Screen Shake の何倍か。0 なら揺らさない)")]
     public float boxEventAfterScreenShake = 0.5f;
+    [Tooltip("ON: 段ボールイベントの間、どちらかのキックのゲージが出ているときも、真ん中の棚の画面を暗くする(暗さは Box Event After Dark Amount。袋の画面のゲージに目を向けてもらうため)")]
+    public bool boxEventDarkOnGauge = true;
     [Tooltip("そのときの棚の画面の暗さ(0〜1)")]
     [Range(0f, 1f)] public float boxEventAfterDarkAmount = 0.75f;
     [Tooltip("そのときに、棚の画面と 1P/2P の画面に出す文字")]
