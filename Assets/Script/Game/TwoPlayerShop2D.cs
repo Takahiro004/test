@@ -287,8 +287,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Color timerBarRushColor = new Color(1f, 0.92f, 0.45f, 1f);
     [Tooltip("ON: 高額ラッシュの所に、加速の矢印(<<<。丸が進む左向き)を重ねて、左へ流す")]
     public bool timerRushArrows = true;
-    [Tooltip("加速の矢印の色")]
-    public Color timerRushArrowColor = new Color(1f, 0.45f, 0.05f, 1f);
+    [Tooltip("加速の矢印の色(先のほう)。矢印は、先(左)から後ろ(右)へ Timer Rush Arrow Tail Color までグラデーションになる")]
+    public Color timerRushArrowTipColor = new Color(1f, 0.62f, 0.05f, 1f);
+    [Tooltip("加速の矢印の色(後ろのほう)")]
+    public Color timerRushArrowTailColor = new Color(0.9f, 0.08f, 0.15f, 1f);
     [Tooltip("加速の矢印の高さ(ゲージの太さの何倍か。1 より大きいとゲージから少しはみ出す)")]
     public float timerRushArrowSize = 1.8f;
     [Tooltip("加速の矢印が流れる速さ(1秒に矢印いくつ分)")]
