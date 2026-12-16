@@ -56,6 +56,7 @@ public partial class TwoPlayerShop2D
     {
         var pad = PadOf(0);
         if (pad != null && pad.buttonSouth.wasPressedThisFrame) return true;   // Aボタン
+        if (debugDragGo != null) return false;   // デバッグモードでマウスで商品をつかんでいる間のスペースキーは回転(TwoPlayerShop2D.Debug.cs)
         var k = Kb;
         return k != null && k.spaceKey.wasPressedThisFrame;
     }
