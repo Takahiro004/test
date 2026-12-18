@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 //  - 棚はスライドしない(shelfSlide を OFF)
 //  - 商品は乱雑に置かず、まっすぐ立てて並べる(shelfMessy を OFF)
 //  - 棚に並ぶ商品を debugProducts の名前の商品だけにする(空なら全部。名前は表(CSV)・商品の一覧と同じ)。
+//    debugMenuItems が CurrentMenu なら この試合の献立の食材、AllMenus なら 献立表の全部の献立の食材も足す(献立をそろえる演出を試す用)。
 //    ランクごとの出やすさ(rankWeighting)・山札(randomRefill)は使わない。1種類1つずつ、名前の順に、上の段の左から debugPerRow 個ずつ並べて、
 //    並んだら次の段へ。全部の段がうまったら、少し右へずらして上の段からまた並べる(商品どうしは重なってもいい。画面の外へは出さない)。
 //    取られたら、同じ場所に同じ商品を補充する。棚を詰めて並べる(shelfPacked)・大きな商品で隣を空ける(shelfBigNoOverlap)・値札は使わない
@@ -167,11 +168,18 @@ public partial class TwoPlayerShop2D
         showGameTimer = false;
         rankWeighting = false;
 
-        // 出したい商品だけにする
-        if (debugProducts != null && debugProducts.Length > 0 && productList != null)
-        {
-            var want = new System.Collections.Generic.HashSet<string>();
+        // 出したい商品だけにする(Debug Products の名前と、Debug Menu Items の献立の食材)
+        var want = new System.Collections.Generic.HashSet<string>();
+        if (debugProducts != null)
             foreach (var n in debugProducts) if (!string.IsNullOrWhiteSpace(n)) want.Add(n.Trim());
+        if (debugMenuItems == DebugMenuItems.CurrentMenu && currentMenu != null && currentMenu.ingredients != null)
+            foreach (var n in currentMenu.ingredients) if (!string.IsNullOrWhiteSpace(n)) want.Add(n.Trim());   // この試合の献立(ChooseMenu で選んだもの)
+        if (debugMenuItems == DebugMenuItems.AllMenus && menuList != null)
+            foreach (var m in menuList)
+                if (m != null && m.ingredients != null)
+                    foreach (var n in m.ingredients) if (!string.IsNullOrWhiteSpace(n)) want.Add(n.Trim());
+        if (want.Count > 0 && productList != null)
+        {
             var list = new System.Collections.Generic.List<ProductInfo>();
             var found = new System.Collections.Generic.HashSet<string>();
             foreach (var info in productList)
