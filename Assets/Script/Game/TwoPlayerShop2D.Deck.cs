@@ -13,6 +13,7 @@ using UnityEngine;
 //    試合の始めに、出す時刻(試合の進み具合)を決めておく(MakeMenuSchedule):
 //    1回目は序盤(Menu Ingredient From 〜 First To)に、全部の食材を同じくらいの間かくで(少しずらして)。
 //    2回目からは First To 〜 To の間の、ばらばらの時刻(同じ食材の前の回より後)。時刻が来たら、次に引くときに必ずその食材を引く。
+//    To は、高額ラッシュ(HighRankZoneStart)が始まる Menu Ingredient Rush Margin だけ前までにする(ラッシュ中には出さない)。
 //    数えるのは棚に置いたとき(MarkShown)。置いた商品は取られなくても数える(棚が流れて消えても出し直さない)
 //  - Menu Ingredient Times が 0 なら前のやり方: まだ一度も棚に出ていない食材があれば、menuIngredientBoost の確率でその食材を引く。
 //    残り時間が少なくなったら(まだの数 x 棚のスライドの間隔 より少ない)、必ずその食材を引く
@@ -114,9 +115,13 @@ public partial class TwoPlayerShop2D
         var ings = new List<string>();
         foreach (var ing in currentMenu.ingredients) if (!string.IsNullOrEmpty(ing) && !ings.Contains(ing)) ings.Add(ing);
         int times = Mathf.Max(1, menuIngredientTimes);
-        float from = Mathf.Clamp01(menuIngredientFrom);
-        float firstTo = Mathf.Clamp(menuIngredientFirstTo, from, 1f);
-        float to = Mathf.Clamp(menuIngredientTo, firstTo, 1f);
+        // 高額ラッシュ(高額商品が並び始める所)より前に、全部出し終える(ラッシュ中にそろえても、時間も袋の場所も足りないため)
+        float rushAt = HighRankZoneStart();   // 残り秒数(無ければ -1。.Timer.cs)
+        float rushProgress = rushAt > 0f && matchTime > 0f ? Mathf.Clamp01(1f - rushAt / matchTime) : 1f;
+        float end = Mathf.Min(Mathf.Clamp01(menuIngredientTo), rushProgress - Mathf.Max(0f, menuIngredientRushMargin));
+        float from = Mathf.Clamp(menuIngredientFrom, 0f, Mathf.Max(0f, end));
+        float to = Mathf.Max(from, end);
+        float firstTo = Mathf.Clamp(menuIngredientFirstTo, from, to);
         // 1回目: 序盤に、順番はばらばらで、同じくらいの間かく(少しずらす)
         var order = new List<string>(ings);
         for (int i = order.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (order[i], order[j]) = (order[j], order[i]); }
