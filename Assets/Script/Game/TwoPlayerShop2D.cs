@@ -1387,6 +1387,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         public Coroutine shakeRoutine;   // 自分のレジ袋が揺れている処理
         public Coroutine screenShakeRoutine;   // 自分の画面(カメラ)が揺れている処理
         public string completedMenu;     // 完成した献立の名前(献立ミッション。まだなら null)
+        public bool menuIconsUsed;       // 献立がそろって、帯の食材のアイコンが真ん中へ飛んでいき料理になった(帯のアイコンは消す。TwoPlayerShop2D.DishFx.cs)
         public bool memoDoneShown;       // 袋の画面のメモ用紙を「完成！」の形に変えたか(料理ができあがる演出で、料理がメモへ飛んでいって着いたら true。TwoPlayerShop2D.DishFx.cs)
         public float stackShift;         // 積み上げでカメラを上げた量(TwoPlayerShop2D.StackCamera.cs)
         public float stackTarget;        // 上げたい量(棚で商品を選んでいる間に決める)

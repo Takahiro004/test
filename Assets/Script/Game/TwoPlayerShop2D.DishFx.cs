@@ -4,7 +4,7 @@ using UnityEngine;
 
 // 献立がそろったときの演出「料理ができあがる」(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「献立ミッション」→ Menu Dish Fx …)
 // そろえた人の袋の画面だけに出す(相手の画面には出ない)。.Menu.cs の CheckMenuMission から StartMenuDishFx。
-//  1. 画面が少し暗くなり、下の帯の食材のアイコンが、画面の真ん中へくるくる回りながら飛んでくる
+//  1. 画面が少し暗くなり、下の帯の食材のアイコンが、画面の真ん中へくるくる回りながら飛んでくる(帯のアイコンは消える。そのあとも出さない)
 //  2. 真ん中に集まったら「ボフン」: 白い光がぱっと広がり、けむりのつぶが散る
 //  3. けむりの中から料理の3Dモデルが、ぽんと大きく出て、うしろに光のすじが回る。料理はゆっくり回り続ける
 //     (お皿が真横から見えないように、手前に Menu Dish Fx Tilt 度かたむける)
@@ -96,6 +96,7 @@ public partial class TwoPlayerShop2D
             t.localScale = Vector3.one * startSize * fit;
             flyers.Add((t, pos0, fit));
         }
+        p.menuIconsUsed = true;   // 帯のアイコンは消す(飛んでいくアイコンに入れ替わる。.Menu.cs の UpdateMenuPanel)
         const float flyTime = 0.75f, stagger = 0.08f;
         float flyAll = flyTime + stagger * Mathf.Max(0, flyers.Count - 1);
         for (float time = 0f; time < flyAll; time += Time.deltaTime)
