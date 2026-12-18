@@ -356,6 +356,19 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float resultConfettiRainRate = 25f;
     [Tooltip("ON: 負けた人の画面に、マンガの「ガーン」を出す(画面の上のはしから、細い黒いたて線がたくさん下へ伸びてきて、画面がだんだん暗い灰色になる)")]
     public bool resultGloom = true;
+    public enum ResultLoseFx { Rain, Gloom }
+    [Tooltip("負けた人の画面の演出。Rain: 暗い雲から雨がザーザー降って、下で水がはねる(残念な感じ) / Gloom: マンガの「ガーン」(上から黒いたて線)")]
+    public ResultLoseFx resultLoseFx = ResultLoseFx.Rain;
+    [Tooltip("(Rain のとき)1秒に降らせる雨つぶの数")]
+    public float resultRainRate = 110f;
+    [Tooltip("(Rain のとき)雨の色")]
+    public Color resultRainColor = new Color(0.78f, 0.86f, 1f, 0.55f);
+    [Tooltip("(Rain のとき)雨のかたむき(度。+ で右へ流れる)")]
+    public float resultRainAngle = -12f;
+    [Tooltip("(Rain のとき)画面の色: 始め(少し暗い青っぽい灰色)")]
+    public Color resultRainStartColor = new Color(0.55f, 0.6f, 0.68f, 0.95f);
+    [Tooltip("(Rain のとき)画面の色: だんだんこの色(暗い青っぽい灰色)になる。かかる秒数は Result Gloom Dark Time")]
+    public Color resultRainEndColor = new Color(0.2f, 0.23f, 0.3f, 0.96f);
     [Tooltip("「ガーン」のたて線の本数(画面の横いっぱいに並べる)")]
     public int resultGloomLineCount = 90;
     [Tooltip("「ガーン」のたて線の、いちばん長い線の長さ(画面の高さの割合)。線ごとにこれより短い長さになる")]

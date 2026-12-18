@@ -8,6 +8,7 @@ using UnityEngine;
 //    (本数 resultGloomLineCount・長さ resultGloomMaxLength。ところどころ太くて長い線)。上のはしは暗いかげ(resultGloomShade)。
 //    画面の色は明るい灰色(resultGloomStartColor)から暗い灰色(resultGloomEndColor)へだんだん暗くなる。
 //    線がおりたら、負けの文字(こい紺色に白いふち)が上から重たく落ちてきて、着いたら画面ごとズンと沈む
+//    (2026-12-18: 初めは「雨」(Result Lose Fx = Rain。TwoPlayerShop2D.ResultRain.cs)。この「ガーン」は Result Lose Fx = Gloom のとき)
 //  - 引き分けのときは、どちらも出さない
 //  - 範囲は画面に実際に映っている所いっぱい(PlayerVisibleRect。PlayerViewSize より広いことがある)
 //  - 勝ち負けの文字は 3003(ふちは 3002)。演出は文字より奥・画面の色(3000)より手前(3001)。絵はスクリプトで描く
@@ -24,7 +25,11 @@ public partial class TwoPlayerShop2D
             if (word != null) { AddWordOutline(word, new Color(0.62f, 0.3f, 0.02f)); StartCoroutine(WordPopRoutine(word)); }   // こい橙のふち・ぽんと大きく出る
             if (resultConfetti) StartCoroutine(ConfettiRoutine(p, root));
         }
-        if (result < 0 && resultGloom) StartCoroutine(GloomRoutine(p, root, word));
+        if (result < 0 && resultGloom)
+        {
+            if (resultLoseFx == ResultLoseFx.Rain) StartCoroutine(RainRoutine(p, root, word));   // 雨(TwoPlayerShop2D.ResultRain.cs)
+            else StartCoroutine(GloomRoutine(p, root, word));
+        }
     }
 
     // その人の画面に実際に映っている範囲(カメラのズームと画面の形から。PlayerViewSize より広いことがある)
