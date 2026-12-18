@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 献立ミッション(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「献立ミッション」と「機能のON/OFF」→ Menu Mission)
-// 1試合に献立は1つだけ。試合の始めに menuList からランダムに1つ選び(2人共通)、1P/2P それぞれの袋の画面に、献立名と食材を出す。
+// 1試合に献立は1つだけ。試合の始めに menus からランダムに1つ選び(2人共通)、1P/2P それぞれの袋の画面に、献立名と食材を出す。
 // 袋に入っている食材は ●(緑)、まだのものは ○。食材(menuIngredientCount 品。初めは3品)が全部自分の袋に入ったら「○○完成！」。
 // それ以降に袋に入れた商品の金額が menuBonusRate 倍(1.2倍)になる。
 //  - 食材は商品の一覧の「名前」で見る(献立の食材の名前と、一覧の名前を同じにする)
@@ -29,7 +29,7 @@ public class MenuRecipe
     {
         new MenuRecipe("カレー", "ぎゅうにく", "じゃがいも", "にんじん"),
         new MenuRecipe("ベーコンエッグ", "べーこん", "たまご", "ぎゅうにゅう"),   // 2026-12-11: すぱげてぃが冷凍パスタのモデルになったので、カルボナーラから変えた
-        new MenuRecipe("海鮮丼", "まぐろ", "たい", "ひらめ"),
+        new MenuRecipe("海鮮丼", "まぐろ", "もどりがつお", "いわし"),   // 2026-12-18: たい・ひらめ から変えた
         new MenuRecipe("肉じゃが", "ぎゅうにく", "じゃがいも", "しょうゆ"),   // カレーと同じ3品にならないように
         new MenuRecipe("えびサラダ", "ゆでえび", "ぶろっこりー", "おりーぶおいる"),   // 2026-12-11: えびパスタから変えた
     };
@@ -69,10 +69,10 @@ public partial class TwoPlayerShop2D
     void ChooseMenu()
     {
         currentMenu = null;
-        if (menuList == null || menuList.Length == 0) return;
-        int i = menuFixedIndex >= 0 && menuFixedIndex < menuList.Length ? menuFixedIndex : Random.Range(0, menuList.Length);
-        currentMenu = menuList[i];
-        // 必要な食材の数(menuIngredientCount)だけにする。上から順に使う(Menu List そのものは変えない)
+        if (menus == null || menus.Length == 0) return;
+        int i = menuFixedIndex >= 0 && menuFixedIndex < menus.Length ? menuFixedIndex : Random.Range(0, menus.Length);
+        currentMenu = menus[i];
+        // 必要な食材の数(menuIngredientCount)だけにする。上から順に使う(Menus そのものは変えない)
         if (currentMenu != null && currentMenu.ingredients != null && menuIngredientCount > 0 && currentMenu.ingredients.Length > menuIngredientCount)
             currentMenu = new MenuRecipe(currentMenu.name, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Take(currentMenu.ingredients, menuIngredientCount)));
         Debug.Log($"[Shop2D] この試合の献立: {currentMenu?.name}");

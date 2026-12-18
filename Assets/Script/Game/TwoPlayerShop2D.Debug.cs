@@ -174,8 +174,8 @@ public partial class TwoPlayerShop2D
             foreach (var n in debugProducts) if (!string.IsNullOrWhiteSpace(n)) want.Add(n.Trim());
         if (debugMenuItems == DebugMenuItems.CurrentMenu && currentMenu != null && currentMenu.ingredients != null)
             foreach (var n in currentMenu.ingredients) if (!string.IsNullOrWhiteSpace(n)) want.Add(n.Trim());   // この試合の献立(ChooseMenu で選んだもの)
-        if (debugMenuItems == DebugMenuItems.AllMenus && menuList != null)
-            foreach (var m in menuList)
+        if (debugMenuItems == DebugMenuItems.AllMenus && menus != null)
+            foreach (var m in menus)
                 if (m != null && m.ingredients != null)
                     foreach (var n in m.ingredients) if (!string.IsNullOrWhiteSpace(n)) want.Add(n.Trim());
         if (want.Count > 0 && productList != null)
