@@ -54,6 +54,9 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool debugMode = false;
     [Tooltip("デバッグモードで棚に並べる商品の名前(表(CSV)と同じ名前。1つの欄に1つ)。空なら全部の商品")]
     public string[] debugProducts = new string[0];
+    public enum DebugMenuItems { Off, CurrentMenu, AllMenus }
+    [Tooltip("デバッグモードで、棚を献立の食材だけにする。Off: しない(Debug Products のとおり) / Current Menu: この試合の献立の食材だけ(献立をそろえる演出を試す用。献立は Menu Fixed Index で決められる) / All Menus: 献立表(Menu List)の全部の献立の食材。Debug Products に名前があれば、それも足す")]
+    public DebugMenuItems debugMenuItems = DebugMenuItems.Off;
     [Tooltip("デバッグモードで、1つの段に並べる商品の数(並んだら次の段へ)。棚の商品はマウスでドラッグ＆ドロップして、好きな段に置ける")]
     public int debugPerRow = 4;
 
