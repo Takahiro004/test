@@ -1081,6 +1081,12 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float menuLabelSize = 1f;
     [Tooltip("まだ棚に出ていない献立の食材を、山札から引くときに優先する確率(0.25なら4回に1回)。残り時間が少なくなったら必ず出す")]
     [Range(0f, 1f)] public float menuIngredientBoost = 0.25f;
+    [Tooltip("献立の食材を、1つにつき試合のあいだに何回棚に出すか(間をあけて出す。ふつうの引き方では出さない)。0 なら前のやり方(Menu Ingredient Boost)")]
+    public int menuIngredientTimes = 2;
+    [Tooltip("献立の食材を出し始める、試合の進み具合(0 = 始め、1 = 終わり)")]
+    [Range(0f, 1f)] public float menuIngredientFrom = 0.08f;
+    [Tooltip("献立の食材を出し終わる、試合の進み具合(0 = 始め、1 = 終わり)")]
+    [Range(0f, 1f)] public float menuIngredientTo = 0.85f;
     [Tooltip("完成したあとに袋に入れた商品の金額の倍率")]
     public float menuBonusRate = 1.2f;
     [Tooltip("「○○完成！」を出しておく秒数")]
