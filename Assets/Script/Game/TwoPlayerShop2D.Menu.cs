@@ -290,6 +290,9 @@ public partial class TwoPlayerShop2D
                 FitTextWidth(tm, iconSize * 0.2f / 6.4f * 1.6f, iconSize * 0.9f);   // 長い名前は札の幅に収まるまで小さく
                 tm.color = look ? new Color(0.15f, 0.15f, 0.15f) : new Color(1f, 1f, 1f, 0.6f);
             }
+            // 献立がそろって、アイコンが真ん中へ飛んでいき料理になったら、帯のアイコンは消す(Player.menuIconsUsed。.DishFx.cs)
+            sr.enabled = !p.menuIconsUsed;
+            if (panel.iconNames[k] != null) panel.iconNames[k].gameObject.SetActive(!p.menuIconsUsed);
         }
     }
 
