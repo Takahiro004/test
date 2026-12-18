@@ -8,6 +8,8 @@ using UnityEngine;
 //  2. 真ん中に集まったら「ボフン」: 白い光がぱっと広がり、けむりのつぶが散る
 //  3. けむりの中から料理の3Dモデルが、ぽんと大きく出て、うしろに光のすじが回る。料理はゆっくり回り続ける
 //     (お皿が真横から見えないように、手前に Menu Dish Fx Tilt 度かたむける)
+//  5. 最後に料理が、袋の画面のメモ用紙(料理の絵を出す所)へ小さくなりながら飛んでいき、着いたらメモが「○○完成！」・料理の絵・「金額UP！」に変わる
+//     (着くまではメモは前のまま。Player.memoDoneShown。着いた所にキラキラ)。ほかの物(文字・光・暗い幕)は飛んでいく間に消える
 //  4. 上に「○○完成！」、下に「これから入れる商品の 金額UP！」(何倍かは書かない)。Menu Dish Fx Time 秒たったら小さくなって消える
 //  - 料理のモデルは Assets/Resources/Dishes/ の .fbx(献立名 → ファイル名は下の DishModelFiles)。
 //    モデルが無い献立は、モデルの代わりに大きな星(光)を出す(ほかは同じ)
@@ -98,7 +100,7 @@ public partial class TwoPlayerShop2D
         float flyAll = flyTime + stagger * Mathf.Max(0, flyers.Count - 1);
         for (float time = 0f; time < flyAll; time += Time.deltaTime)
         {
-            if (root == null) yield break;
+            if (root == null) { p.memoDoneShown = true; yield break; }
             darkSr.color = new Color(0f, 0f, 0f, darkMax * Mathf.Clamp01(time / 0.25f));
             for (int k = 0; k < flyers.Count; k++)
             {
@@ -211,11 +213,15 @@ public partial class TwoPlayerShop2D
         bonus.transform.localScale = Vector3.zero;
 
         float hold = Mathf.Max(0.5f, menuDishFxTime);
-        const float outTime = 0.4f;
-        float total = 0.6f + hold + outTime;
+        const float outTime = 0.4f;       // 文字・光・暗い幕が消える時間
+        const float flyOutTime = 0.7f;    // 料理がメモへ飛んでいく時間
+        float total = 0.6f + hold + flyOutTime;
+        int pi = p == p1 ? 0 : 1;
+        Vector3 flyFrom = Vector3.zero;
+        bool flyStarted = false;
         for (float time = 0f; time < total; time += Time.deltaTime)
         {
-            if (root == null) yield break;
+            if (root == null) { p.memoDoneShown = true; yield break; }
             float dt = Time.deltaTime;
             // ボフン(白い光がぱっと広がって消える)
             float ft = time / 0.35f;
@@ -242,10 +248,32 @@ public partial class TwoPlayerShop2D
             float appear = Mathf.Clamp01((time - 0.05f) / 0.55f);
             float pop = appear <= 0f ? 0f : 1f + 0.25f * Mathf.Exp(-5f * appear) * Mathf.Cos(appear * Mathf.PI * 3f) - 0.25f * Mathf.Exp(-5f);
             pop *= Mathf.Clamp01(appear * 5f);
-            float outK = Mathf.Clamp01((time - (total - outTime)) / outTime);
-            float scale = pop * (1f - outK * outK);
+            float flyStart = total - flyOutTime;
+            float outK = Mathf.Clamp01((time - flyStart) / outTime);
+            float scale = pop;
+            // 最後: メモ用紙の料理の絵の所へ、弧をえがいて小さくなりながら飛んでいく
+            if (time >= flyStart && dishHolder != null)
+            {
+                if (!flyStarted) { flyStarted = true; flyFrom = dishHolder.localPosition; }
+                float f = Mathf.Clamp01((time - flyStart) / flyOutTime);
+                float e = f * f * (3f - 2f * f);
+                if (MemoDishTarget(menuPanels[pi], root, out Vector3 to, out float toW))
+                {
+                    to.z = flyFrom.z;
+                    Vector3 mid = Vector3.Lerp(flyFrom, to, 0.5f) + new Vector3(0f, S * 0.12f, 0f);
+                    dishHolder.localPosition = Vector3.Lerp(Vector3.Lerp(flyFrom, mid, e), Vector3.Lerp(mid, to, e), e);
+                    scale = Mathf.Lerp(1f, toW / Mathf.Max(0.01f, dishSize), e);
+                }
+                else scale = 1f - e * e;   // メモが無いとき(表示していない)は、その場で小さくなって消える
+            }
             if (dishHolder != null) dishHolder.localScale = Vector3.one * dishSize * dishUnit * scale;
-            if (spin != null) spin.localRotation = Quaternion.Euler(0f, -time * menuDishFxSpinSpeed, 0f);
+            if (spin != null)
+            {
+                float angle = -time * menuDishFxSpinSpeed;
+                // 飛んでいく間に、メモの料理の絵と同じ向き(-25 度。.MenuDone.cs の DishIconSprite)へ回しておく
+                if (time >= flyStart) angle = Mathf.LerpAngle(-flyStart * menuDishFxSpinSpeed, -25f, Mathf.Clamp01((time - flyStart) / flyOutTime));
+                spin.localRotation = Quaternion.Euler(0f, angle, 0f);
+            }
             else if (dishHolder != null) dishHolder.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(time * 3f) * 8f);
 
             // 光のすじ(回る)と、うしろのふんわりした光
@@ -264,7 +292,29 @@ public partial class TwoPlayerShop2D
             darkSr.color = new Color(0f, 0f, 0f, darkMax * (1f - outK));
             yield return null;
         }
+        // 着いた: メモを「完成！」の形に変えて、そこにキラキラ
+        p.memoDoneShown = true;
+        var panel2 = menuPanels[pi];
+        if (panel2 != null && panel2.root.gameObject.activeInHierarchy && menuSparkle && MemoDishTarget(panel2, panel2.root, out Vector3 at, out float atW))
+            StartCoroutine(MenuIconSparkle(panel2.root, new Vector3(at.x, at.y, 0f), atW * 0.8f, p.layer));
         if (root != null) Destroy(root.gameObject);
+    }
+
+    // メモ用紙の料理の絵の所(space の中の位置)と、絵の横はば。メモが無い・出ていなければ false
+    // (位置は .MenuDone.cs の LayoutDoneMemo と合わせる: 用紙の上から 43%・横はばは用紙の 80%(高さの枠 40% に収まる大きさ))
+    bool MemoDishTarget(MenuPanel panel, Transform space, out Vector3 pos, out float width)
+    {
+        pos = Vector3.zero; width = 0f;
+        if (panel == null || panel.paper == null || !panel.root.gameObject.activeInHierarchy) return false;
+        var sr = panel.paper.GetComponent<SpriteRenderer>();
+        if (sr == null || sr.sprite == null) return false;
+        Bounds b = sr.sprite.bounds;
+        Vector3 world = panel.paper.TransformPoint(new Vector3(b.center.x, b.center.y + b.size.y * (0.5f - 0.43f), 0f));
+        pos = space.InverseTransformPoint(world);
+        float paperW = b.size.x * Mathf.Abs(panel.paper.lossyScale.x) / Mathf.Max(0.0001f, Mathf.Abs(space.lossyScale.x));
+        float paperH = b.size.y * Mathf.Abs(panel.paper.lossyScale.y) / Mathf.Max(0.0001f, Mathf.Abs(space.lossyScale.y));
+        width = Mathf.Min(paperW * 0.8f, paperH * 0.4f * 2.2f);   // 料理の絵はだいたい横:縦 = 2.2:1
+        return true;
     }
 
     // 0 → 1.3倍 → ゆれて 1倍
