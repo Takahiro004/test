@@ -197,7 +197,9 @@ public partial class TwoPlayerShop2D
             panel.title.alignment = TextAlignment.Left;
             float textW = paperW * 0.84f;   // 文字を書ける幅(用紙の左右に 8% ずつ余白)
             int ingLines = currentMenu.ingredients.Length;
-            int extra = p.completedMenu != null ? 1 : 0;   // 「完成！」の行
+            // 「完成！金額UP」の行。Menu Memo Dish Done が ON なら出さない(料理がメモに着くまでは、食材の一覧だけの前のメモ。
+            // 着いたら LayoutDoneMemo の形に変わる。前はそろった瞬間にこの行が出ていた)
+            int extra = p.completedMenu != null && !menuMemoDishDone ? 1 : 0;
             int titleLines = 1;
             float lineSize = 0f;
             List<string> titleParts = null;
