@@ -96,7 +96,7 @@ public partial class TwoPlayerShop2D
         p.completedMenu = menu.name;
         lastEvent = $"{p.name}が {menu.name} を完成！ これから {menuBonusRate:0.##}倍";
         Debug.Log($"[Shop2D] {lastEvent}");
-        StartCoroutine(MenuCompletePopup(p, menu.name));
+        StartMenuDishFx(p, menu);   // 料理ができあがる演出(OFF なら前の文字だけ。TwoPlayerShop2D.DishFx.cs)
     }
 
     // 袋の画面の献立の表示を更新する(Update から毎フレーム。エントリー画面のときも出す)

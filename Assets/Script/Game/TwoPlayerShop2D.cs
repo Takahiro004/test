@@ -1085,6 +1085,20 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float menuBonusRate = 1.2f;
     [Tooltip("「○○完成！」を出しておく秒数")]
     public float menuCompleteTime = 2.5f;
+    [Tooltip("献立がそろったときに「料理ができあがる」演出を出す(食材のアイコンが真ん中に集まってボフン → 料理の3Dモデルが出る。モデルは Assets/Resources/Dishes/)。OFF なら前の文字だけ")]
+    public bool menuDishFx = true;
+    [Tooltip("料理ができあがる演出で、料理が出てから消えるまでの秒数")]
+    public float menuDishFxTime = 2.2f;
+    [Tooltip("料理の大きさ(画面の横はばに対する割合)")]
+    [Range(0.1f, 1f)] public float menuDishFxSize = 0.6f;
+    [Tooltip("料理を手前にかたむける角度(度)。0 だとお皿が真横から見える。向きがおかしいときは Menu Dish Fx Model Rotation で直す")]
+    public float menuDishFxTilt = 35f;
+    [Tooltip("料理のモデルにさらに足す回転(度。モデルの向きがおかしいとき用)")]
+    public Vector3 menuDishFxModelRotation = Vector3.zero;
+    [Tooltip("料理が回る速さ(度/秒)")]
+    public float menuDishFxSpinSpeed = 60f;
+    [Tooltip("演出の間、画面を暗くする濃さ(0 で暗くしない)")]
+    [Range(0f, 1f)] public float menuDishFxDark = 0.6f;
 
     [Header("掴み合い(2人が同じ商品を掴んだとき)")]
     [Tooltip("1人が掴んでからこの秒数以内に、もう1人が同じ場所でAを押すと掴み合いになる。0なら掴み合いなし")]
