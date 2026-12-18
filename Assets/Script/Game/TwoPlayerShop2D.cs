@@ -1089,6 +1089,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Range(0f, 1f)] public float menuIngredientFirstTo = 0.3f;
     [Tooltip("献立の食材の2回目からを出し終わる、試合の進み具合。2回目からは First To 〜 ここまでの間に、ばらばらの時刻で出す")]
     [Range(0f, 1f)] public float menuIngredientTo = 0.85f;
+    [Tooltip("献立の食材は、高額ラッシュが始まる、この分(試合の進み具合。0.05 なら試合の 5%)前までに全部出し終える。Menu Ingredient To より早ければこちらを使う")]
+    [Range(0f, 0.5f)] public float menuIngredientRushMargin = 0.05f;
     [Tooltip("完成したあとに袋に入れた商品の金額の倍率")]
     public float menuBonusRate = 1.2f;
     [Tooltip("「○○完成！」を出しておく秒数")]
