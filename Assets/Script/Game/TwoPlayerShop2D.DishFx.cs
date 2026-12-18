@@ -55,6 +55,15 @@ public partial class TwoPlayerShop2D
         root.gameObject.layer = layer;
         // 料理の真ん中(画面の真ん中より少し上)
         Vector3 center = new Vector3(0f, H * 0.04f, 0f);
+        // 手前の位置(奥行き z)。料理のモデルは、袋の商品・手のモデルより手前に出す(奥にあると、重なった所が商品に隠れた)。
+        // 文字とけむりは、料理よりさらに手前(カメラのすぐ前)に置く
+        float nearZ = -9.5f;
+        if (switcher != null && p.screen >= 0 && p.screen < switcher.screens.Length && switcher.screens[p.screen].camera != null)
+        {
+            var cam = switcher.screens[p.screen].camera;
+            nearZ = cam.transform.position.z + cam.nearClipPlane + 0.05f;
+        }
+        float frontZ = nearZ + 0.05f;   // 文字・けむり・光
         float glowUnit = 1f / GetSoftGlowSprite().bounds.size.x;   // ふんわりした光の絵を、大きさ 1 にする倍率
 
         // 暗い幕
@@ -111,7 +120,7 @@ public partial class TwoPlayerShop2D
         // ---------- 2. ボフン ----------
         var flash = MakeBagPart("Flash", root, layer, Color.white, 2485, false);
         flash.GetComponent<SpriteRenderer>().sprite = GetSoftGlowSprite();
-        flash.localPosition = center;
+        flash.localPosition = new Vector3(center.x, center.y, frontZ);
         var flashSr = flash.GetComponent<SpriteRenderer>();
         var puffs = new List<DishPuff>();
         for (int k = 0; k < 18; k++)
@@ -169,8 +178,10 @@ public partial class TwoPlayerShop2D
             }
             tilt.localRotation = Quaternion.Euler(-menuDishFxTilt, 0f, 0f);   // 大きさを測ったあとで、手前にかたむける
             SetLayer(dishHolder.gameObject, layer);
-            // 奥へずらす: 手前のはしが z = 0 より少し奥になるように(後から描く文字や手の絵に隠れるように。商品のモデルと同じ)
-            dishHolder.localPosition = new Vector3(center.x, center.y, dishSize * 0.75f + 0.05f);
+            // 手前に出す: 奥のはしが z = 0 より手前(袋の商品のモデル・手のモデルより手前)。ただしカメラより奥(文字よりは奥)
+            float dishZ = -(dishSize * 0.8f + 0.3f);
+            dishZ = Mathf.Max(dishZ, frontZ + 0.1f + dishSize * 0.8f);
+            dishHolder.localPosition = new Vector3(center.x, center.y, dishZ);
             dishHolder.localScale = Vector3.zero;
         }
         else
@@ -188,11 +199,13 @@ public partial class TwoPlayerShop2D
         string bonusText = $"これから {menuBonusRate:0.##}倍";
         var title = MakeText("DishTitle", root, layer, titleText, new Color(1f, 0.86f, 0.2f), 2491);
         SetTextSize(title, FitSize(titleText, W * 0.9f, H * 0.12f, S / 40f));
-        title.transform.localPosition = center + new Vector3(0f, dishSize * 0.62f + H * 0.05f, -0.1f);
+        title.transform.localPosition = center + new Vector3(0f, dishSize * 0.62f + H * 0.05f, 0f);
+        title.transform.position = new Vector3(title.transform.position.x, title.transform.position.y, nearZ);
         AddWordOutline(title, new Color(0.45f, 0.18f, 0.02f));
         var bonus = MakeText("DishBonus", root, layer, bonusText, Color.white, 2491);
         SetTextSize(bonus, FitSize(bonusText, W * 0.8f, H * 0.08f, S / 60f));
-        bonus.transform.localPosition = center + new Vector3(0f, -dishSize * 0.55f - H * 0.04f, -0.1f);
+        bonus.transform.localPosition = center + new Vector3(0f, -dishSize * 0.55f - H * 0.04f, 0f);
+        bonus.transform.position = new Vector3(bonus.transform.position.x, bonus.transform.position.y, nearZ);
         AddWordOutline(bonus, new Color(0.85f, 0.35f, 0.05f));
         title.transform.localScale = Vector3.zero;
         bonus.transform.localScale = Vector3.zero;
@@ -220,7 +233,7 @@ public partial class TwoPlayerShop2D
                 pf.vel *= Mathf.Exp(-4f * dt);
                 pf.pos += pf.vel * dt;
                 float a = pf.age / pf.life;
-                pf.tr.localPosition = new Vector3(pf.pos.x, pf.pos.y, 0f);
+                pf.tr.localPosition = new Vector3(pf.pos.x, pf.pos.y, frontZ);
                 pf.tr.localScale = Vector3.one * glowUnit * pf.size * (0.6f + a * 0.9f);
                 var c = pf.sr.color; c.a = 0.95f * (1f - a * a); pf.sr.color = c;
             }
