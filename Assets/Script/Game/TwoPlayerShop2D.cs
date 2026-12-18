@@ -351,6 +351,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public int resultGloomLineCount = 90;
     [Tooltip("「ガーン」のたて線の、いちばん長い線の長さ(画面の高さの割合)。線ごとにこれより短い長さになる")]
     public float resultGloomMaxLength = 0.62f;
+    [Tooltip("ON: 「ガーン」のいちばん長い線を、負けの文字の上のはしまでにする(文字にかかるか、かからないかくらい。Result Gloom Max Length より短くなる)")]
+    public bool resultGloomStopAtWord = true;
+    [Tooltip("Result Gloom Stop At Word のとき、線が文字の上のはしにかかる長さ(画面の高さの割合。0 でちょうど上のはし・マイナスで手前で止まる)")]
+    public float resultGloomWordOverlap = 0.02f;
     [Tooltip("「ガーン」の、画面の上のはしの暗いかげの濃さ(0〜1。上ほど暗く、下へ消えていく)")]
     [Range(0f, 1f)] public float resultGloomShade = 0.65f;
     [Tooltip("「ガーン」のたて線の色")]

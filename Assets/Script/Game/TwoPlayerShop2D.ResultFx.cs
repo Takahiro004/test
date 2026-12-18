@@ -171,8 +171,13 @@ public partial class TwoPlayerShop2D
 
         // 負けの文字: こい紺色に白いふち(明るい灰色の上でも、黒い線の上でも読めるように)。線がおりてから落ちてくる
         Vector3 wordBase = Vector3.zero;
+        float wordTop = float.NaN;   // 負けの文字の上のはし(線をここまでにする)
         if (word != null)
         {
+            // 文字の高さは計算で出す(作ったばかりの文字は、まだ形(bounds)ができていないことがあるため)。真ん中そろえなので、上のはし = 真ん中 + 高さの半分
+            int rows = word.text.Split('\n').Length;
+            float h = word.characterSize * word.fontSize / 64f * 6.4f * 1.15f * rows;   // FitSize と同じ見積もり
+            wordTop = word.transform.position.y + h / 2f;
             word.color = new Color(0.1f, 0.12f, 0.28f);
             AddWordOutline(word, Color.white);
             wordBase = word.transform.position;
@@ -194,6 +199,11 @@ public partial class TwoPlayerShop2D
         var lines = new System.Collections.Generic.List<GloomLine>();
         int n = Mathf.Max(1, resultGloomLineCount);
         float maxLen = vis.height * Mathf.Clamp(resultGloomMaxLength, 0.05f, 1f);
+        // いちばん長い線(じわじわ伸びたあとも)を、負けの文字の上のはしまでにする(Result Gloom Stop At Word)
+        if (resultGloomStopAtWord && !float.IsNaN(wordTop))
+            maxLen = Mathf.Clamp(topY - wordTop + vis.height * resultGloomWordOverlap, vis.height * 0.05f, maxLen);
+        float lenLimit = maxLen;
+        maxLen /= 1.2f;   // じわじわ 1.2 倍まで伸びるので、その分短くしておく
         Sprite sprite = GetGloomLineSprite();
         Vector2 ss = sprite.bounds.size;
         float slot = vis.width * 1.02f / n;
@@ -235,7 +245,7 @@ public partial class TwoPlayerShop2D
                 float t = time - l.delay;
                 float k = t <= 0f ? 0f : t < growTime ? 1f - (1f - t / growTime) * (1f - t / growTime) : 1f + Mathf.Min(0.2f, (t - growTime) * 0.05f);
                 l.sr.enabled = k > 0f;
-                l.sr.transform.localScale = new Vector3(l.w / ss.x, Mathf.Max(0.0001f, l.len * k) / ss.y, 1f);
+                l.sr.transform.localScale = new Vector3(l.w / ss.x, Mathf.Clamp(l.len * k, 0.0001f, lenLimit) / ss.y, 1f);
                 l.sr.transform.position = new Vector3(l.x, topY + (root.position.y - rootBase.y), -0.3f);   // 絵の支点は上のはし
             }
 
