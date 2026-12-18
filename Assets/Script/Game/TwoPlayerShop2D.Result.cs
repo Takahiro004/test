@@ -466,9 +466,11 @@ public partial class TwoPlayerShop2D
         SetRect(panel, 0f, 0f, view.x * 3f, view.y * 3f);   // 画面の形が違っても全部おおう
 
         string text = result > 0 ? "あなたの\n勝ち！" : result < 0 ? "あなたの\n負け！" : "引き分け！";
-        var main = MakeText("Result", root.transform, p.layer, text, result < 0 ? new Color(0.75f, 0.8f, 0.95f) : Color.white, 3002);
-        SetTextSize(main, 0.22f * size);
-        main.transform.position = new Vector3(0f, CameraFollowY, 0f);   // 画面の真ん中(持ち上げでカメラが上がった分も。合計金額は棚の画面に出す)
+        var main = MakeText("Result", root.transform, p.layer, text, result < 0 ? new Color(0.75f, 0.8f, 0.95f) : Color.white, 3003);
+        // 画面に実際に映っている範囲いっぱいに大きく(Result Word Width。TwoPlayerShop2D.ResultFx.cs の PlayerVisibleRect)
+        Rect vis = PlayerVisibleRect(p);
+        SetTextSize(main, FitSize(text, vis.width * Mathf.Clamp(resultWordWidth, 0.2f, 1f), vis.height * 0.36f, 100f));
+        main.transform.position = new Vector3(vis.center.x, vis.center.y, 0f);   // 画面の真ん中(持ち上げでカメラが上がった分も。合計金額は棚の画面に出す)
         StartResultFx(p, result, root.transform);   // 勝ち: 紙吹雪 / 負け: ガーン(TwoPlayerShop2D.ResultFx.cs)
     }
 
