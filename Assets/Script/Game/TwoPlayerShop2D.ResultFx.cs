@@ -3,12 +3,13 @@ using UnityEngine;
 
 // 勝ち負けが決まったときの演出(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「タイムアップ」→ Result Confetti / Result Gloom)
 //  - 勝った人の画面: 画面の下から、紙吹雪が上へ飛び出す(resultConfettiBursts 回。resultConfettiInterval 秒おき)。ひらひら回りながら落ちてくる
-//  - 負けた人の画面: 画面の上から、マンガの「ガーン」のような、たて線の入った青い影(resultGloom)が下へ垂れてくる
+//  - 負けた人の画面: マンガの「ガーン」(resultGloom)。画面の上のはしから、細い黒いたて線(先がとがる)がたくさん下へ伸びてきて、
+//    画面の色が明るい灰色(resultGloomStartColor)から暗い灰色(resultGloomEndColor)へだんだん暗くなる。負けの文字はこい紺色
 //  - 引き分けのときは、どちらも出さない
-//  - どちらも勝ち負けの文字(3002)より奥・画面の色(3000)より手前(3001)。絵はスクリプトで描く
+//  - どちらも勝ち負けの文字(3002)より奥・画面の色(3000)より手前(3001)。絵はスクリプトで描く(GetGloomLineSprite)
 public partial class TwoPlayerShop2D
 {
-    static Sprite gloomSprite;
+    static Sprite gloomLineSprite;
 
     // ShowResultOnPlayerScreen から。root は勝ち負けの表示の入れ物(シーンを読み込み直すと一緒に消える)
     void StartResultFx(Player p, int result, Transform root)
@@ -89,83 +90,86 @@ public partial class TwoPlayerShop2D
     // ---------- ガーン(負け) ----------
     void ShowGloom(Player p, Transform root)
     {
-        Vector2 view = PlayerViewSize();
-        var sr = new GameObject("Gloom").AddComponent<SpriteRenderer>();
-        sr.transform.SetParent(root, false);
-        sr.gameObject.layer = p.layer;
-        sr.sprite = GetGloomSprite();
-        sr.sortingOrder = 3001;
-        sr.color = new Color(1f, 1f, 1f, Mathf.Clamp01(resultGloomAlpha));
-        StartCoroutine(GloomRoutine(sr, view));
+        StartCoroutine(GloomRoutine(p, root));
     }
 
-    // 画面の上のはしから、下へ垂れてくる(上を支点に、縦にのびる)。そのあと、少しだけ上下にゆれる
-    IEnumerator GloomRoutine(SpriteRenderer sr, Vector2 view)
+    class GloomLine
     {
-        Vector2 ss = sr.sprite.bounds.size;
-        float w = view.x * Mathf.Clamp(resultGloomWidth, 0.1f, 1f);
-        float h = view.y * Mathf.Clamp(resultGloomHeight, 0.05f, 1f);
+        public SpriteRenderer sr;
+        public float x, w, len, delay;
+    }
+
+    IEnumerator GloomRoutine(Player p, Transform root)
+    {
+        Vector2 view = PlayerViewSize();
         float topY = CameraFollowY + view.y / 2f;
+        var panel = root.Find("Panel") != null ? root.Find("Panel").GetComponent<SpriteRenderer>() : null;
+        var word = root.Find("Result") != null ? root.Find("Result").GetComponent<TextMesh>() : null;
+        if (word != null) word.color = new Color(0.1f, 0.12f, 0.25f);   // 明るい灰色の上でも暗い灰色の上でも読めるように、こい紺色
+
+        // 細いたて線を、画面の横いっぱいにばらばらに並べる(長さ・太さ・伸び始める時刻もばらばら)
+        var lines = new System.Collections.Generic.List<GloomLine>();
+        int n = Mathf.Max(1, resultGloomLines);
+        float maxLen = view.y * Mathf.Clamp(resultGloomLength, 0.05f, 1f);
+        Sprite sprite = GetGloomLineSprite();
+        Vector2 ss = sprite.bounds.size;
+        for (int i = 0; i < n; i++)
+        {
+            var sr = new GameObject("GloomLine").AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(root, false);
+            sr.gameObject.layer = p.layer;
+            sr.sprite = sprite;
+            sr.sortingOrder = 3001;
+            sr.color = resultGloomLineColor;
+            float slot = view.x * 1.04f / n;
+            lines.Add(new GloomLine
+            {
+                sr = sr,
+                x = -view.x * 0.52f + slot * (i + Random.Range(0.15f, 0.85f)),
+                w = view.x * Random.Range(0.006f, 0.016f),
+                len = maxLen * Random.Range(0.3f, 1f),
+                delay = Random.Range(0f, 0.6f),
+            });
+        }
+
         for (float time = 0f; ; time += Time.deltaTime)
         {
-            if (sr == null) yield break;
-            float t = Mathf.Clamp01(time / 0.6f);
-            float grow = 1f - (1f - t) * (1f - t) * (1f - t);                            // はじめ速く、最後ゆっくり
-            float bob = t >= 1f ? 1f + 0.03f * Mathf.Sin((time - 0.6f) * 2.2f) : 1f;     // 垂れたあと、ゆっくりのびちぢみ
-            sr.transform.localScale = new Vector3(w / ss.x, h / ss.y * grow * bob, 1f);
-            sr.transform.position = new Vector3(0f, topY, -0.3f);   // 絵の支点は上のはし
+            if (root == null) yield break;
+            // 画面の色: 明るい灰色 → だんだん暗い灰色
+            if (panel != null)
+                panel.color = Color.Lerp(resultGloomStartColor, resultGloomEndColor, Mathf.SmoothStep(0f, 1f, time / Mathf.Max(0.1f, resultGloomDarkTime)));
+            // たて線: 上のはしから、さっと伸びて、そのあともじわじわ伸びる
+            foreach (var l in lines)
+            {
+                if (l.sr == null) continue;
+                float t = time - l.delay;
+                float k = t <= 0f ? 0f : t < 0.35f ? 1f - (1f - t / 0.35f) * (1f - t / 0.35f) : 1f + Mathf.Min(0.25f, (t - 0.35f) * 0.06f);
+                l.sr.enabled = k > 0f;
+                l.sr.transform.localScale = new Vector3(l.w / ss.x, Mathf.Max(0.0001f, l.len * k) / ss.y, 1f);
+                l.sr.transform.position = new Vector3(l.x, topY, -0.3f);   // 絵の支点は上のはし
+            }
             yield return null;
         }
     }
 
-    // たて線(こい灰色)の入った、青い影。上のはしは波打ち、下は線ごとに長さがちがって、ぽたっと丸い(上が支点)
-    static Sprite GetGloomSprite()
+    // たて線1本の絵(白。上が太くて、下へ行くほど細くなり、先がとがる。支点は上のはしの真ん中)。色をかけて使う
+    static Sprite GetGloomLineSprite()
     {
-        if (gloomSprite != null) return gloomSprite;
-        const int W = 256, H = 256;
-        const int lines = 5;
-        float[] len = { 0.55f, 0.66f, 0.8f, 0.7f, 0.88f };   // 線の長さ(上から。高さの割合)
-        Color blue = new Color(0.63f, 0.77f, 0.97f), dark = new Color(0.26f, 0.26f, 0.28f);
+        if (gloomLineSprite != null) return gloomLineSprite;
+        const int W = 16, H = 128;
         var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         var px = new Color[W * H];
-        float colW = (W - 16f) / lines;            // 線1本ぶんの幅(ピクセル)
-        float barW = colW * 0.34f;                 // 線の太さ
-        float r = colW * 0.42f;                    // 影の下のはしの丸み
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
             {
-                float d = (H - 1 - y) + 0.5f;      // 上からのピクセル数
-                float fx = x + 0.5f;
-                // 青い影: 線ごとの、下が丸い四角を合わせる(となりと長さがちがうと、段とくぼみになる)
-                float inside = -1e9f;
-                for (int i = 0; i < lines; i++)
-                {
-                    float cx = 8f + colW * (i + 0.5f);
-                    float bottom = len[i] * H + colW * 0.25f;
-                    // 丸い角の四角(上は絵の外 -H まで続く)までの距離。中なら負
-                    float cyb = (bottom - H) / 2f, hh = (bottom + H) / 2f, hw = colW / 2f + 1f;
-                    float qx = Mathf.Abs(fx - cx) - hw + r, qy = Mathf.Abs(d - cyb) - hh + r;
-                    float ox = Mathf.Max(qx, 0f), oy = Mathf.Max(qy, 0f);
-                    float dist = Mathf.Sqrt(ox * ox + oy * oy) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
-                    inside = Mathf.Max(inside, -dist);
-                }
-                float wave = 6f + 4f * Mathf.Sin(fx / W * Mathf.PI * 6f);   // 上のはしの波
-                inside = Mathf.Min(inside, d - wave);
-                float a = Mathf.Clamp01(inside + 0.5f);
-                Color c = new Color(blue.r, blue.g, blue.b, a);
-                // こい灰色のたて線
-                for (int i = 0; i < lines; i++)
-                {
-                    float cx = 8f + colW * (i + 0.5f);
-                    float bx = barW / 2f - Mathf.Abs(fx - cx), by = Mathf.Min(d - 14f, len[i] * H - d);
-                    float ba = Mathf.Clamp01(Mathf.Min(bx, by) + 0.5f);
-                    if (ba > 0f) c = Color.Lerp(c, new Color(dark.r, dark.g, dark.b, 1f), ba);
-                }
-                px[y * W + x] = c;
+                float v = (y + 0.5f) / H;                        // 0 = 下(先) → 1 = 上(根もと)
+                float half = W / 2f * 0.9f * Mathf.Pow(v, 0.7f);  // 下へ行くほど細く
+                float a = Mathf.Clamp01(half - Mathf.Abs(x + 0.5f - W / 2f) + 0.5f);
+                px[y * W + x] = new Color(1f, 1f, 1f, a);
             }
         tex.SetPixels(px);
         tex.Apply();
-        gloomSprite = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 1f), 100f);   // 支点は上のはしの真ん中
-        return gloomSprite;
+        gloomLineSprite = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 1f), 100f);
+        return gloomLineSprite;
     }
 }
