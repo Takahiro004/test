@@ -700,13 +700,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
   debugMode: 0
-  debugProducts:
-  - "\u304E\u3085\u3046\u306B\u3085\u3046"
-  - "\u3053\u30FC\u3089"
-  - "\u308A\u3093\u3054"
-  - "\u3076\u3069\u3046"
-  - "\u3059\u3044\u304B"
-  - "\u305A\u308F\u3044\u304B\u306B"
+  debugProducts: []
+  debugMenuItems: 1
   debugPerRow: 4
   targetFrameRate: 60
   switcher: {fileID: 0}
@@ -841,6 +836,7 @@ MonoBehaviour:
   timerGauge: 1
   timerGaugeIcon: {fileID: 0}
   timerGaugeWidth: 0.86
+  timerHideGaugeOnTimeUp: 1
   timerGaugeBarHeight: 0.06
   timerKnobDiameter: 0.3
   timerBarMainColor: {r: 1, g: 0.78, b: 0.05, a: 1}
@@ -863,13 +859,36 @@ MonoBehaviour:
   bagLiftOnTimeUp: 1
   bagTearEnabled: 1
   bagCreakEnabled: 1
-  gameTime: 120
+  matchTime: 180
   entryCountdown: 3
   menuRevealTime: 5
   menuRevealBadgeSize: 0.28
   entryTitle: "\u8A70\u3081\u653E\u984C\u30D0\u30C8\u30EB"
   timerWarningTime: 10
   resultRestartDelay: 1.5
+  resultWordWidth: 0.9
+  resultConfetti: 1
+  resultConfettiCount: 60
+  resultConfettiBursts: 3
+  resultConfettiInterval: 0.9
+  resultConfettiKeep: 1
+  resultConfettiRainRate: 25
+  resultGloom: 1
+  resultLoseFx: 0
+  resultRainRate: 110
+  resultRainColor: {r: 0.78, g: 0.86, b: 1, a: 0.55}
+  resultRainAngle: -12
+  resultRainStartColor: {r: 0.55, g: 0.6, b: 0.68, a: 0.95}
+  resultRainEndColor: {r: 0.2, g: 0.23, b: 0.3, a: 0.96}
+  resultGloomLineCount: 90
+  resultGloomMaxLength: 0.62
+  resultGloomStopAtWord: 1
+  resultGloomWordOverlap: 0.02
+  resultGloomShade: 0.65
+  resultGloomLineColor: {r: 0.05, g: 0.05, b: 0.07, a: 1}
+  resultGloomStartColor: {r: 0.9, g: 0.9, b: 0.92, a: 0.95}
+  resultGloomEndColor: {r: 0.5, g: 0.5, b: 0.55, a: 0.95}
+  resultGloomDarkTime: 3
   resultBarScreenAmount: 10000
   resultBarFollowHeight: 0.7
   resultBarMinWidth: 1
@@ -2036,7 +2055,7 @@ MonoBehaviour:
   bagFrontMultiplyStrength: 3
   bagFrontScale: {x: 1.05, y: 1.25}
   bagFrontOffset: {x: 0, y: -0.6}
-  menuList:
+  menus:
   - name: "\u30AB\u30EC\u30FC"
     ingredients:
     - "\u304E\u3085\u3046\u306B\u304F"
@@ -2050,8 +2069,8 @@ MonoBehaviour:
   - name: "\u6D77\u9BAE\u4E3C"
     ingredients:
     - "\u307E\u3050\u308D"
-    - "\u305F\u3044"
-    - "\u3072\u3089\u3081"
+    - "\u3082\u3069\u308A\u304C\u3064\u304A"
+    - "\u3044\u308F\u3057"
   - name: "\u8089\u3058\u3083\u304C"
     ingredients:
     - "\u304E\u3085\u3046\u306B\u304F"
@@ -2082,8 +2101,22 @@ MonoBehaviour:
   menuLabelPosition: {x: -0.45, y: 0.3}
   menuLabelSize: 1
   menuIngredientBoost: 0.25
+  menuIngredientTimes: 2
+  menuIngredientFrom: 0.08
+  menuIngredientFirstTo: 0.3
+  menuIngredientTo: 0.85
+  menuIngredientRushMargin: 0.05
   menuBonusRate: 1.2
   menuCompleteTime: 2.5
+  menuMemoDishDone: 1
+  menuDishFx: 1
+  menuDishFxTime: 2.2
+  menuDishFxPause: 0.25
+  menuDishFxSize: 0.6
+  menuDishFxTilt: 35
+  menuDishFxModelRotation: {x: 0, y: 0, z: 0}
+  menuDishFxSpinSpeed: 60
+  menuDishFxDark: 0.6
   grabWindow: 0.5
   clashMode: 0
   clashMashCount: 10
