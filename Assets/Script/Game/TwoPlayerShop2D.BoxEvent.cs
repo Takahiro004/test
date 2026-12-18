@@ -63,8 +63,8 @@ public partial class TwoPlayerShop2D
         if (!boxEventEnabled || p1 == null || p2 == null) return;
         if (!boxEventActive)
         {
-            if (boxEventDone || InEntry || entryPhase == -1 || shooterOn || IsTimeUp || timeLeft < 0f || gameTime <= 0f) return;
-            if (gameTime - timeLeft >= Mathf.Max(0f, boxEventTime)) StartBoxEvent();
+            if (boxEventDone || InEntry || entryPhase == -1 || shooterOn || IsTimeUp || timeLeft < 0f || matchTime <= 0f) return;
+            if (matchTime - timeLeft >= Mathf.Max(0f, boxEventTime)) StartBoxEvent();
             return;
         }
         if (IsTimeUp) { EndBoxEvent(); return; }

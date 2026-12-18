@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 制限時間(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs)
-// ゲーム開始(エントリー画面のカウントダウンが終わったとき。エントリー画面が無ければ再生したとき)から gameTime 秒を数え、棚の画面に残り時間を出す。0 になったら「タイムアップ！」
+// ゲーム開始(エントリー画面のカウントダウンが終わったとき。エントリー画面が無ければ再生したとき)から matchTime 秒を数え、棚の画面に残り時間を出す。0 になったら「タイムアップ！」
 // 出し方(Timer Gauge が ON): 棚の画面の上の空き場所に横長のゲージ。はじめは満タンで、右端から左へ減っていく。
 //   動画の再生バーのような細い線(残り = Timer Bar Main Color(黄色)・過ぎた所 = Timer Bar Passed Color)。減っていく端に丸(つまみ。Timer Knob Size)があり、
 //   高額ラッシュ(高額商品が並び始めてから終わりまで)は、少し明るい黄色(Timer Bar Rush Color)で初めから区切り、加速の矢印(<<<)を重ねて左へ流す(Timer Rush Arrows)。
@@ -21,7 +21,7 @@ public partial class TwoPlayerShop2D
     void UpdateGameTimer()
     {
         // 時間は表示を消していても数える
-        if (timeLeft < 0f) timeLeft = Mathf.Max(0f, gameTime);
+        if (timeLeft < 0f) timeLeft = Mathf.Max(0f, matchTime);
         if (!InEntry && entryPhase != -1 && !BoxEventPausingTimer && !ClashPausingTimer && !DebugNoTimeLimit) timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);   // 段ボールイベント・掴み合いの間も止める(TwoPlayerShop2D.BoxEvent.cs / .Clash.cs)   // エントリー中は数えない(TwoPlayerShop2D.Entry.cs)
 
         if (timerText == null)
@@ -78,7 +78,7 @@ public partial class TwoPlayerShop2D
         float gaugeY = view.y / 2f - spaceH / 2f;
         float left = -w / 2f;
 
-        float ratio = gameTime > 0f ? Mathf.Clamp01(timeLeft / gameTime) : 0f;
+        float ratio = matchTime > 0f ? Mathf.Clamp01(timeLeft / matchTime) : 0f;
         float fw = w * ratio;
         float cx = left + fw;   // 丸の真ん中 = 残りと過ぎた部分の境目
         // 過ぎた部分(右)は薄く、残り(左)は Timer Bar Main Color
@@ -87,7 +87,7 @@ public partial class TwoPlayerShop2D
         timerGaugeBack.GetComponent<SpriteRenderer>().color = timerBarPassedColor;
         // 高額商品ゾーン(高額商品が並び始めてから終わりまで)は、初めから別の色で区切っておく
         float zoneAt = timerHighRankColor ? HighRankZoneStart() : -1f;   // 始まる時刻(残り秒数)。無ければ -1
-        float zx = zoneAt > 0f ? left + w * Mathf.Clamp01(zoneAt / gameTime) : left;   // ゾーンの右のはし
+        float zx = zoneAt > 0f ? left + w * Mathf.Clamp01(zoneAt / matchTime) : left;   // ゾーンの右のはし
         float zr = Mathf.Min(cx, zx);
         SetRect(timerGaugeZone, (left + zr) / 2f, gaugeY, Mathf.Max(0.001f, zr - left), h);
         timerGaugeZone.gameObject.SetActive(zr - left > 0.001f);
@@ -176,14 +176,14 @@ public partial class TwoPlayerShop2D
     // 高額商品が並び始める時刻(残り秒数。「?」のマーク・予告と同じ条件。いちばん早く並び始めるランクの時刻)。無ければ -1
     float HighRankZoneStart()
     {
-        if (gameTime <= 0f || !(rankWeighting && UseDeck && rankStartProgress != null)) return -1f;
+        if (matchTime <= 0f || !(rankWeighting && UseDeck && rankStartProgress != null)) return -1f;
         float first = 2f;
         for (int rank = Mathf.Clamp(highRankNoticeFrom, 1, 5); rank <= 5; rank++)
         {
             float start = rank - 1 < rankStartProgress.Length ? rankStartProgress[rank - 1] : 0f;
             if (start > 0f) first = Mathf.Min(first, start);
         }
-        return first < 1f ? gameTime * (1f - first) : -1f;
+        return first < 1f ? matchTime * (1f - first) : -1f;
     }
 
     // ---------- ゲージの「?」のマーク ----------
@@ -196,7 +196,7 @@ public partial class TwoPlayerShop2D
     void CollectTimerEvents()
     {
         timerEvents.Clear();
-        if (gameTime <= 0f) return;
+        if (matchTime <= 0f) return;
         if (kidEnabled && kidTimes != null)
             for (int i = 0; i < kidTimes.Length; i++) timerEvents.Add(($"kid{i}", kidTimes[i]));
         if (grannyEnabled && grannyTimes != null)
@@ -206,9 +206,9 @@ public partial class TwoPlayerShop2D
             for (int rank = Mathf.Clamp(highRankNoticeFrom, 1, 5); rank <= 5; rank++)
             {
                 float start = rank - 1 < rankStartProgress.Length ? rankStartProgress[rank - 1] : 0f;
-                if (start > 0f) timerEvents.Add(($"rank{rank}", gameTime * (1f - start)));
+                if (start > 0f) timerEvents.Add(($"rank{rank}", matchTime * (1f - start)));
             }
-        if (boxEventEnabled) timerEvents.Add(("box", gameTime - Mathf.Max(0f, boxEventTime)));
+        if (boxEventEnabled) timerEvents.Add(("box", matchTime - Mathf.Max(0f, boxEventTime)));
     }
 
     void UpdateTimerEventMarks(float left, float w, float gaugeY, float h, float spaceH)
@@ -219,7 +219,7 @@ public partial class TwoPlayerShop2D
         var seen = new System.Collections.Generic.HashSet<string>();
         foreach (var (key, at) in timerEvents)
         {
-            if (at <= 0f || at >= gameTime) continue;
+            if (at <= 0f || at >= matchTime) continue;
             seen.Add(key);
             if (!timerMarks.TryGetValue(key, out var m))
             {
@@ -234,7 +234,7 @@ public partial class TwoPlayerShop2D
                 timerMarks.Remove(key);
                 continue;
             }
-            float x = left + w * Mathf.Clamp01(at / gameTime);
+            float x = left + w * Mathf.Clamp01(at / matchTime);
             // 丸が着いたら、ぽんと大きくなって消える
             if (m.popTime < 0f && timeLeft >= 0f && timeLeft <= at && !InEntry) m.popTime = 0f;
             float s = 1f;
