@@ -96,7 +96,7 @@ public partial class TwoPlayerShop2D
         foreach (var ing in menu.ingredients) if (!names.Contains(ing)) return;
 
         p.completedMenu = menu.name;
-        lastEvent = $"{p.name}が {menu.name} を完成！ これから {menuBonusRate:0.##}倍";
+        lastEvent = $"{p.name}が {menu.name} を完成！ 獲得金額 {menuBonusRate:0.##}倍";
         Debug.Log($"[Shop2D] {lastEvent}");
         StartMenuDishFx(p, menu);   // 料理ができあがる演出(OFF なら前の文字だけ。TwoPlayerShop2D.DishFx.cs)
     }
@@ -543,11 +543,11 @@ public partial class TwoPlayerShop2D
         tex.Apply();
     }
 
-    // 「○○完成！ これから1.2倍」を、その人の画面の真ん中に出す
+    // 「○○完成！ 獲得金額 1.2倍！」を、その人の画面の真ん中に出す
     System.Collections.IEnumerator MenuCompletePopup(Player p, string menuName)
     {
         Vector2 view = PlayerViewSize();
-        var label = MakeText("MenuComplete", null, p.layer, $"{menuName}\n完成！\nこれから {menuBonusRate:0.##}倍", new Color(1f, 0.85f, 0.2f), 2500);
+        var label = MakeText("MenuComplete", null, p.layer, $"{menuName}\n完成！\n獲得金額 {menuBonusRate:0.##}倍！", new Color(1f, 0.85f, 0.2f), 2500);
         float size = view.x / 70f;
         float duration = Mathf.Max(0.1f, menuCompleteTime);
         for (float time = 0f; time < duration; time += Time.deltaTime)
