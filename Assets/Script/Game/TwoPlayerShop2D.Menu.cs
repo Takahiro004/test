@@ -185,7 +185,8 @@ public partial class TwoPlayerShop2D
         // 献立名が用紙の幅からはみ出すときは、文字は小さくせずに2行(以上)に折り返す。そのぶん全部の行が少しだけ詰まる。
         // (折り返しても収まらないときだけ、最後の手段として小さくする FitTextWidth)
         var names = NamesInBag(p);
-        if (p.completedMenu != null && menuMemoDishDone)
+        // 料理ができあがる演出を出すときは、料理がメモへ飛んでいって着くまで、メモは前のまま(Player.memoDoneShown)
+        if (p.completedMenu != null && menuMemoDishDone && (p.memoDoneShown || !menuDishFx))
         {
             LayoutDoneMemo(panel, p, paperW, paperH);   // そろったあと: 献立名・料理の絵・「金額UP！」(TwoPlayerShop2D.MenuDone.cs)
         }
