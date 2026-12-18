@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 //     → 伸び終わったら、カメラが引いて全体を見せる(棒も文字もレジ袋も全部一緒に小さくなる)
 //     → resultBarHoldTime 秒たったら、棒グラフを残したまま勝ち負けの画面へ
 //  - 1P/2P それぞれの画面: 合計金額の多い方に「あなたの勝ち！」、少ない方に「あなたの負け！」、同じなら「引き分け！」を大きく出す
+//  - 勝った人の画面には下から紙吹雪、負けた人の画面には上から「ガーン」(TwoPlayerShop2D.ResultFx.cs)
 //  - 棚の画面: 棒グラフを出していたら、それを残して 1P/2P の名前の下に「Aでもう一度」。出していなければ左右に分けて(左 1P / 右 2P)、1P/2P・合計金額・「Aでもう一度」を出す
 // resultRestartDelay 秒たったら、どちらかが A を押すとシーンを読み込み直して最初から
 public partial class TwoPlayerShop2D
@@ -468,6 +469,7 @@ public partial class TwoPlayerShop2D
         var main = MakeText("Result", root.transform, p.layer, text, result < 0 ? new Color(0.75f, 0.8f, 0.95f) : Color.white, 3002);
         SetTextSize(main, 0.22f * size);
         main.transform.position = new Vector3(0f, CameraFollowY, 0f);   // 画面の真ん中(持ち上げでカメラが上がった分も。合計金額は棚の画面に出す)
+        StartResultFx(p, result, root.transform);   // 勝ち: 紙吹雪 / 負け: ガーン(TwoPlayerShop2D.ResultFx.cs)
     }
 
     // どちらかのコントローラー(参加していないものも)、またはキーボード(Space / Enter)で A

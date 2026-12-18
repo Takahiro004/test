@@ -335,6 +335,22 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float timerWarningTime = 10f;
     [Tooltip("勝ち負けを出してから、Aボタンでもう一度遊べるようになるまでの秒数(連打でうっかり始まらないように)")]
     public float resultRestartDelay = 1.5f;
+    [Tooltip("ON: 勝った人の画面に、画面の下から紙吹雪を上へ飛び出させる")]
+    public bool resultConfetti = true;
+    [Tooltip("紙吹雪を1回に飛ばす枚数")]
+    public int resultConfettiCount = 60;
+    [Tooltip("紙吹雪を飛ばす回数")]
+    public int resultConfettiBursts = 3;
+    [Tooltip("紙吹雪を飛ばす間(秒)")]
+    public float resultConfettiInterval = 0.9f;
+    [Tooltip("ON: 負けた人の画面に、上からマンガの「ガーン」(たて線の入った青い影)を垂らす")]
+    public bool resultGloom = true;
+    [Tooltip("「ガーン」の横幅(画面の横幅の割合)")]
+    public float resultGloomWidth = 0.8f;
+    [Tooltip("「ガーン」の高さ(画面の高さの割合)。勝ち負けの文字にかぶりすぎないように")]
+    public float resultGloomHeight = 0.38f;
+    [Tooltip("「ガーン」の濃さ(0〜1)")]
+    public float resultGloomAlpha = 0.95f;
     [Tooltip("結果発表: 伸び始める位置から画面の上の端までが表す金額(カメラが引く前)")]
     public int resultBarScreenAmount = 10000;
     [Tooltip("結果発表: 棒の先がこの高さ(伸び始める位置〜画面の上の端を1として)まで来たら、カメラが棒の先を追いかけて上へ進む。1なら上の端(レジ袋と金額は画面の外になる)。0.7くらいならレジ袋と金額も見える")]
