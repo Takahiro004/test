@@ -8,8 +8,13 @@ using UnityEngine;
 //  - 商品を取ったら、その商品のカードは山札に戻る。少し待って(Refill Delay)、空いたマスに山札からランダムに1枚引いて置く
 //  - 棚が流れて画面の外で左へ回ったときも、その棚の商品を山札に戻して、引き直す
 //  - 山札が空のときは、そのマスは空いたまま(次に回ってきたときに引く)
-//  - この試合の献立の食材は、試合のあいだに必ず1回以上棚に出す(TwoPlayerShop2D.Menu.cs):
-//    まだ一度も棚に出ていない食材があれば、引くときに menuIngredientBoost の確率でその食材を引く。
+//  - この試合の献立の食材(Menu Ingredient Times が 1 以上のとき。初め 2):
+//    1つの食材につき、試合のあいだにちょうど Menu Ingredient Times 回、間をあけて棚に出す(ふつうの引き方では引かない)。
+//    試合の始めに、出す時刻(試合の進み具合 Menu Ingredient From 〜 To の間)を決めておく(MakeMenuSchedule):
+//    全部の食材の1回目 → 全部の食材の2回目 … の順に、その間を同じくらいの間かくで分け、少しずらす。
+//    同じ食材の1回目と2回目は、だいたい試合の半分くらい離れる。時刻が来たら、次に引くときに必ずその食材を引く。
+//    数えるのは棚に置いたとき(MarkShown)。置いた商品は取られなくても数える(棚が流れて消えても出し直さない)
+//  - Menu Ingredient Times が 0 なら前のやり方: まだ一度も棚に出ていない食材があれば、menuIngredientBoost の確率でその食材を引く。
 //    残り時間が少なくなったら(まだの数 x 棚のスライドの間隔 より少ない)、必ずその食材を引く
 //  - ランクごとの出やすさ(rankWeighting): ランクが高い商品ほど出にくく、試合の終盤に出始める。
 //    ランク r の商品は、試合が rankStartProgress[r-1](0 = 始めから・1 = 終わり)まで進むまで引かない。
@@ -27,17 +32,20 @@ public partial class TwoPlayerShop2D
     {
         deck.Clear();
         shownCards.Clear();
+        menuSchedule.Clear();
+        menuShownCount.Clear();
+        menuScheduleFor = null;
         if (productList == null) return;
         for (int i = 0; i < productList.Length; i++) deck.Add(i);
     }
 
-    // 山札からランダムに1枚引く(空なら -1)。まだ棚に出ていない献立の食材があれば、そちらを先に引くことがある
+    // 山札からランダムに1枚引く(空なら -1)。献立の食材は、出す時刻が来ていればそちらを先に引く(Menu Ingredient Times)
     int DrawCard()
     {
         if (deck.Count == 0) return -1;
-        int menuCard = DrawPendingMenuCard();
+        int menuCard = menuIngredientTimes > 0 ? DrawScheduledMenuCard() : DrawPendingMenuCard();
         if (menuCard >= 0) return menuCard;
-        int k = rankWeighting ? DrawIndexByRank() : Random.Range(0, deck.Count);
+        int k = rankWeighting ? DrawIndexByRank() : DrawIndexPlain();
         if (k < 0) return -1;   // 今出せるランクのカードが残っていない(その場所は空ける)
         int card = deck[k];
         deck.RemoveAt(k);
@@ -61,7 +69,7 @@ public partial class TwoPlayerShop2D
             float w0 = rankWeights != null && r < rankWeights.Length ? Mathf.Max(0f, rankWeights[r]) : 1f;
             float w1 = rankWeightsEnd != null && r < rankWeightsEnd.Length ? Mathf.Max(0f, rankWeightsEnd[r]) : w0;
             float w = Mathf.Lerp(w0, w1, progress);   // 試合の始め → 終わりで、出やすさが変わる
-            weights[i] = progress >= start ? w : 0f;
+            weights[i] = progress >= start && !IsScheduledMenuCard(deck[i]) ? w : 0f;   // 献立の食材は決めた時刻にだけ出す
             sum += weights[i];
         }
         if (sum <= 0f) return -1;
@@ -72,13 +80,108 @@ public partial class TwoPlayerShop2D
             if (pick < 0f && weights[i] > 0f) return i;
         }
         for (int i = deck.Count - 1; i >= 0; i--) if (weights[i] > 0f) return i;   // 計算の誤差で最後まで来たとき
-        return Random.Range(0, deck.Count);
+        return -1;
+    }
+
+    // ランクを使わないとき: 献立の食材(決めた時刻にだけ出す)以外から、ふつうにランダムに引く。無ければ -1
+    int DrawIndexPlain()
+    {
+        var ok = new List<int>();
+        for (int i = 0; i < deck.Count; i++) if (!IsScheduledMenuCard(deck[i])) ok.Add(i);
+        return ok.Count == 0 ? -1 : ok[Random.Range(0, ok.Count)];
+    }
+
+    // ---------- 献立の食材を、決めた回数・決めた時刻に出す(Menu Ingredient Times) ----------
+    readonly Dictionary<string, List<float>> menuSchedule = new Dictionary<string, List<float>>();   // 食材 → 出す時刻(試合の進み具合)の一覧
+    readonly Dictionary<string, int> menuShownCount = new Dictionary<string, int>();                 // 食材 → 棚に置いた回数
+    MenuRecipe menuScheduleFor;   // どの献立で時刻を決めたか
+
+    // このカードは、決めた時刻にだけ出す献立の食材か
+    bool IsScheduledMenuCard(int card)
+    {
+        if (menuIngredientTimes <= 0 || !menuMission || currentMenu == null || currentMenu.ingredients == null) return false;
+        var info = card >= 0 && card < productList.Length ? productList[card] : null;
+        return info != null && System.Array.IndexOf(currentMenu.ingredients, info.name) >= 0;
+    }
+
+    // 出す時刻を決める: 全部の食材の1回目 → 2回目 … の順に、From 〜 To を同じくらいの間かくで分けて、少しずらす
+    void MakeMenuSchedule()
+    {
+        menuSchedule.Clear();
+        menuShownCount.Clear();
+        menuScheduleFor = currentMenu;
+        if (currentMenu == null || currentMenu.ingredients == null) return;
+        var ings = new List<string>();
+        foreach (var ing in currentMenu.ingredients) if (!string.IsNullOrEmpty(ing) && !ings.Contains(ing)) ings.Add(ing);
+        int times = Mathf.Max(1, menuIngredientTimes);
+        int total = ings.Count * times;
+        if (total == 0) return;
+        float from = Mathf.Clamp01(menuIngredientFrom), to = Mathf.Clamp(menuIngredientTo, from, 1f);
+        float step = (to - from) / total;
+        int n = 0;
+        string lastIng = null;   // 前の回の最後の食材
+        for (int round = 0; round < times; round++)
+        {
+            // その回の食材の順番はばらばら(ただし前の回の最後と、この回の最初が同じ食材にならないようにする)
+            var order = new List<string>(ings);
+            for (int i = order.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (order[i], order[j]) = (order[j], order[i]); }
+            if (order.Count > 1 && order[0] == lastIng) (order[0], order[1]) = (order[1], order[0]);
+            foreach (var ing in order)
+            {
+                float t = from + step * (n + 0.5f) + Random.Range(-0.3f, 0.3f) * step;   // 少しずらす(となりと入れ替わらない範囲)
+                if (!menuSchedule.TryGetValue(ing, out var list)) menuSchedule[ing] = list = new List<float>();
+                list.Add(t);
+                n++;
+                lastIng = ing;
+            }
+        }
+        foreach (var ing in ings) menuShownCount[ing] = 0;
+        var sb = new System.Text.StringBuilder("[Shop2D] 献立の食材を出す時刻(試合の進み具合):");
+        foreach (var kv in menuSchedule) sb.Append($" {kv.Key}=" + string.Join("/", kv.Value.ConvertAll(x => x.ToString("0.00"))));
+        Debug.Log(sb.ToString());
+    }
+
+    // 時刻が来ている献立の食材があれば、そのカードを引く(いちばん早い時刻のもの)。無ければ -1
+    int DrawScheduledMenuCard()
+    {
+        if (!menuMission || currentMenu == null || productList == null) return -1;
+        if (menuScheduleFor != currentMenu) MakeMenuSchedule();
+        if (timeLeft < 0f) return -1;   // 試合が始まる前(最初に棚を並べるとき)は出さない
+        float progress = GameProgress;
+        string best = null;
+        float bestTime = float.MaxValue;
+        foreach (var kv in menuSchedule)
+        {
+            int shown = menuShownCount.TryGetValue(kv.Key, out var c) ? c : 0;
+            if (shown >= kv.Value.Count) continue;          // もう決めた回数出した
+            float t = kv.Value[shown];
+            if (t > progress || t >= bestTime) continue;    // まだ時刻が来ていない
+            if (FindDeckCard(kv.Key) < 0) continue;         // 山札に無い(今棚に出ている)
+            best = kv.Key;
+            bestTime = t;
+        }
+        if (best == null) return -1;
+        int card = FindDeckCard(best);
+        deck.Remove(card);
+        return card;
+    }
+
+    // 山札の中の、その名前のカード(無ければ -1)
+    int FindDeckCard(string name)
+    {
+        foreach (int card in deck)
+            if (productList[card] != null && productList[card].name == name) return card;
+        return -1;
     }
 
     // 棚に置いたカードを覚える(PlaceProduct から)
     void MarkShown(int card)
     {
-        if (card >= 0) shownCards.Add(card);
+        if (card < 0) return;
+        shownCards.Add(card);
+        // 献立の食材を棚に置いた回数を数える(Menu Ingredient Times)
+        var info = productList != null && card < productList.Length ? productList[card] : null;
+        if (info != null && menuShownCount.TryGetValue(info.name, out var c)) menuShownCount[info.name] = c + 1;
     }
 
     // まだ一度も棚に出ていない献立の食材のカードを引く(引かないときは -1)
