@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 献立がそろったあとの、袋の画面のメモ用紙(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「献立ミッション」→ Menu Memo Dish Done)
-// そろったら、食材の一覧の代わりに、上から「○○完成！」・料理の絵・「獲得金額」・「1.2倍」を出す(用紙と一緒に傾ける)。
+// そろったら、食材の一覧の代わりに、上から「○○完成！」・料理の絵・「これから入れる商品の」・大きく「金額UP！」を出す(何倍かは書かない)(用紙と一緒に傾ける)。
 //  - 料理の絵は、料理の3Dモデル(Resources/Dishes/。.DishFx.cs の DishModelFiles)を、演出と同じ向き(手前にかたむけて少し回す)で撮影した画像。
 //    献立ごとに1回だけ撮る。モデルが無い献立は、絵の代わりに献立のマーク(MenuBadgeSprite)
 //  - .Menu.cs の UpdateMenuPanel から LayoutDoneMemo。そろう前は HideDoneMemo で隠す
@@ -29,7 +29,7 @@ public partial class TwoPlayerShop2D
             panel.dish.sortingOrder = 1624;   // メモ用紙(1620)より手前、文字(1625)より奥
         }
         if (panel.bonusLabel == null)
-            panel.bonusLabel = MakeText("MemoBonusLabel", panel.root, layer, "獲得金額", new Color(0.82f, 0.54f, 0f), 1625);
+            panel.bonusLabel = MakeText("MemoBonusLabel", panel.root, layer, "これから入れる商品の", new Color(0.82f, 0.54f, 0f), 1625);
         if (panel.bonusRate == null)
         {
             panel.bonusRate = MakeText("MemoBonusRate", panel.root, layer, "", new Color(0.86f, 0.22f, 0.1f), 1626);
@@ -64,14 +64,14 @@ public partial class TwoPlayerShop2D
         panel.dish.transform.localRotation = rot;
         panel.dish.transform.localPosition = Pos(0.43f);
 
-        // 下: 「獲得金額」と、大きく「1.2倍」
+        // 下: 「これから入れる商品の」と、大きく「金額UP！」
         float labelSize = paperH * 0.11f / 6.4f;
         SetTextSize(panel.bonusLabel, labelSize);
         panel.bonusLabel.transform.localRotation = rot;
         FitTextWidth(panel.bonusLabel, labelSize, textW);
         panel.bonusLabel.transform.localPosition = Pos(0.69f);
 
-        panel.bonusRate.text = $"{menuBonusRate:0.##}倍";
+        panel.bonusRate.text = "金額UP！";
         float rateSize = paperH * 0.2f / 6.4f;
         SetTextSize(panel.bonusRate, rateSize);
         panel.bonusRate.transform.localRotation = rot;

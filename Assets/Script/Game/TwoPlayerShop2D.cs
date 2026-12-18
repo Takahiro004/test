@@ -1085,7 +1085,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float menuBonusRate = 1.2f;
     [Tooltip("「○○完成！」を出しておく秒数")]
     public float menuCompleteTime = 2.5f;
-    [Tooltip("献立がそろったら、袋の画面のメモ用紙を「○○完成！」・料理の絵・「獲得金額 1.2倍」に変える(食材の一覧は出さない)。OFF なら前のまま(食材の一覧の上に「完成！1.2倍」)")]
+    [Tooltip("献立がそろったら、袋の画面のメモ用紙を「○○完成！」・料理の絵・「これから入れる商品の 金額UP！」に変える(食材の一覧は出さない)。OFF なら前のまま(食材の一覧の上に「完成！1.2倍」)")]
     public bool menuMemoDishDone = true;
     [Tooltip("献立がそろったときに「料理ができあがる」演出を出す(食材のアイコンが真ん中に集まってボフン → 料理の3Dモデルが出る。モデルは Assets/Resources/Dishes/)。OFF なら前の文字だけ")]
     public bool menuDishFx = true;

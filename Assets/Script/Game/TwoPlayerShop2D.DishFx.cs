@@ -8,7 +8,7 @@ using UnityEngine;
 //  2. 真ん中に集まったら「ボフン」: 白い光がぱっと広がり、けむりのつぶが散る
 //  3. けむりの中から料理の3Dモデルが、ぽんと大きく出て、うしろに光のすじが回る。料理はゆっくり回り続ける
 //     (お皿が真横から見えないように、手前に Menu Dish Fx Tilt 度かたむける)
-//  4. 上に「○○完成！」、下に「これから1.2倍」。Menu Dish Fx Time 秒たったら小さくなって消える
+//  4. 上に「○○完成！」、下に「これから入れる商品の 金額UP！」(何倍かは書かない)。Menu Dish Fx Time 秒たったら小さくなって消える
 //  - 料理のモデルは Assets/Resources/Dishes/ の .fbx(献立名 → ファイル名は下の DishModelFiles)。
 //    モデルが無い献立は、モデルの代わりに大きな星(光)を出す(ほかは同じ)
 //  - Menu Dish Fx が OFF なら、前の文字だけの「○○完成！」(MenuCompletePopup)
@@ -196,15 +196,15 @@ public partial class TwoPlayerShop2D
 
         // ---------- 4. 文字 ----------
         string titleText = $"{menu.name} 完成！";
-        string bonusText = $"これから {menuBonusRate:0.##}倍";
+        string bonusText = "これから入れる商品の\n金額UP！";   // 何倍かは書かない(2026-12-18 プログラマー)
         var title = MakeText("DishTitle", root, layer, titleText, new Color(1f, 0.86f, 0.2f), 2491);
         SetTextSize(title, FitSize(titleText, W * 0.9f, H * 0.12f, S / 40f));
         title.transform.localPosition = center + new Vector3(0f, dishSize * 0.62f + H * 0.05f, 0f);
         title.transform.position = new Vector3(title.transform.position.x, title.transform.position.y, nearZ);
         AddWordOutline(title, new Color(0.45f, 0.18f, 0.02f));
         var bonus = MakeText("DishBonus", root, layer, bonusText, Color.white, 2491);
-        SetTextSize(bonus, FitSize(bonusText, W * 0.8f, H * 0.08f, S / 60f));
-        bonus.transform.localPosition = center + new Vector3(0f, -dishSize * 0.55f - H * 0.04f, 0f);
+        SetTextSize(bonus, FitSize(bonusText, W * 0.8f, H * 0.13f, S / 60f));
+        bonus.transform.localPosition = center + new Vector3(0f, -dishSize * 0.55f - H * 0.075f, 0f);
         bonus.transform.position = new Vector3(bonus.transform.position.x, bonus.transform.position.y, nearZ);
         AddWordOutline(bonus, new Color(0.85f, 0.35f, 0.05f));
         title.transform.localScale = Vector3.zero;
