@@ -275,6 +275,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Sprite timerGaugeIcon;
     [Tooltip("ゲージの横幅(棚の画面の横幅の割合)")]
     public float timerGaugeWidth = 0.86f;
+    [Tooltip("ON: タイムアップしたら、棚の画面のゲージを消す(「タイムアップ！」や結果の文字と重なるため)")]
+    public bool timerHideGaugeOnTimeUp = true;
     [Tooltip("ゲージの太さ(上の空き場所の高さの割合)")]
     public float timerGaugeBarHeight = 0.06f;
     [Tooltip("丸(つまみ)の大きさ(直径。上の空き場所の高さの割合)。アイコンはこの丸の中に入る")]
