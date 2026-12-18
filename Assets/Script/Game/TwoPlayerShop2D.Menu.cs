@@ -215,8 +215,17 @@ public partial class TwoPlayerShop2D
         panel.title.transform.localRotation = panel.paper.localRotation;
         panel.title.transform.localPosition = textTop;
         panel.memo.transform.localRotation = panel.paper.localRotation;
-        // 献立名(と「完成！」)の行のぶん下から
-        panel.memo.transform.localPosition = textTop + panel.paper.localRotation * new Vector3(0f, -lineSize * 6.4f * (titleLines + extra), 0f);
+        // 献立名(と「完成！」)の下から。献立名の実際の高さを測って、その下に少しすき間をあけて置く
+        // (前は「1行の高さ x 行数」で計算していたが、フォントによって実際の行の高さがそれより大きく、
+        //  「完成！1.2倍」の行が出ると食材の1行目と重なった)
+        float lineH = lineSize * 6.4f;
+        float titleH = Mathf.Max(LocalTextHeight(panel.title, panel.root), lineH * (titleLines + extra) * 0.5f);
+        float gap = lineH * 0.15f;
+        panel.memo.transform.localPosition = textTop + panel.paper.localRotation * new Vector3(0f, -(titleH + gap), 0f);
+        // 食材の一覧が用紙の下からはみ出すなら、収まるまで小さくする
+        float memoRoom = paperH * (1f - 0.06f - 0.05f) - titleH - gap;
+        float memoH = LocalTextHeight(panel.memo, panel.root);
+        if (memoRoom > 0.0001f && memoH > memoRoom) panel.memo.characterSize *= memoRoom / memoH;
         PlaceMemoBadge(panel, paperW, paperH);   // メモ用紙の左上の献立のマーク(TwoPlayerShop2D.MenuBadge.cs)
 
         // 食材のアイコン(メモの反対側に並べる)
@@ -317,6 +326,17 @@ public partial class TwoPlayerShop2D
 
     // 文字を size の大きさにする。ただし横幅が maxWidth を超えるなら、収まる大きさまで小さくする。
     // (今の横幅 ÷ 今の大きさ で「大きさ 1 あたりの横幅」を出して計算する。文字を変えたフレームは横幅がまだ前のままのことがあるが、次のフレームで合う)
+    // 文字の、見た目の高さ(傾きの分を取り除く。space の中の長さ)
+    static float LocalTextHeight(TextMesh tm, Transform space)
+    {
+        Vector3 box = tm.GetComponent<MeshRenderer>().bounds.size;
+        float ang = tm.transform.eulerAngles.z * Mathf.Deg2Rad;
+        float cos = Mathf.Abs(Mathf.Cos(ang)), sin = Mathf.Abs(Mathf.Sin(ang));
+        float h = cos * cos - sin * sin > 0.1f ? (box.y * cos - box.x * sin) / (cos * cos - sin * sin) : box.y;
+        float scale = space != null ? Mathf.Abs(space.lossyScale.y) : 1f;
+        return h / Mathf.Max(0.0001f, scale);
+    }
+
     static void FitTextWidth(TextMesh tm, float size, float maxWidth)
     {
         float want = size * 64f / Mathf.Max(1, tm.fontSize);   // SetTextSize と同じ計算
