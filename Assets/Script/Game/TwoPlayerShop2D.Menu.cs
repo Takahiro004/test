@@ -59,7 +59,7 @@ public partial class TwoPlayerShop2D
         public MenuRecipe builtFor;    // どの献立で作ったか
         public SpriteRenderer badge;   // メモ用紙の左上の献立のマーク(TwoPlayerShop2D.MenuBadge.cs)
         public SpriteRenderer dish;    // そろったあとに出す料理の絵(TwoPlayerShop2D.MenuDone.cs)
-        public TextMesh bonusLabel, bonusRate;   // そろったあとの「獲得金額」「1.2倍」
+        public TextMesh bonusLabel, bonusRate;   // そろったあとの「これから入れる商品の」「金額UP！」
         public bool[] gotBefore;       // 前のフレームで袋に入っていたか(入った瞬間にキラキラを出す。TwoPlayerShop2D.MenuSparkle.cs)
     }
     readonly MenuPanel[] menuPanels = new MenuPanel[2];
@@ -136,7 +136,7 @@ public partial class TwoPlayerShop2D
 
             var sb = new System.Text.StringBuilder();
             sb.Append($"献立：{currentMenu.name}");
-            if (p.completedMenu != null) sb.Append($"  <color=#FFD93D>完成！ {menuBonusRate:0.##}倍</color>");
+            if (p.completedMenu != null) sb.Append("  <color=#FFD93D>完成！ 金額UP</color>");
             var names = NamesInBag(p);
             foreach (var ing in currentMenu.ingredients)
             {
@@ -187,7 +187,7 @@ public partial class TwoPlayerShop2D
         var names = NamesInBag(p);
         if (p.completedMenu != null && menuMemoDishDone)
         {
-            LayoutDoneMemo(panel, p, paperW, paperH);   // そろったあと: 献立名・料理の絵・獲得金額の倍率(TwoPlayerShop2D.MenuDone.cs)
+            LayoutDoneMemo(panel, p, paperW, paperH);   // そろったあと: 献立名・料理の絵・「金額UP！」(TwoPlayerShop2D.MenuDone.cs)
         }
         else
         {
@@ -209,7 +209,7 @@ public partial class TwoPlayerShop2D
             }
             lineSize = paperH / (titleLines + extra + ingLines + 1.5f) / 6.4f;
             string title = string.Join("\n", titleParts);
-            if (extra > 0) title += $"\n<color=#D08A00>完成！{menuBonusRate:0.##}倍</color>";
+            if (extra > 0) title += "\n<color=#D08A00>完成！金額UP</color>";
             panel.title.text = title;
             var sb = new System.Text.StringBuilder();
             foreach (var ing in currentMenu.ingredients)
@@ -543,11 +543,11 @@ public partial class TwoPlayerShop2D
         tex.Apply();
     }
 
-    // 「○○完成！ 獲得金額 1.2倍！」を、その人の画面の真ん中に出す
+    // 「○○完成！ これから入れる商品の金額UP！」を、その人の画面の真ん中に出す
     System.Collections.IEnumerator MenuCompletePopup(Player p, string menuName)
     {
         Vector2 view = PlayerViewSize();
-        var label = MakeText("MenuComplete", null, p.layer, $"{menuName}\n完成！\n獲得金額 {menuBonusRate:0.##}倍！", new Color(1f, 0.85f, 0.2f), 2500);
+        var label = MakeText("MenuComplete", null, p.layer, $"{menuName}\n完成！\nこれから入れる商品の\n金額UP！", new Color(1f, 0.85f, 0.2f), 2500);
         float size = view.x / 70f;
         float duration = Mathf.Max(0.1f, menuCompleteTime);
         for (float time = 0f; time < duration; time += Time.deltaTime)
