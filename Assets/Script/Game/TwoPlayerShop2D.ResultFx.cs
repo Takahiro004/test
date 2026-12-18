@@ -108,9 +108,29 @@ public partial class TwoPlayerShop2D
         int bursts = Mathf.Max(1, resultConfettiBursts);
         float nextBurst = 0f;
         int burstDone = 0;
-        for (float time = 0f; burstDone < bursts || pieces.Count > 0; time += Time.deltaTime)
+        float rainAcc = 0f;   // 降らせる紙吹雪の、まだ出していない枚数(小数)
+        for (float time = 0f; burstDone < bursts || pieces.Count > 0 || resultConfettiKeep; time += Time.deltaTime)
         {
             if (root == null) yield break;
+            // 飛び出させたあとは、結果の画面のあいだずっと、上から紙吹雪をひらひら降らせ続ける(Result Confetti Keep)
+            if (resultConfettiKeep && time >= 1.2f)
+            {
+                rainAcc += Mathf.Max(0f, resultConfettiRainRate) * Time.deltaTime;
+                while (rainAcc >= 1f)
+                {
+                    rainAcc -= 1f;
+                    float w = view.x * 0.024f * Random.Range(0.8f, 1.3f);
+                    pieces.Add(new ConfettiPiece
+                    {
+                        tr = MakeBagPart("Confetti", root, p.layer, colors[Random.Range(0, colors.Length)], 3001, false),
+                        pos = new Vector2(vis.center.x + Random.Range(-view.x * 0.5f, view.x * 0.5f), top + view.y * 0.03f),
+                        vel = new Vector2(Random.Range(-view.x * 0.05f, view.x * 0.05f), -fallMax * Random.Range(0.6f, 1f)),
+                        w = w, h = w * Random.Range(0.45f, 0.7f),
+                        angle = Random.Range(0f, 360f), spin = Random.Range(-360f, 360f),
+                        flip = Random.Range(0f, 6.3f), flipSpeed = Random.Range(6f, 14f), sway = Random.Range(0f, 6.3f),
+                    });
+                }
+            }
             // 画面の下から、まとめて上へ飛び出させる
             if (burstDone < bursts && time >= nextBurst)
             {
