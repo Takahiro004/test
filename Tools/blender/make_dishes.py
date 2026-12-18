@@ -284,10 +284,13 @@ def make_kaisendon():
         uvsphere(bm, 8, 5, m @ Matrix.Diagonal((0.034, 0.016, 0.014, 1.0)))
     to_object(P + "RiceGrains", bm, rice_mat)
 
-    # 刺身: まぐろ・たい・ひらめ を、真ん中から外へ向けて扇のように並べる(少しそらせる)
-    kinds = [("Maguro", (176, 22, 40), 0.25, 0.0), ("Tai", (246, 222, 214), 0.3, 1.0), ("Hirame", (214, 218, 222), 0.2, 2.0)]
-    edge_bm = bmesh.new()   # たいの皮目のピンクのふち
-    for name, col, rough, k in kinds:
+    # 刺身: まぐろ・もどりがつお・いわし を、真ん中から外へ向けて扇のように並べる(少しそらせる)
+    # (2026-12-18: 献立の食材を たい・ひらめ から もどりがつお・いわし に変えた)
+    kinds = [("Maguro", (176, 22, 40), 0.25, 0.0, None),
+             ("Katsuo", (128, 30, 36), 0.25, 1.0, (92, 104, 124)),    # 赤黒い身に、銀色っぽい皮目
+             ("Iwashi", (222, 170, 156), 0.25, 2.0, (150, 172, 196))]  # うすいピンクの身に、青い銀色の皮目
+    for name, col, rough, k, skin in kinds:
+        edge_bm = bmesh.new()   # 皮目のふち
         bm = bmesh.new()
         base = math.radians(90 + k * 120)
         for i in range(3):
@@ -296,11 +299,14 @@ def make_kaisendon():
             c = Vector((math.cos(a) * dist, math.sin(a) * dist, top + 0.1 + i * 0.012))
             m = Matrix.Translation(c) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(-10), 4, 'Y')
             rounded_box(bm, (0.5, 0.22, 0.06), m, power=0.3, bend=0.03)
-            if name == "Tai":
-                m2 = m @ Matrix.Translation((0, 0.105, 0.012))
-                rounded_box(edge_bm, (0.5, 0.025, 0.05), m2, power=0.3, bend=0.03, u=16, v=6)
+            if skin is not None:
+                m2 = m @ Matrix.Translation((0, 0.1, 0.012))
+                rounded_box(edge_bm, (0.5, 0.035, 0.05), m2, power=0.3, bend=0.03, u=16, v=6)
         to_object(P + name, bm, make_mat(P + name, col, rough))
-    to_object(P + "TaiSkin", edge_bm, make_mat(P + "TaiSkin", (232, 104, 116), 0.3))
+        if skin is not None:
+            to_object(P + name + "Skin", edge_bm, make_mat(P + name + "Skin", skin, 0.15, 0.3))
+        else:
+            edge_bm.free()
 
     # いくら(真ん中に、つやつやの小さなつぶ)・大葉・わさび
     bm = bmesh.new()

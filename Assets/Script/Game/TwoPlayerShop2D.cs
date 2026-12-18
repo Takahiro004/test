@@ -55,7 +55,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("デバッグモードで棚に並べる商品の名前(表(CSV)と同じ名前。1つの欄に1つ)。空なら全部の商品")]
     public string[] debugProducts = new string[0];
     public enum DebugMenuItems { Off, CurrentMenu, AllMenus }
-    [Tooltip("デバッグモードで、棚を献立の食材だけにする。Off: しない(Debug Products のとおり) / Current Menu: この試合の献立の食材だけ(献立をそろえる演出を試す用。献立は Menu Fixed Index で決められる) / All Menus: 献立表(Menu List)の全部の献立の食材。Debug Products に名前があれば、それも足す")]
+    [Tooltip("デバッグモードで、棚を献立の食材だけにする。Off: しない(Debug Products のとおり) / Current Menu: この試合の献立の食材だけ(献立をそろえる演出を試す用。献立は Menu Fixed Index で決められる) / All Menus: 献立表(Menus)の全部の献立の食材。Debug Products に名前があれば、それも足す")]
     public DebugMenuItems debugMenuItems = DebugMenuItems.Off;
     [Tooltip("デバッグモードで、1つの段に並べる商品の数(並んだら次の段へ)。棚の商品はマウスでドラッグ＆ドロップして、好きな段に置ける")]
     public int debugPerRow = 4;
@@ -1040,8 +1040,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
 
     [Header("献立ミッション(献立の食材が全部袋に入ったら、それ以降の商品が倍)")]
     [Tooltip("献立と食材(食材は商品の一覧の名前と同じにする)。1試合に、この中から1つだけ出る")]
-    public MenuRecipe[] menuList = MenuRecipe.Defaults();
-    [Tooltip("献立に必要な食材の数。Menu List の食材の上から、この数だけ使う(0 なら全部)。どれを使うかは Menu List の並び順で決まる")]
+    public MenuRecipe[] menus = MenuRecipe.Defaults();   // 2026-12-18: 海鮮丼の食材を変えたので、シーンに保存された前の一覧を使わないように、名前を menuList から変えた
+    [Tooltip("献立に必要な食材の数。Menus の食材の上から、この数だけ使う(0 なら全部)。どれを使うかは Menus の並び順で決まる")]
     public int menuIngredientCount = 3;
     [Tooltip("ON: 献立のマークを、棚の献立の食材の左上と、袋の画面の献立のメモ用紙の左上にいつも出す(どれが献立の食材か分かるように)")]
     public bool menuBadge = true;
@@ -1065,7 +1065,7 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool menuIngredientUpright = true;
     [Tooltip("メモ用紙に付けるマークの大きさ(メモ用紙の高さの何倍か)")]
     public float menuBadgeMemoSize = 0.32f;
-    [Tooltip("この試合の献立を決める(Menu List の番号。0始まり)。-1 ならランダム")]
+    [Tooltip("この試合の献立を決める(Menus の番号。0始まり)。-1 ならランダム")]
     public int menuFixedIndex = -1;
     [Tooltip("袋の画面の献立を、下の帯(プレイヤーの色)・食材のアイコン・メモ用紙で出す。OFF なら前の文字だけの表示(Menu Label Position / Size)")]
     public bool menuPanelLayout = true;
