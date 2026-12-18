@@ -1091,6 +1091,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool menuDishFx = true;
     [Tooltip("料理ができあがる演出で、料理が出てから消えるまでの秒数")]
     public float menuDishFxTime = 2.2f;
+    [Tooltip("最後の食材が帯にはまったときのキラキラが終わってから、料理ができあがる演出を始めるまでの、さらに待つ秒数(一拍)")]
+    public float menuDishFxPause = 0.25f;
     [Tooltip("料理の大きさ(画面の横はばに対する割合)")]
     [Range(0.1f, 1f)] public float menuDishFxSize = 0.6f;
     [Tooltip("料理を手前にかたむける角度(度)。0 だとお皿が真横から見える。向きがおかしいときは Menu Dish Fx Model Rotation で直す")]

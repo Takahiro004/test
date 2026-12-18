@@ -4,6 +4,7 @@ using UnityEngine;
 
 // 献立がそろったときの演出「料理ができあがる」(TwoPlayerShop2D の続き。設定の欄は TwoPlayerShop2D.cs の「献立ミッション」→ Menu Dish Fx …)
 // そろえた人の袋の画面だけに出す(相手の画面には出ない)。.Menu.cs の CheckMenuMission から StartMenuDishFx。
+//  0. 最後の食材のキラキラが終わるまで待つ(+ Menu Dish Fx Pause 秒)
 //  1. 画面が少し暗くなり、下の帯の食材のアイコンが、画面の真ん中へくるくる回りながら飛んでくる(帯のアイコンは消える。そのあとも出さない)
 //  2. 真ん中に集まったら「ボフン」: 白い光がぱっと広がり、けむりのつぶが散る
 //  3. けむりの中から料理の3Dモデルが、ぽんと大きく出て、うしろに光のすじが回る。料理はゆっくり回り続ける
@@ -48,6 +49,10 @@ public partial class TwoPlayerShop2D
 
     IEnumerator MenuDishFxRoutine(Player p, MenuRecipe menu)
     {
+        // 最後の食材が帯にはまったときのキラキラ(Menu Sparkle)が終わるまで待ってから始める(重なって見えにくかったため)。
+        // 待つ時間 = キラキラの長さ + Menu Dish Fx Pause
+        float wait = (menuSparkle ? Mathf.Max(0.2f, menuSparkleTime) : 0f) + Mathf.Max(0f, menuDishFxPause);
+        if (wait > 0f) yield return new WaitForSeconds(wait);
         int layer = p.layer;
         Rect vis = PlayerVisibleRect(p);
         float W = vis.width, H = vis.height;
