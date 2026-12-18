@@ -9,6 +9,7 @@ using UnityEngine;
 //   残りが Timer Warning Time 秒以下で丸が脈打つ。数字は出さない(0 になったら「タイムアップ！」だけ)
 //   何かが起きる所(子ども kidTimes・おばあさん grannyTimes・高額商品が並び始める所・段ボールイベント)の上に「?」のマーク(Timer Event Marks)。
 //   何が起きるかは書かない。丸がそこに着いたら、ぽんと消える
+//   タイムアップしたら、ゲージは消す(Timer Hide Gauge On Time Up)
 public partial class TwoPlayerShop2D
 {
     TextMesh timerText;
@@ -65,7 +66,8 @@ public partial class TwoPlayerShop2D
             timerKnobInner = MakeTimerPart("KnobInner", GetTimerCircleSprite(), 1494);
             timerGaugeIconSr = MakeTimerPart("Icon", null, 1495);
         }
-        timerGaugeRoot.SetActive(true);
+        // タイムアップしたら、ゲージ(線・丸・カート・「?」・矢印)は消す(「タイムアップ！」や結果の文字と重なるため。Timer Hide Gauge On Time Up)
+        timerGaugeRoot.SetActive(!(IsTimeUp && timerHideGaugeOnTimeUp));
 
         // 場所: 縦の棚の画面なら上の空き場所の真ん中、横なら画面の上のはし
         Vector2 view = ShopViewSize();
