@@ -326,8 +326,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public bool bagCreakEnabled = true;
 
     [Header("制限時間・エントリー・結果発表")]
-    [Tooltip("1ゲームのプレイ時間(秒)。再生を始めたときから数える。120で2分")]
-    public float gameTime = 120f;
+    [Tooltip("1ゲームのプレイ時間(秒)。再生を始めたときから数える。180で3分")]
+    public float matchTime = 180f;   // 2026-12-18: 3分にした。シーンに保存された前の値(2分)を使わないように、名前を gameTime から変えた
     [Tooltip("エントリー画面: 2人そろってから始まるまでのカウントダウンの秒数")]
     public float entryCountdown = 3f;
     [Tooltip("2人そろったら、カウントダウンの前に、棚の画面の真ん中に大きく献立の紙を出す秒数(0 で出さない)。献立ミッションが OFF のときは出さない")]
@@ -1083,9 +1083,11 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Range(0f, 1f)] public float menuIngredientBoost = 0.25f;
     [Tooltip("献立の食材を、1つにつき試合のあいだに何回棚に出すか(間をあけて出す。ふつうの引き方では出さない)。0 なら前のやり方(Menu Ingredient Boost)")]
     public int menuIngredientTimes = 2;
-    [Tooltip("献立の食材を出し始める、試合の進み具合(0 = 始め、1 = 終わり)")]
-    [Range(0f, 1f)] public float menuIngredientFrom = 0.08f;
-    [Tooltip("献立の食材を出し終わる、試合の進み具合(0 = 始め、1 = 終わり)")]
+    [Tooltip("献立の食材の1回目を出し始める、試合の進み具合(0 = 始め、1 = 終わり)")]
+    [Range(0f, 1f)] public float menuIngredientFrom = 0.05f;
+    [Tooltip("献立の食材の1回目を出し終わる、試合の進み具合。1回目は From 〜 ここまでの序盤に、間をあけて出す")]
+    [Range(0f, 1f)] public float menuIngredientFirstTo = 0.3f;
+    [Tooltip("献立の食材の2回目からを出し終わる、試合の進み具合。2回目からは First To 〜 ここまでの間に、ばらばらの時刻で出す")]
     [Range(0f, 1f)] public float menuIngredientTo = 0.85f;
     [Tooltip("完成したあとに袋に入れた商品の金額の倍率")]
     public float menuBonusRate = 1.2f;

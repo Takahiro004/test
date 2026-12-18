@@ -10,9 +10,9 @@ using UnityEngine;
 //  - 山札が空のときは、そのマスは空いたまま(次に回ってきたときに引く)
 //  - この試合の献立の食材(Menu Ingredient Times が 1 以上のとき。初め 2):
 //    1つの食材につき、試合のあいだにちょうど Menu Ingredient Times 回、間をあけて棚に出す(ふつうの引き方では引かない)。
-//    試合の始めに、出す時刻(試合の進み具合 Menu Ingredient From 〜 To の間)を決めておく(MakeMenuSchedule):
-//    全部の食材の1回目 → 全部の食材の2回目 … の順に、その間を同じくらいの間かくで分け、少しずらす。
-//    同じ食材の1回目と2回目は、だいたい試合の半分くらい離れる。時刻が来たら、次に引くときに必ずその食材を引く。
+//    試合の始めに、出す時刻(試合の進み具合)を決めておく(MakeMenuSchedule):
+//    1回目は序盤(Menu Ingredient From 〜 First To)に、全部の食材を同じくらいの間かくで(少しずらして)。
+//    2回目からは First To 〜 To の間の、ばらばらの時刻(同じ食材の前の回より後)。時刻が来たら、次に引くときに必ずその食材を引く。
 //    数えるのは棚に置いたとき(MarkShown)。置いた商品は取られなくても数える(棚が流れて消えても出し直さない)
 //  - Menu Ingredient Times が 0 なら前のやり方: まだ一度も棚に出ていない食材があれば、menuIngredientBoost の確率でその食材を引く。
 //    残り時間が少なくなったら(まだの数 x 棚のスライドの間隔 より少ない)、必ずその食材を引く
@@ -53,7 +53,7 @@ public partial class TwoPlayerShop2D
     }
 
     // 試合がどのくらい進んだか(0: 始め 〜 1: 終わり)。数え始める前(最初に棚を並べるとき)は 0
-    float GameProgress => timeLeft < 0f || gameTime <= 0f ? 0f : Mathf.Clamp01(1f - timeLeft / gameTime);
+    float GameProgress => timeLeft < 0f || matchTime <= 0f ? 0f : Mathf.Clamp01(1f - timeLeft / matchTime);
 
     // ランクごとの出やすさで、山札の何枚目を引くか決める。今引けるランクのカードが無ければ -1(引かない)。
     // (前はふつうにランダムに引いていたので、棚にたくさん並べると、まだ出ないはずの高額商品が試合の始めから出た)
@@ -104,7 +104,7 @@ public partial class TwoPlayerShop2D
         return info != null && System.Array.IndexOf(currentMenu.ingredients, info.name) >= 0;
     }
 
-    // 出す時刻を決める: 全部の食材の1回目 → 2回目 … の順に、From 〜 To を同じくらいの間かくで分けて、少しずらす
+    // 出す時刻を決める: 1回目は序盤(From 〜 First To)に同じくらいの間かくで、2回目からは First To 〜 To のばらばらの時刻
     void MakeMenuSchedule()
     {
         menuSchedule.Clear();
@@ -114,25 +114,23 @@ public partial class TwoPlayerShop2D
         var ings = new List<string>();
         foreach (var ing in currentMenu.ingredients) if (!string.IsNullOrEmpty(ing) && !ings.Contains(ing)) ings.Add(ing);
         int times = Mathf.Max(1, menuIngredientTimes);
-        int total = ings.Count * times;
-        if (total == 0) return;
-        float from = Mathf.Clamp01(menuIngredientFrom), to = Mathf.Clamp(menuIngredientTo, from, 1f);
-        float step = (to - from) / total;
-        int n = 0;
-        string lastIng = null;   // 前の回の最後の食材
-        for (int round = 0; round < times; round++)
+        float from = Mathf.Clamp01(menuIngredientFrom);
+        float firstTo = Mathf.Clamp(menuIngredientFirstTo, from, 1f);
+        float to = Mathf.Clamp(menuIngredientTo, firstTo, 1f);
+        // 1回目: 序盤に、順番はばらばらで、同じくらいの間かく(少しずらす)
+        var order = new List<string>(ings);
+        for (int i = order.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (order[i], order[j]) = (order[j], order[i]); }
+        float step = (firstTo - from) / Mathf.Max(1, order.Count);
+        for (int n = 0; n < order.Count; n++)
+            menuSchedule[order[n]] = new List<float> { from + step * (n + 0.5f) + Random.Range(-0.3f, 0.3f) * step };
+        // 2回目から: First To 〜 To の間の、ばらばらの時刻(同じ食材の前の回より少し後)
+        foreach (var ing in ings)
         {
-            // その回の食材の順番はばらばら(ただし前の回の最後と、この回の最初が同じ食材にならないようにする)
-            var order = new List<string>(ings);
-            for (int i = order.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (order[i], order[j]) = (order[j], order[i]); }
-            if (order.Count > 1 && order[0] == lastIng) (order[0], order[1]) = (order[1], order[0]);
-            foreach (var ing in order)
+            var list = menuSchedule[ing];
+            for (int round = 1; round < times; round++)
             {
-                float t = from + step * (n + 0.5f) + Random.Range(-0.3f, 0.3f) * step;   // 少しずらす(となりと入れ替わらない範囲)
-                if (!menuSchedule.TryGetValue(ing, out var list)) menuSchedule[ing] = list = new List<float>();
-                list.Add(t);
-                n++;
-                lastIng = ing;
+                float lo = Mathf.Max(firstTo, list[list.Count - 1] + 0.1f);
+                list.Add(lo < to ? Random.Range(lo, to) : to);
             }
         }
         foreach (var ing in ings) menuShownCount[ing] = 0;

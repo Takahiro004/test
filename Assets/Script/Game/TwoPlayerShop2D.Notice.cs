@@ -17,14 +17,14 @@ public partial class TwoPlayerShop2D
     // LateUpdate から毎フレーム(タイマーのあと)
     void UpdateHighRankNotice()
     {
-        if (highRankNotice && !shooterOn && rankWeighting && UseDeck && !InEntry && timeLeft >= 0f && !IsTimeUp && gameTime > 0f)
+        if (highRankNotice && !shooterOn && rankWeighting && UseDeck && !InEntry && timeLeft >= 0f && !IsTimeUp && matchTime > 0f)
         {
-            float elapsed = gameTime - timeLeft;   // 試合が始まってからの秒数
+            float elapsed = matchTime - timeLeft;   // 試合が始まってからの秒数
             for (int rank = Mathf.Clamp(highRankNoticeFrom, 1, 5); rank <= 5; rank++)
             {
                 float start = rankStartProgress != null && rank - 1 < rankStartProgress.Length ? rankStartProgress[rank - 1] : 0f;
                 if (start <= 0f || noticedRanks.Contains(rank)) continue;
-                if (elapsed < start * gameTime - Mathf.Max(0f, highRankNoticeLead)) continue;
+                if (elapsed < start * matchTime - Mathf.Max(0f, highRankNoticeLead)) continue;
                 noticedRanks.Add(rank);
                 noticeQueue.Enqueue((highRankNoticeText ?? "").Replace("{rank}", rank.ToString()));
             }
