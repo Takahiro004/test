@@ -58,6 +58,8 @@ public partial class TwoPlayerShop2D
         public TextMesh memo;          // 食材の一覧(2行目から)
         public MenuRecipe builtFor;    // どの献立で作ったか
         public SpriteRenderer badge;   // メモ用紙の左上の献立のマーク(TwoPlayerShop2D.MenuBadge.cs)
+        public SpriteRenderer dish;    // そろったあとに出す料理の絵(TwoPlayerShop2D.MenuDone.cs)
+        public TextMesh bonusLabel, bonusRate;   // そろったあとの「獲得金額」「1.2倍」
         public bool[] gotBefore;       // 前のフレームで袋に入っていたか(入った瞬間にキラキラを出す。TwoPlayerShop2D.MenuSparkle.cs)
     }
     readonly MenuPanel[] menuPanels = new MenuPanel[2];
@@ -183,49 +185,59 @@ public partial class TwoPlayerShop2D
         // 献立名が用紙の幅からはみ出すときは、文字は小さくせずに2行(以上)に折り返す。そのぶん全部の行が少しだけ詰まる。
         // (折り返しても収まらないときだけ、最後の手段として小さくする FitTextWidth)
         var names = NamesInBag(p);
-        float textW = paperW * 0.84f;   // 文字を書ける幅(用紙の左右に 8% ずつ余白)
-        int ingLines = currentMenu.ingredients.Length;
-        int extra = p.completedMenu != null ? 1 : 0;   // 「完成！」の行
-        int titleLines = 1;
-        float lineSize = 0f;
-        List<string> titleParts = null;
-        for (int pass = 0; pass < 2; pass++)   // 行の数で文字の大きさが変わり、大きさで折り返しが変わるので、2回合わせる
+        if (p.completedMenu != null && menuMemoDishDone)
         {
-            lineSize = paperH / (titleLines + extra + ingLines + 1.5f) / 6.4f;   // 1行の高さ ≒ 大きさ x 6.4
-            SetTextSize(panel.title, lineSize);
-            titleParts = WrapText(panel.title, currentMenu.name, textW);
-            titleLines = titleParts.Count;
+            LayoutDoneMemo(panel, p, paperW, paperH);   // そろったあと: 献立名・料理の絵・獲得金額の倍率(TwoPlayerShop2D.MenuDone.cs)
         }
-        lineSize = paperH / (titleLines + extra + ingLines + 1.5f) / 6.4f;
-        string title = string.Join("\n", titleParts);
-        if (extra > 0) title += $"\n<color=#D08A00>完成！{menuBonusRate:0.##}倍</color>";
-        panel.title.text = title;
-        var sb = new System.Text.StringBuilder();
-        foreach (var ing in currentMenu.ingredients)
+        else
         {
-            bool got = p.completedMenu != null || names.Contains(ing);
-            if (sb.Length > 0) sb.Append('\n');
-            sb.Append(got ? $"<color=#1E9E3A>■ {ing}</color>" : $"□ {ing}");
+            HideDoneMemo(panel);
+            panel.title.anchor = TextAnchor.UpperLeft;
+            panel.title.alignment = TextAlignment.Left;
+            float textW = paperW * 0.84f;   // 文字を書ける幅(用紙の左右に 8% ずつ余白)
+            int ingLines = currentMenu.ingredients.Length;
+            int extra = p.completedMenu != null ? 1 : 0;   // 「完成！」の行
+            int titleLines = 1;
+            float lineSize = 0f;
+            List<string> titleParts = null;
+            for (int pass = 0; pass < 2; pass++)   // 行の数で文字の大きさが変わり、大きさで折り返しが変わるので、2回合わせる
+            {
+                lineSize = paperH / (titleLines + extra + ingLines + 1.5f) / 6.4f;   // 1行の高さ ≒ 大きさ x 6.4
+                SetTextSize(panel.title, lineSize);
+                titleParts = WrapText(panel.title, currentMenu.name, textW);
+                titleLines = titleParts.Count;
+            }
+            lineSize = paperH / (titleLines + extra + ingLines + 1.5f) / 6.4f;
+            string title = string.Join("\n", titleParts);
+            if (extra > 0) title += $"\n<color=#D08A00>完成！{menuBonusRate:0.##}倍</color>";
+            panel.title.text = title;
+            var sb = new System.Text.StringBuilder();
+            foreach (var ing in currentMenu.ingredients)
+            {
+                bool got = p.completedMenu != null || names.Contains(ing);
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(got ? $"<color=#1E9E3A>■ {ing}</color>" : $"□ {ing}");
+            }
+            panel.memo.text = sb.ToString();
+            FitTextWidth(panel.title, lineSize, textW);
+            FitTextWidth(panel.memo, lineSize, textW);
+            Vector3 textTop = panel.paper.localPosition
+                + panel.paper.localRotation * new Vector3(-paperW / 2f + paperW * 0.08f, paperH / 2f - paperH * 0.06f, 0f);
+            panel.title.transform.localRotation = panel.paper.localRotation;
+            panel.title.transform.localPosition = textTop;
+            panel.memo.transform.localRotation = panel.paper.localRotation;
+            // 献立名(と「完成！」)の下から。献立名の実際の高さを測って、その下に少しすき間をあけて置く
+            // (前は「1行の高さ x 行数」で計算していたが、フォントによって実際の行の高さがそれより大きく、
+            //  「完成！1.2倍」の行が出ると食材の1行目と重なった)
+            float lineH = lineSize * 6.4f;
+            float titleH = Mathf.Max(LocalTextHeight(panel.title, panel.root), lineH * (titleLines + extra) * 0.5f);
+            float gap = lineH * 0.15f;
+            panel.memo.transform.localPosition = textTop + panel.paper.localRotation * new Vector3(0f, -(titleH + gap), 0f);
+            // 食材の一覧が用紙の下からはみ出すなら、収まるまで小さくする
+            float memoRoom = paperH * (1f - 0.06f - 0.05f) - titleH - gap;
+            float memoH = LocalTextHeight(panel.memo, panel.root);
+            if (memoRoom > 0.0001f && memoH > memoRoom) panel.memo.characterSize *= memoRoom / memoH;
         }
-        panel.memo.text = sb.ToString();
-        FitTextWidth(panel.title, lineSize, textW);
-        FitTextWidth(panel.memo, lineSize, textW);
-        Vector3 textTop = panel.paper.localPosition
-            + panel.paper.localRotation * new Vector3(-paperW / 2f + paperW * 0.08f, paperH / 2f - paperH * 0.06f, 0f);
-        panel.title.transform.localRotation = panel.paper.localRotation;
-        panel.title.transform.localPosition = textTop;
-        panel.memo.transform.localRotation = panel.paper.localRotation;
-        // 献立名(と「完成！」)の下から。献立名の実際の高さを測って、その下に少しすき間をあけて置く
-        // (前は「1行の高さ x 行数」で計算していたが、フォントによって実際の行の高さがそれより大きく、
-        //  「完成！1.2倍」の行が出ると食材の1行目と重なった)
-        float lineH = lineSize * 6.4f;
-        float titleH = Mathf.Max(LocalTextHeight(panel.title, panel.root), lineH * (titleLines + extra) * 0.5f);
-        float gap = lineH * 0.15f;
-        panel.memo.transform.localPosition = textTop + panel.paper.localRotation * new Vector3(0f, -(titleH + gap), 0f);
-        // 食材の一覧が用紙の下からはみ出すなら、収まるまで小さくする
-        float memoRoom = paperH * (1f - 0.06f - 0.05f) - titleH - gap;
-        float memoH = LocalTextHeight(panel.memo, panel.root);
-        if (memoRoom > 0.0001f && memoH > memoRoom) panel.memo.characterSize *= memoRoom / memoH;
         PlaceMemoBadge(panel, paperW, paperH);   // メモ用紙の左上の献立のマーク(TwoPlayerShop2D.MenuBadge.cs)
 
         // 食材のアイコン(メモの反対側に並べる)
