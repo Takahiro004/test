@@ -335,6 +335,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float timerWarningTime = 10f;
     [Tooltip("勝ち負けを出してから、Aボタンでもう一度遊べるようになるまでの秒数(連打でうっかり始まらないように)")]
     public float resultRestartDelay = 1.5f;
+    [Tooltip("1P/2P の画面の「あなたの勝ち！」「あなたの負け！」の大きさ(画面の横幅の割合。縦は画面の高さの 0.36 まで)")]
+    public float resultWordWidth = 0.9f;
     [Tooltip("ON: 勝った人の画面に、画面の下から紙吹雪を上へ飛び出させる")]
     public bool resultConfetti = true;
     [Tooltip("紙吹雪を1回に飛ばす枚数")]
@@ -345,10 +347,12 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float resultConfettiInterval = 0.9f;
     [Tooltip("ON: 負けた人の画面に、マンガの「ガーン」を出す(画面の上のはしから、細い黒いたて線がたくさん下へ伸びてきて、画面がだんだん暗い灰色になる)")]
     public bool resultGloom = true;
-    [Tooltip("「ガーン」のたて線の本数")]
-    public int resultGloomLines = 45;
-    [Tooltip("「ガーン」のたて線の、いちばん長いときの長さ(画面の高さの割合)。線ごとにこれより短い長さになる")]
-    public float resultGloomLength = 0.35f;
+    [Tooltip("「ガーン」のたて線の本数(画面の横いっぱいに並べる)")]
+    public int resultGloomLineCount = 90;
+    [Tooltip("「ガーン」のたて線の、いちばん長い線の長さ(画面の高さの割合)。線ごとにこれより短い長さになる")]
+    public float resultGloomMaxLength = 0.62f;
+    [Tooltip("「ガーン」の、画面の上のはしの暗いかげの濃さ(0〜1。上ほど暗く、下へ消えていく)")]
+    [Range(0f, 1f)] public float resultGloomShade = 0.65f;
     [Tooltip("「ガーン」のたて線の色")]
     public Color resultGloomLineColor = new Color(0.05f, 0.05f, 0.07f, 1f);
     [Tooltip("負けた人の画面の色(はじめ)。ここから Result Gloom End Color へだんだん暗くなる")]
