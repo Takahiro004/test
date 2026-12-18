@@ -350,6 +350,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public int resultConfettiBursts = 3;
     [Tooltip("紙吹雪を飛ばす間(秒)")]
     public float resultConfettiInterval = 0.9f;
+    [Tooltip("ON: 紙吹雪を飛び出させたあとも、結果の画面のあいだずっと、上から紙吹雪を降らせ続ける")]
+    public bool resultConfettiKeep = true;
+    [Tooltip("ずっと降らせる紙吹雪の、1秒あたりの枚数")]
+    public float resultConfettiRainRate = 25f;
     [Tooltip("ON: 負けた人の画面に、マンガの「ガーン」を出す(画面の上のはしから、細い黒いたて線がたくさん下へ伸びてきて、画面がだんだん暗い灰色になる)")]
     public bool resultGloom = true;
     [Tooltip("「ガーン」のたて線の本数(画面の横いっぱいに並べる)")]
