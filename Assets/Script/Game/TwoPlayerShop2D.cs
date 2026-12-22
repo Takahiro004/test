@@ -1164,6 +1164,20 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float kickCooldown = 3f;
     [Tooltip("キックのため: 袋に何個入れたら満タン(蹴れる)か")]
     public int kickChargeItems = 5;
+    [Tooltip("ON: キックのゲージを画像の丸いマーク(Assets/Resources/KickUI/ の KickUI_0・KickUI_100)で出す。下から水面のようにたまり、満タンで光る / OFF: 今までの足のマークとキックランプ")]
+    public bool kickUiImages = true;
+    [Tooltip("たまっていないときの絵。空なら Assets/Resources/KickUI/KickUI_0")]
+    public Sprite kickUiEmpty;
+    [Tooltip("満タンのときの絵(たまった所にもこの絵を出す)。空なら Assets/Resources/KickUI/KickUI_100")]
+    public Sprite kickUiFull;
+    [Tooltip("丸いキックのマークの直径(ゲームの長さ)。位置は Kick Icon Offset でずらせる")]
+    public float kickUiSize = 1.8f;
+    [Tooltip("たまるときの速さ(1秒でゲージの何本分上がるか。1 で 1秒で空→満タン)")]
+    public float kickUiFillSpeed = 0.8f;
+    [Tooltip("たまっている所に重ねる、明るい色の濃さ(0 で重ねない)")]
+    [Range(0f, 1f)] public float kickUiFillBright = 0.45f;
+    [Tooltip("満タンの間、後ろで光る明るさ(0 で光らない)")]
+    [Range(0f, 1f)] public float kickUiGlow = 0.8f;
     [Tooltip("左上の足のマーク(ゲージ)の絵。空なら自動生成の足。足が上・つま先が下の、縦長の絵を想定")]
     public Sprite kickIconSprite;
     [Tooltip("足のマークの縦の長さ(ゲームの長さ)")]
@@ -1413,6 +1427,12 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         public int kickChargeCount;      // キックのため: 袋に入れた商品の数(蹴ったら 0)
         public Transform kickIcon;       // 左上の足のマーク(ゲージ)
         public SpriteRenderer kickIconOutline, kickIconBack, kickIconFill;
+        public Transform kickUiRoot;     // 画像のキックのマーク(TwoPlayerShop2D.KickUI.cs)
+        public SpriteRenderer kickUiAura, kickUiBase, kickUiFill, kickUiShine, kickUiLine, kickUiFlash, kickUiRing, kickUiRing2;
+        public SpriteMask kickUiMask;
+        public TextMesh kickUiHint;
+        public float kickUiLevel;        // 表示しているたまり具合(0〜1。本当の値へ、するする近づける)
+        public float kickUiFullTime = -1f;   // 満タンになってからの秒数(まだなら -1)
         public Coroutine shakeRoutine;   // 自分のレジ袋が揺れている処理
         public Coroutine screenShakeRoutine;   // 自分の画面(カメラ)が揺れている処理
         public string completedMenu;     // 完成した献立の名前(献立ミッション。まだなら null)

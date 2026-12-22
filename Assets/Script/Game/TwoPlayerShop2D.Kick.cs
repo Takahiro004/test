@@ -205,9 +205,21 @@ public partial class TwoPlayerShop2D
             UpdateKickLamp(p, false, topLeft, sx);
             p.kickLabel.gameObject.SetActive(false);
             if (p.kickIcon != null) p.kickIcon.gameObject.SetActive(false);
+            HideKickUi(p);
             return;
         }
         bool spot = BoxSpotlightOn(p);   // チュートリアルで、まわりを暗くしてキックの表示だけ明るくしている
+
+        // 画像のキックのマーク(TwoPlayerShop2D.KickUI.cs)。満タンの表示もこちらでするので、キックランプ・足のマークは出さない
+        if (UseKickUi)
+        {
+            UpdateKickLamp(p, false, topLeft, sx);
+            p.kickLabel.gameObject.SetActive(false);
+            if (p.kickIcon != null) p.kickIcon.gameObject.SetActive(false);
+            UpdateKickUi(p, (float)have / need, topLeft, sx, spot);
+            return;
+        }
+        HideKickUi(p);
 
         // 満タンになったら、目立つキックランプを出す(TwoPlayerShop2D.KickLamp.cs)
         UpdateKickLamp(p, full && p.kick == null, topLeft, sx, spot);
