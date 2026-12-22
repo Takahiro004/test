@@ -393,6 +393,7 @@ public partial class TwoPlayerShop2D
         // 明るくする所: 満タンならランプ、まだなら足のマーク
         Vector3 c = full && p.kickLampRoot != null && p.kickLampRoot.gameObject.activeSelf ? p.kickLampRoot.position : p.kickIconCenter;
         float R = full ? Mathf.Max(0.3f, kickLampSize) * 0.8f : Mathf.Max(0.3f, kickIconSize) * 0.95f;
+        if (UseKickUi) R = Mathf.Max(0.3f, kickUiSize) * (full ? 0.85f : 0.65f);   // 画像のキックのマーク(満タンなら下の「Xでキック」まで)
         float q = R * 2f / 0.85f;   // 穴の絵の大きさ(絵の中の丸は 0.85)
         float cy = CameraYOf(p);
         float L = -pv.x, Rr = pv.x, T = cy + pv.y, Bm = cy - pv.y;   // 画面より広めに
