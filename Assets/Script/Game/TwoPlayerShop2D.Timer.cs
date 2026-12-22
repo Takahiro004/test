@@ -164,9 +164,11 @@ public partial class TwoPlayerShop2D
             sr.transform.position = new Vector3(x, y, -0.05f);
             // 色: 矢印1つずつではなく、高額ラッシュの区間全体にかけたグラデーション(区間のどこにいるかで色が決まる。流れると色が変わる)
             float t = Mathf.Clamp01((x - left) / Mathf.Max(0.001f, zoneRight - left));   // 0 = 左はし(終わり)・1 = 右はし(ラッシュの始まり)
-            Color c = timerRushRainbow
+            Color c = timerRushArrowColorMode == TimerRushArrowColorMode.Rainbow
                 ? Color.HSVToRGB(Mathf.Repeat((1f - t) * 0.83f, 1f), Mathf.Clamp01(timerRushRainbowSaturation), 1f)   // 右はし 赤 → 橙 → 黄 → 緑 → 青 → 左はし 紫
-                : Color.Lerp(timerRushArrowLeftColor, timerRushArrowRightColor, t);
+                : timerRushArrowColorMode == TimerRushArrowColorMode.Gradient
+                ? Color.Lerp(timerRushArrowLeftColor, timerRushArrowRightColor, t)
+                : timerRushArrowColor;   // 1色(初め。濃いオレンジ)
             sr.color = new Color(c.r, c.g, c.b, c.a * a);
         }
     }
