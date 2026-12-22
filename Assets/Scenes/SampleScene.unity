@@ -995,6 +995,14 @@ MonoBehaviour:
   - 0.25
   - 0.5
   - 0.75
+  feverEnabled: 1
+  feverFrame: 1
+  feverFrameOnPlayers: 1
+  feverFrameWidth: 0.06
+  feverFrameAlpha: 1
+  feverFrameHueSpeed: 0.25
+  feverShelfSpeed: 1.35
+  feverShelfGap: 0.12
   highRankNoticeFrom: 5
   highRankNoticeLead: 3
   highRankNoticeText: "\u2605 \u307E\u3082\u306A\u304F\u9AD8\u984D\u5546\u54C1\u304C\u68DA\u306B\u4E26\u3076\u305E\uFF01
@@ -2249,7 +2257,7 @@ MonoBehaviour:
   liftWobbleSpeed: 9
   bagLiftCameraFollow: 1
   bagLiftCameraZoom: 1.5
-  bagMaxWeight: 50
+  bagMaxWeight: 40
   bagTearDelay: 2
   bagTearScatter: 1.5
   bagCreakStart: 0.7
