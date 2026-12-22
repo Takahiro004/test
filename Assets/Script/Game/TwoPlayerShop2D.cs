@@ -556,6 +556,24 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("ランクごとの出始める時期(ランダム補充のとき)。0 = 試合の始めから・0.5 = 半分すぎてから・1 = 終わり。Element 0 = ランク1 〜 Element 4 = ランク5")]
     public float[] rankStartProgress = { 0f, 0f, 0.25f, 0.5f, 0.75f };
 
+    [Header("フィーバー(前の高額ラッシュの区間。タイマーの高額商品の「?」から終わりまで。TwoPlayerShop2D.Fever.cs)")]
+    [Tooltip("ON: 高額商品が並び始める所から終わりまでを「フィーバー」にする(画面のふちに虹色のもや・棚の商品の密度が高くなる・棚が速く流れる)")]
+    public bool feverEnabled = true;
+    [Tooltip("ON: フィーバー中、画面のふちに虹色のもやを出す")]
+    public bool feverFrame = true;
+    [Tooltip("ON: 虹色のもやを 1P/2P の画面にも出す(OFF なら棚の画面だけ)")]
+    public bool feverFrameOnPlayers = true;
+    [Tooltip("虹色のもやの太さ(画面の短いほうの長さの割合)")]
+    public float feverFrameWidth = 0.05f;
+    [Tooltip("虹色のもやの濃さ(0〜1)")]
+    [Range(0f, 1f)] public float feverFrameAlpha = 0.85f;
+    [Tooltip("虹色が、ふちに沿って流れる速さ")]
+    public float feverFrameHueSpeed = 0.25f;
+    [Tooltip("フィーバー中に棚が流れる速さ(いつもの何倍か)")]
+    public float feverShelfSpeed = 1.35f;
+    [Tooltip("フィーバー中に棚の段へ商品を足すときの、商品どうしのすき間(小さいほど詰まる)")]
+    public float feverShelfGap = 0.12f;
+
     [Header("高額商品の予告(機能のON/OFF: 棚 の High Rank Notice。棚の画面のタイマーの下に右から左へ流す)")]
     [Tooltip("このランク以上の商品が出始めるときに予告する(4 ならランク4とランク5で1回ずつ)")]
     [Range(1, 5)] public int highRankNoticeFrom = 5;
