@@ -7,7 +7,8 @@ using UnityEngine;
 //   高額ラッシュ(高額商品が並び始めてから終わりまで)は、少し明るい黄色(Timer Bar Rush Color)で初めから区切り、加速の矢印(<<<)を重ねて左へ流す(Timer Rush Arrows)。
 //   その中にアイコン(Timer Gauge Icon。空なら Resources の TimerCart = 買い物カート)が入って、左へ進む。
 //   残りが Timer Warning Time 秒以下で丸が脈打つ。数字は出さない(0 になったら「タイムアップ！」だけ)
-//   何かが起きる所(子ども kidTimes・おばあさん grannyTimes・高額商品が並び始める所・段ボールイベント)の上に「?」のマーク(Timer Event Marks)。
+//   何かが起きる所(子ども kidTimes・おばあさん grannyTimes・高額商品が並び始める所・段ボールイベント)の上に「?」のマーク(Timer Event Marks。段ボールイベントだけ段ボールの絵)。
+//   近づいたら(Timer Event Mark Spin Time 秒前から)コインのようにくるくる回る。
 //   何が起きるかは書かない。丸がそこに着いたら、ぽんと消える
 //   タイムアップしたら、ゲージは消す(Timer Hide Gauge On Time Up)
 public partial class TwoPlayerShop2D
@@ -189,7 +190,7 @@ public partial class TwoPlayerShop2D
     }
 
     // ---------- ゲージの「?」のマーク ----------
-    class TimerMark { public float at; public Transform root; public float popTime = -1f; }
+    class TimerMark { public float at; public Transform root; public float popTime = -1f; public float spinAngle; public float spinX = 1f; }
     readonly System.Collections.Generic.Dictionary<string, TimerMark> timerMarks = new System.Collections.Generic.Dictionary<string, TimerMark>();
     readonly System.Collections.Generic.List<(string key, float at)> timerEvents = new System.Collections.Generic.List<(string, float)>();
     readonly System.Collections.Generic.List<string> timerMarkRemove = new System.Collections.Generic.List<string>();
@@ -251,15 +252,24 @@ public partial class TwoPlayerShop2D
             }
             else
             {
-                // 近づいてきたら(残り 5 秒前から)ゆらゆら揺れて知らせる
+                // 近づいてきたら(Timer Event Mark Spin Time 秒前から)、コインのようにくるくる回って知らせる
+                // (たての軸で回る = 横の幅が 1 → 0 → 1 と変わる。着くまでに近いほど速く回る)
                 float near = timeLeft - at;
-                if (near > 0f && near < 5f) m.root.localRotation = Quaternion.Euler(0f, 0f, 12f * Mathf.Sin(Time.time * 12f));
-                else m.root.localRotation = Quaternion.identity;
+                float spinFrom = Mathf.Max(0f, timerEventMarkSpinTime);
+                m.root.localRotation = Quaternion.identity;
+                m.spinX = 1f;
+                if (near > 0f && near < spinFrom)
+                {
+                    float speed = Mathf.Max(0f, timerEventMarkSpinSpeed) * Mathf.Lerp(1.8f, 1f, near / Mathf.Max(0.01f, spinFrom));   // 1秒に何回転
+                    m.spinAngle += speed * 360f * Time.deltaTime;
+                    m.spinX = Mathf.Max(0.06f, Mathf.Abs(Mathf.Cos(m.spinAngle * Mathf.Deg2Rad)));   // 裏返った「?」が鏡写しにならないように、幅だけ変える
+                }
+                else m.spinAngle = 0f;
                 foreach (var sr in m.root.GetComponentsInChildren<SpriteRenderer>())
                     sr.color = sr.name == "Pin" || sr.name == "Tail" ? timerEventMarkColor : sr.color;
             }
             m.root.position = new Vector3(x, y, -0.05f);
-            m.root.localScale = Vector3.one * d * s;
+            m.root.localScale = new Vector3(d * s * (m.popTime >= 0f ? 1f : m.spinX), d * s, 1f);
         }
         // 一覧から消えた(OFF にした・時刻を変えた)マークは消す
         timerMarkRemove.Clear();
@@ -289,6 +299,20 @@ public partial class TwoPlayerShop2D
         pin.color = timerEventMarkColor;
         float k = 1f / Mathf.Max(0.01f, pin.sprite.bounds.size.x);
         pin.transform.localScale = new Vector3(k, k, 1f);
+        // 段ボールイベント(キックのチュートリアル)は「?」の代わりに段ボールの絵(TwoPlayerShop2D.BoxEvent.cs の GetBoxSprite)
+        if (key == "box")
+        {
+            var box = new GameObject("Box").AddComponent<SpriteRenderer>();
+            box.transform.SetParent(root, false);
+            box.gameObject.layer = layerShop;
+            box.sprite = GetBoxSprite();
+            box.sortingOrder = 1498;
+            Vector2 bs = box.sprite.bounds.size;
+            float bk = 0.66f / Mathf.Max(0.01f, Mathf.Max(bs.x, bs.y));   // 丸(直径 1)の中に収める
+            box.transform.localScale = new Vector3(bk, bk, 1f);
+            box.transform.localPosition = new Vector3(0f, 0f, -0.01f);
+            return root;
+        }
         var q = MakeText("Q", root, layerShop, "?", new Color(0.1f, 0.1f, 0.1f), 1498);
         q.fontStyle = FontStyle.Bold;
         q.transform.localPosition = new Vector3(0f, 0f, -0.01f);
