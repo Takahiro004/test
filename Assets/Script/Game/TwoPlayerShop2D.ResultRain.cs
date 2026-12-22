@@ -7,7 +7,7 @@ using UnityEngine;
 //  - 画面の色は、少し暗い青っぽい灰色(Result Rain Start Color)から、暗い青っぽい灰色(End Color)へだんだん暗くなる(Result Gloom Dark Time 秒)
 //  - 画面の上のはしに、暗い雲(ぼんやりした灰色の丸をいくつも重ねる。ゆっくり横へ流れる)
 //  - 雨: 細い線(下が濃く、上へ消える)が、少しかたむいて(Result Rain Angle)ザーザー降り続ける(1秒に Result Rain Rate つぶ)。
-//    画面の下のほうに落ちたら、水のはね(平たい輪が広がって消える)
+//    地面は無く、画面の下のはしの外まで降る(2026-12-22 プログラマー)。Result Rain Splash を ON にすると、前のように画面の下のほうで止まって水のはね(平たい輪が広がって消える)
 //  - 負けの文字(こい紺色に白いふち)は、雨が降り出してから上から重たく落ちてきて、着いたら画面ごとズンと沈む(ガーンと同じ)
 //  - 演出は文字より奥・画面の色(3000)より手前(3001)。雲は雨より手前(z で)。絵はすべてスクリプトで描く
 public partial class TwoPlayerShop2D
@@ -120,7 +120,8 @@ public partial class TwoPlayerShop2D
                         tr = sr.transform, sr = sr, len = len,
                         pos = new Vector2(startX, startY),
                         vel = dir * speed * Random.Range(0.85f, 1.15f),
-                        endY = vis.yMin + H * Random.Range(0.01f, 0.2f),   // 画面の下のほうに落ちる(手前・奥のちがい)
+                        // Result Rain Splash ON: 画面の下のほうに落ちる(手前・奥のちがい) / OFF(初め): 地面は無く、画面の下のはしの外まで降る
+                        endY = resultRainSplash ? vis.yMin + H * Random.Range(0.01f, 0.2f) : vis.yMin - len * 1.2f,
                     });
                 }
             }
@@ -131,7 +132,7 @@ public partial class TwoPlayerShop2D
                 d.pos += d.vel * dt;
                 if (d.pos.y <= d.endY)
                 {
-                    if (d.pos.x > vis.xMin && d.pos.x < vis.xMax && Random.value < 0.7f)
+                    if (resultRainSplash && d.pos.x > vis.xMin && d.pos.x < vis.xMax && Random.value < 0.7f)
                     {
                         var sr = new GameObject("RainRipple").AddComponent<SpriteRenderer>();
                         sr.transform.SetParent(root, false);

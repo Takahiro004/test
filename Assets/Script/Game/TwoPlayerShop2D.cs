@@ -292,13 +292,16 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Color timerBarRushColor = new Color(1f, 0.92f, 0.45f, 1f);
     [Tooltip("ON: 高額ラッシュの所に、加速の矢印(<<<。丸が進む左向き)を重ねて、左へ流す")]
     public bool timerRushArrows = true;
-    [Tooltip("ON: 加速の矢印の色を、高額ラッシュの区間全体にかけたレインボーにする(右はし=ラッシュの始まり 赤 → 橙 → 黄 → 緑 → 青 → 左はし 紫。矢印は流れながら色が変わる)。OFF なら下の2色のグラデーション")]
-    public bool timerRushRainbow = true;
+    [Tooltip("加速の矢印の色の付け方。Single(初め): 1色(Timer Rush Arrow Color。濃いオレンジ) / Gradient: 下の2色(Left / Right Color)のグラデーション / Rainbow: 区間全体にかけたレインボー(右はし=ラッシュの始まり 赤 → 橙 → 黄 → 緑 → 青 → 左はし 紫。矢印は流れながら色が変わる)")]
+    public TimerRushArrowColorMode timerRushArrowColorMode = TimerRushArrowColorMode.Single;
+    public enum TimerRushArrowColorMode { Single, Gradient, Rainbow }
+    [Tooltip("加速の矢印の色(Timer Rush Arrow Color Mode が Single のとき)")]
+    public Color timerRushArrowColor = new Color(1f, 0.45f, 0.02f, 1f);
     [Tooltip("レインボーの色の濃さ(0 = 白 〜 1 = こい)")]
     public float timerRushRainbowSaturation = 0.85f;
-    [Tooltip("Timer Rush Rainbow が OFF のとき: 区間の左はし(終わり)の矢印の色。右はしの色までグラデーション")]
+    [Tooltip("Timer Rush Arrow Color Mode が Gradient のとき: 区間の左はし(終わり)の矢印の色。右はしの色までグラデーション")]
     public Color timerRushArrowLeftColor = new Color(0.9f, 0.08f, 0.15f, 1f);
-    [Tooltip("Timer Rush Rainbow が OFF のとき: 区間の右はし(ラッシュの始まり)の矢印の色")]
+    [Tooltip("Timer Rush Arrow Color Mode が Gradient のとき: 区間の右はし(ラッシュの始まり)の矢印の色")]
     public Color timerRushArrowRightColor = new Color(1f, 0.62f, 0.05f, 1f);
     [Tooltip("加速の矢印の高さ(ゲージの太さの何倍か。1 より大きいとゲージから少しはみ出す)")]
     public float timerRushArrowSize = 1.8f;
@@ -365,6 +368,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public Color resultRainColor = new Color(0.78f, 0.86f, 1f, 0.55f);
     [Tooltip("(Rain のとき)雨のかたむき(度。+ で右へ流れる)")]
     public float resultRainAngle = -12f;
+    [Tooltip("ON: 雨つぶが画面の下のほう(地面)で止まって、水のはねを出す / OFF(初め): 地面は無く、画面の下のはしの外まで降る")]
+    public bool resultRainSplash = false;
     [Tooltip("(Rain のとき)画面の色: 始め(少し暗い青っぽい灰色)")]
     public Color resultRainStartColor = new Color(0.55f, 0.6f, 0.68f, 0.95f);
     [Tooltip("(Rain のとき)画面の色: だんだんこの色(暗い青っぽい灰色)になる。かかる秒数は Result Gloom Dark Time")]
@@ -1174,8 +1179,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float kickUiSize = 1.8f;
     [Tooltip("たまるときの速さ(1秒でゲージの何本分上がるか。1 で 1秒で空→満タン)")]
     public float kickUiFillSpeed = 0.8f;
-    [Tooltip("たまっている所に重ねる、明るい色の濃さ(0 で重ねない)")]
-    [Range(0f, 1f)] public float kickUiFillBright = 0.45f;
+    [Tooltip("たまっている途中の、たまった所の明るさ(1 = 満タンと同じ明るさ・小さいほど暗い。初めは、たまっていないときと満タンのときの中間くらい)")]
+    [Range(0f, 1f)] public float kickUiFillBrightness = 0.7f;
     [Tooltip("満タンの間、後ろで光る明るさ(0 で光らない)")]
     [Range(0f, 1f)] public float kickUiGlow = 0.8f;
     [Tooltip("左上の足のマーク(ゲージ)の絵。空なら自動生成の足。足が上・つま先が下の、縦長の絵を想定")]
