@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2246844465743837217
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8881566848678051906, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6915e86ee78990740a3fc10c800d59c7, type: 2}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -84.399994
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.17999995
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.99691737
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.078459024
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6278418222786126873, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.12365
+      objectReference: {fileID: 0}
+    - target: {fileID: -6278418222786126873, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.34781
+      objectReference: {fileID: 0}
+    - target: {fileID: -5172355692232754884, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.10154
+      objectReference: {fileID: 0}
+    - target: {fileID: -5172355692232754884, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.23069
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_Name
+      value: Zro-sutobi-hu
+      objectReference: {fileID: 0}
+    - target: {fileID: 2634519887467730521, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dc15b83db2fbc4c48b99aa06f1547e0b, type: 2}
+    - target: {fileID: 8984142608260082634, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.00737
+      objectReference: {fileID: 0}
+    - target: {fileID: 8984142608260082634, guid: 08d842ce5182a35429d20f4916804866, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.2473
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 08d842ce5182a35429d20f4916804866, type: 3}

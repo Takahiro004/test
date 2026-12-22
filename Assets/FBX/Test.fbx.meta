@@ -1,0 +1,1345 @@
+fileFormatVersion: 2
+guid: ce634a0e28dfae84a940a1c818b73da9
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton:
+    - name: Test(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface403
+      parentName: Test(Clone)
+      position: {x: -0.014934101, y: 0.62325025, z: -0.030836811}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform178
+      parentName: polySurface403
+      position: {x: 0.014934101, y: -0.62325025, z: 0.030836811}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Skin
+      parentName: Test(Clone)
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_Hips
+      parentName: Skin
+      position: {x: 0.0016886902, y: 0.55250126, z: -0.0093092155}
+      rotation: {x: 0.51000494, y: -0.49752086, z: -0.49558607, w: 0.49675187}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_LeftUpLeg
+      parentName: QuickRigCharacter1_Hips
+      position: {x: 0.019662451, y: -0.010843661, z: 0.07598815}
+      rotation: {x: -0.033255845, y: 0.022652987, z: 0.99770874, w: 0.054388896}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_LeftLeg
+      parentName: QuickRigCharacter1_LeftUpLeg
+      position: {x: -0.21551885, y: 0.0000057407397, z: 0.00000013939723}
+      rotation: {x: -0.015701516, y: -0.0000004192849, z: -0.00056687434, w: 0.9998766}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_LeftFoot
+      parentName: QuickRigCharacter1_LeftLeg
+      position: {x: -0.23837902, y: 0.0000007934875, z: 0.00000009884414}
+      rotation: {x: -0.019287119, y: -0.013314014, z: 0.53137445, w: 0.8468128}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_LeftToeBase
+      parentName: QuickRigCharacter1_LeftFoot
+      position: {x: -0.14323296, y: 0.00000004917958, z: 0.0000001076312}
+      rotation: {x: 0, y: 0, z: 0.06030163, w: 0.9981802}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_RightUpLeg
+      parentName: QuickRigCharacter1_Hips
+      position: {x: 0.019662434, y: -0.010843654, z: -0.07598834}
+      rotation: {x: -0.03839327, y: 0.040328216, z: -0.004231452, w: 0.99843967}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_RightLeg
+      parentName: QuickRigCharacter1_RightUpLeg
+      position: {x: 0.21551876, y: -0.0000045035404, z: -0.00000060056027}
+      rotation: {x: 0.013384111, y: -0.0005858841, z: -0.043911286, w: 0.9989456}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_RightFoot
+      parentName: QuickRigCharacter1_RightLeg
+      position: {x: 0.23837915, y: -0.0000016692134, z: 0.000000011184524}
+      rotation: {x: -0.011165785, y: -0.038688645, z: 0.5255199, w: 0.8498278}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_RightToeBase
+      parentName: QuickRigCharacter1_RightFoot
+      position: {x: 0.14323288, y: -0.000000024523779, z: 0.000000003726748}
+      rotation: {x: 0.000025427233, y: -0.000000032300463, z: 8.213114e-13, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_Spine
+      parentName: QuickRigCharacter1_Hips
+      position: {x: -0.12620226, y: 0.000000006500508, z: 0.000000017991033}
+      rotation: {x: 0.029425941, y: -0.0073517887, z: 0.0110722175, w: 0.9994786}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_Spine1
+      parentName: QuickRigCharacter1_Spine
+      position: {x: -0.100043006, y: 0.000000005523168, z: 0.00000005366727}
+      rotation: {x: 0, y: -0, z: -0.0138962325, w: 0.99990344}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_Spine2
+      parentName: QuickRigCharacter1_Spine1
+      position: {x: -0.10004299, y: 0.000000003722677, z: -0.000000022626681}
+      rotation: {x: 0, y: -0, z: -0.035688102, w: 0.999363}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_LeftShoulder
+      parentName: QuickRigCharacter1_Spine2
+      position: {x: -0.011874365, y: 0.001119616, z: 0.058525316}
+      rotation: {x: -0.50818914, y: 0.5592075, z: 0.50713575, w: 0.41454083}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_LeftArm
+      parentName: QuickRigCharacter1_LeftShoulder
+      position: {x: -0.058781713, y: 0.000000018948187, z: 0.00000000955802}
+      rotation: {x: 0.7082027, y: -0.061864704, z: 0.012536436, w: 0.70318174}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_LeftForeArm
+      parentName: QuickRigCharacter1_LeftArm
+      position: {x: -0.114479594, y: 0.000002896108, z: -0.000003242995}
+      rotation: {x: 0.0003948211, y: -0.0016653796, z: -0.014048969, w: 0.99989986}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_LeftHand
+      parentName: QuickRigCharacter1_LeftForeArm
+      position: {x: -0.12754008, y: -0.00000030483133, z: 0.0000000012523962}
+      rotation: {x: -0.058079954, y: 0.027129339, z: 0.0021797053, w: 0.9979409}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint21
+      parentName: QuickRigCharacter1_LeftHand
+      position: {x: -0.022387166, y: 0.024153482, z: 0.00017593084}
+      rotation: {x: -0.4955988, y: 0.22209227, z: -0.33949876, w: 0.7679827}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint22
+      parentName: joint21
+      position: {x: -0.010487164, y: -0.00071712193, z: 0.00097279873}
+      rotation: {x: -0.019431202, y: 0.10122664, z: -0.00765632, w: 0.99464417}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint23
+      parentName: joint22
+      position: {x: -0.014266008, y: -0.0012722291, z: -0.0025491482}
+      rotation: {x: -0.014030765, y: -0.07379018, z: 0.044473052, w: 0.9961829}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint24
+      parentName: joint23
+      position: {x: -0.013076195, y: -2.842171e-16, z: -0.0013364301}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint25
+      parentName: QuickRigCharacter1_LeftHand
+      position: {x: -0.033455934, y: 0.019064037, z: -0.0073822374}
+      rotation: {x: -0.7050469, y: -0.004946302, z: -0.051143903, w: 0.70729685}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint26
+      parentName: joint25
+      position: {x: -0.021226732, y: -0.00048726666, z: 4.2188474e-17}
+      rotation: {x: -0.0006033479, y: -0.0063851015, z: 0.05181014, w: 0.9986364}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint27
+      parentName: joint26
+      position: {x: -0.019532438, y: 8.5265126e-16, z: -1.5543122e-16}
+      rotation: {x: 0, y: -0.01464473, z: -0, w: 0.9998928}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint28
+      parentName: joint27
+      position: {x: -0.013604522, y: 0, z: -8.160139e-17}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint29
+      parentName: QuickRigCharacter1_LeftHand
+      position: {x: -0.03752005, y: 0.0050367783, z: -0.0077082273}
+      rotation: {x: -0.7110726, y: -0.008458395, z: -0.07183755, w: 0.699388}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint30
+      parentName: joint29
+      position: {x: -0.019936772, y: -0.00111579, z: 0.0000014471431}
+      rotation: {x: -0.001305371, y: -0.00005730053, z: 0.0450582, w: 0.9989835}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint31
+      parentName: joint30
+      position: {x: -0.018623084, y: 0, z: -5.6621373e-16}
+      rotation: {x: 0, y: -0.00898095, z: -0, w: 0.9999597}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint32
+      parentName: joint31
+      position: {x: -0.011484241, y: -1.4210854e-16, z: -1.11022296e-17}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint33
+      parentName: QuickRigCharacter1_LeftHand
+      position: {x: -0.03790806, y: -0.0086455075, z: -0.0059261983}
+      rotation: {x: -0.71681935, y: 0.011981741, z: -0.05548269, w: 0.69494474}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint34
+      parentName: joint33
+      position: {x: -0.018288646, y: 1.7053025e-15, z: -6.217249e-17}
+      rotation: {x: 0.0009868442, y: 0.0057645817, z: 0.039073694, w: 0.9992193}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint35
+      parentName: joint34
+      position: {x: -0.019066397, y: -8.5265126e-16, z: 0}
+      rotation: {x: 0, y: -0.0029239394, z: -0, w: 0.99999577}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint36
+      parentName: joint35
+      position: {x: -0.0098117795, y: -2.842171e-16, z: -2.5313085e-16}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint37
+      parentName: QuickRigCharacter1_LeftHand
+      position: {x: -0.037243333, y: -0.020548457, z: -0.0017640837}
+      rotation: {x: -0.7329207, y: 0.0033002945, z: -0.051788565, w: 0.67833203}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint38
+      parentName: joint37
+      position: {x: -0.012916877, y: 2.842171e-16, z: 0}
+      rotation: {x: 0.0023371568, y: 0.024513483, z: -0.041109547, w: 0.9988511}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint39
+      parentName: joint38
+      position: {x: -0.015372689, y: -0.0022230526, z: -0.000002927382}
+      rotation: {x: -0.011185237, y: -0.00076842477, z: 0.08811303, w: 0.99604744}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint40
+      parentName: joint39
+      position: {x: -0.009254963, y: -7.105427e-16, z: -9.5479175e-17}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_RightShoulder
+      parentName: QuickRigCharacter1_Spine2
+      position: {x: -0.011874424, y: 0.0011196145, z: -0.05852531}
+      rotation: {x: 0.5834116, y: 0.52678263, z: -0.39410055, w: 0.4762518}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_RightArm
+      parentName: QuickRigCharacter1_RightShoulder
+      position: {x: 0.0587818, y: -0.000000014524545, z: 0.000000031079782}
+      rotation: {x: 0.6994304, y: -0.11219475, z: 0.032400083, w: 0.7050956}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_RightForeArm
+      parentName: QuickRigCharacter1_RightArm
+      position: {x: 0.11447954, y: -0.0000064435635, z: -0.0000027053968}
+      rotation: {x: -0.00025174022, y: -0.000050328672, z: -0.011678763, w: 0.9999318}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_RightHand
+      parentName: QuickRigCharacter1_RightForeArm
+      position: {x: 0.12754011, y: 0.00000032532225, z: -0.000000022097563}
+      rotation: {x: 0.0000025692855, y: 0.030004824, z: 0.0006683507, w: 0.9995496}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint17
+      parentName: QuickRigCharacter1_RightHand
+      position: {x: 0.015786225, y: -0.024244197, z: -0.0026913045}
+      rotation: {x: 0.055429116, y: 0.51595986, z: 0.61182594, w: 0.59697753}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint18
+      parentName: joint17
+      position: {x: -0.008855593, y: -0.00651527, z: -0.0010970753}
+      rotation: {x: 0.22477058, y: 0.19970809, z: -0.10307005, w: 0.94814104}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint19
+      parentName: joint18
+      position: {x: -0.00798895, y: -0.010145247, z: -0.00017604728}
+      rotation: {x: 0.03612444, y: 0.05337269, z: 0.09844402, w: 0.99305344}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint20
+      parentName: joint19
+      position: {x: -0.010533956, y: -0.007908917, z: -4.4408918e-17}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint1
+      parentName: QuickRigCharacter1_RightHand
+      position: {x: 0.023466842, y: -0.019927306, z: 0.00551615}
+      rotation: {x: -0.003590388, y: 0.70450485, z: 0.7015767, w: 0.1070055}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint2
+      parentName: joint1
+      position: {x: -0.024526333, y: -0.001930742, z: 0.000023010183}
+      rotation: {x: 0.0020407164, y: 0.0006642486, z: 0.05857225, w: 0.9982809}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint3
+      parentName: joint2
+      position: {x: -0.019686695, y: -8.5265126e-16, z: 0}
+      rotation: {x: 0, y: 0.007976266, z: -0, w: 0.99996823}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint4
+      parentName: joint3
+      position: {x: -0.012214163, y: -0.00055174594, z: 9.103829e-17}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint5
+      parentName: QuickRigCharacter1_RightHand
+      position: {x: 0.030185457, y: -0.0066632717, z: 0.0067322007}
+      rotation: {x: -0.003054932, y: 0.7101642, z: 0.69453406, w: 0.11523874}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint6
+      parentName: joint5
+      position: {x: -0.020551277, y: -0.001858229, z: -0.0000014420704}
+      rotation: {x: -0.085646026, y: -0.010860872, z: -0.010131588, w: 0.996215}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint7
+      parentName: joint6
+      position: {x: -0.018308653, y: -0.002655503, z: 1.04360964e-16}
+      rotation: {x: 0, y: 0.006489195, z: -0, w: 0.99997896}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint8
+      parentName: joint7
+      position: {x: -0.011902593, y: -0.0020964497, z: 2.4646951e-16}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint9
+      parentName: QuickRigCharacter1_RightHand
+      position: {x: 0.031009898, y: 0.00661989, z: 0.003728866}
+      rotation: {x: -0.050732333, y: 0.74413085, z: 0.6479792, w: 0.1543326}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint10
+      parentName: joint9
+      position: {x: -0.019514766, y: -0.004335379, z: -0.00003758535}
+      rotation: {x: -0.031238057, y: -0.011155582, z: -0.029475713, w: 0.99901503}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint11
+      parentName: joint10
+      position: {x: -0.016929511, y: -0.0054378775, z: 0.000067067}
+      rotation: {x: -0.015347017, y: -0.005813084, z: -0.12527259, w: 0.99198663}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint12
+      parentName: joint11
+      position: {x: -0.0085503645, y: -0.0057815993, z: 4.907186e-16}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint13
+      parentName: QuickRigCharacter1_RightHand
+      position: {x: 0.031056425, y: 0.019499835, z: -0.0009665005}
+      rotation: {x: -0.070374936, y: 0.764472, z: 0.6251654, w: 0.14070654}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint14
+      parentName: joint13
+      position: {x: -0.013915736, y: -0.003061641, z: -0.00015034467}
+      rotation: {x: -0.029165408, y: -0.015758727, z: -0.052775636, w: 0.998056}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint15
+      parentName: joint14
+      position: {x: -0.014694718, y: -0.005566679, z: 0.0000005581488}
+      rotation: {x: -0.0018318897, y: -0.0008736079, z: -0.05380859, w: 0.9985492}
+      scale: {x: 1, y: 1, z: 1}
+    - name: joint16
+      parentName: joint15
+      position: {x: -0.008438379, y: -0.004639359, z: 8.3266727e-16}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_Neck
+      parentName: QuickRigCharacter1_Spine2
+      position: {x: -0.07454306, y: 0.0000000064194023, z: 0.000000037126213}
+      rotation: {x: -0.01362204, y: -0.006319861, z: 0.022923589, w: 0.9996245}
+      scale: {x: 1, y: 1, z: 1}
+    - name: QuickRigCharacter1_Head
+      parentName: QuickRigCharacter1_Neck
+      position: {x: -0.118076034, y: 0.0000000063999894, z: 0.000000059633194}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: pCylinder86
+      parentName: Test(Clone)
+      position: {x: 0.0014675452, y: 0.34686142, z: 0.56073624}
+      rotation: {x: -0, y: -0.7071068, z: 0, w: 0.7071068}
+      scale: {x: 5, y: 5, z: 5}
+    - name: transform179
+      parentName: pCylinder86
+      position: {x: -0.0014675452, y: -0.08973294, z: -0.0016356342}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: pCylinder87
+      parentName: Test(Clone)
+      position: {x: 0.0014675539, y: 0.6741131, z: 0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface404
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform199
+      parentName: polySurface404
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface405
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform207
+      parentName: polySurface405
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface406
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform217
+      parentName: polySurface406
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface407
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform212
+      parentName: polySurface407
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface408
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform200
+      parentName: polySurface408
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface409
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform204
+      parentName: polySurface409
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface410
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform188
+      parentName: polySurface410
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface411
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform194
+      parentName: polySurface411
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface412
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform215
+      parentName: polySurface412
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface413
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform216
+      parentName: polySurface413
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface414
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform211
+      parentName: polySurface414
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface415
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform213
+      parentName: polySurface415
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface416
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform202
+      parentName: polySurface416
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface417
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform210
+      parentName: polySurface417
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface418
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform206
+      parentName: polySurface418
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface419
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform195
+      parentName: polySurface419
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface420
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform184
+      parentName: polySurface420
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface421
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform197
+      parentName: polySurface421
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface422
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform205
+      parentName: polySurface422
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface423
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform203
+      parentName: polySurface423
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface424
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform214
+      parentName: polySurface424
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface425
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform218
+      parentName: polySurface425
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface426
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform208
+      parentName: polySurface426
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface427
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform196
+      parentName: polySurface427
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface428
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform209
+      parentName: polySurface428
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface429
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform183
+      parentName: polySurface429
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface430
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform198
+      parentName: polySurface430
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface431
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform189
+      parentName: polySurface431
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface432
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform190
+      parentName: polySurface432
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface433
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform191
+      parentName: polySurface433
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface434
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform185
+      parentName: polySurface434
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface435
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform192
+      parentName: polySurface435
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface436
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform201
+      parentName: polySurface436
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface437
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform186
+      parentName: polySurface437
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface438
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform193
+      parentName: polySurface438
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface439
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform187
+      parentName: polySurface439
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface440
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform181
+      parentName: polySurface440
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface441
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform221
+      parentName: polySurface441
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface442
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform182
+      parentName: polySurface442
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform180
+      parentName: pCylinder87
+      position: {x: -0.0014675539, y: -0.6741131, z: -0.37752596}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface442
+      parentName: Test(Clone)
+      position: {x: -0.0044846437, y: 0.6799827, z: 0.2270529}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform219
+      parentName: polySurface442
+      position: {x: 0.0044846437, y: -0.6799827, z: -0.2270529}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface425
+      parentName: Test(Clone)
+      position: {x: 0.0014675426, y: 0.34686136, z: 0.56073624}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform220
+      parentName: polySurface425
+      position: {x: -0.0014675426, y: -0.34686136, z: -0.56073624}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface443
+      parentName: Test(Clone)
+      position: {x: 0.0014675426, y: 0.6705786, z: 0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform222
+      parentName: polySurface443
+      position: {x: -0.0014675426, y: -0.6705786, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface444
+      parentName: Test(Clone)
+      position: {x: 0.0014675426, y: 0.6741131, z: 0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface445
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform248
+      parentName: polySurface445
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface446
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform257
+      parentName: polySurface446
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface447
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform254
+      parentName: polySurface447
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface448
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform239
+      parentName: polySurface448
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface449
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform240
+      parentName: polySurface449
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface450
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform256
+      parentName: polySurface450
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface451
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform252
+      parentName: polySurface451
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface452
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform241
+      parentName: polySurface452
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface453
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform261
+      parentName: polySurface453
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface454
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform243
+      parentName: polySurface454
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface455
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform250
+      parentName: polySurface455
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface456
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform259
+      parentName: polySurface456
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface457
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform242
+      parentName: polySurface457
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface458
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform255
+      parentName: polySurface458
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface459
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform246
+      parentName: polySurface459
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface460
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform238
+      parentName: polySurface460
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface461
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform237
+      parentName: polySurface461
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface462
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform251
+      parentName: polySurface462
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface463
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform245
+      parentName: polySurface463
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface464
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform253
+      parentName: polySurface464
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface465
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform244
+      parentName: polySurface465
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface466
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform249
+      parentName: polySurface466
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface467
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform258
+      parentName: polySurface467
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface468
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform247
+      parentName: polySurface468
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface469
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform233
+      parentName: polySurface469
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface470
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform235
+      parentName: polySurface470
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface471
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform232
+      parentName: polySurface471
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface472
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform228
+      parentName: polySurface472
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface473
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform230
+      parentName: polySurface473
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface474
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform229
+      parentName: polySurface474
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface475
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform227
+      parentName: polySurface475
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface476
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform236
+      parentName: polySurface476
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface477
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform231
+      parentName: polySurface477
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface478
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform260
+      parentName: polySurface478
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface479
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform262
+      parentName: polySurface479
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface480
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform234
+      parentName: polySurface480
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface481
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform226
+      parentName: polySurface481
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface482
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform225
+      parentName: polySurface482
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface483
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform224
+      parentName: polySurface483
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform223
+      parentName: polySurface444
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface481
+      parentName: Test(Clone)
+      position: {x: -0.0011997699, y: 0.67804474, z: -0.027789764}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform263
+      parentName: polySurface481
+      position: {x: 0.0011997699, y: -0.67804474, z: 0.027789764}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface479
+      parentName: Test(Clone)
+      position: {x: 0.0014675426, y: 0.34686136, z: 0.56073624}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform264
+      parentName: polySurface479
+      position: {x: -0.0014675426, y: -0.34686136, z: -0.56073624}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface484
+      parentName: Test(Clone)
+      position: {x: 0.0014675426, y: 0.6741131, z: 0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface521
+      parentName: polySurface484
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform268
+      parentName: polySurface521
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface522
+      parentName: polySurface484
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform267
+      parentName: polySurface522
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface523
+      parentName: polySurface484
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform266
+      parentName: polySurface523
+      position: {x: -0, y: 0, z: 0}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: transform265
+      parentName: polySurface484
+      position: {x: -0.0014675426, y: -0.6741131, z: -0.37752602}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: polySurface521
+      parentName: Test(Clone)
+      position: {x: -0.0011997699, y: 0.67804474, z: -0.027789764}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 1
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 3
+  humanoidOversampling: 1
+  avatarSetup: 1
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

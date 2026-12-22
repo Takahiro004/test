@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3482454070336141615
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8405672047974228832, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -8405672047974228832, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.15014
+      objectReference: {fileID: 0}
+    - target: {fileID: -4857210092816077502, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4ae18c9491985c04289a3b6c6e277130, type: 2}
+    - target: {fileID: -2336232454157920906, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dc15b83db2fbc4c48b99aa06f1547e0b, type: 2}
+    - target: {fileID: -530430499994730566, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.80276
+      objectReference: {fileID: 0}
+    - target: {fileID: -530430499994730566, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.23069
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_Name
+      value: Ziberikobuta
+      objectReference: {fileID: 0}
+    - target: {fileID: 2040551973831428361, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.82488
+      objectReference: {fileID: 0}
+    - target: {fileID: 2040551973831428361, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.34781
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3d7c561cb6e13174283c493df01e8221, type: 3}

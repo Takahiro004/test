@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &4486544799867246285
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4463318573952649093, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dc15b83db2fbc4c48b99aa06f1547e0b, type: 2}
+    - target: {fileID: -4196634590634870078, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.926355
+      objectReference: {fileID: 0}
+    - target: {fileID: -4196634590634870078, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.53492
+      objectReference: {fileID: 0}
+    - target: {fileID: -2043644023306924759, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.942591
+      objectReference: {fileID: 0}
+    - target: {fileID: -2043644023306924759, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.50629
+      objectReference: {fileID: 0}
+    - target: {fileID: -1100829048969506797, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7f6a7b394ba8e4846aa1aa66dd29d439, type: 2}
+    - target: {fileID: 919132149155446097, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_Name
+      value: Zitibo
+      objectReference: {fileID: 0}
+    - target: {fileID: 3428021447165667505, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.783888
+      objectReference: {fileID: 0}
+    - target: {fileID: 3428021447165667505, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.02844
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 23ac0bb58bec11843adecb1bf6abccbd, type: 3}

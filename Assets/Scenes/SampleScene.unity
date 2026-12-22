@@ -700,7 +700,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
   debugMode: 0
-  debugProducts: []
+  debugProducts:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
   debugMenuItems: 1
   debugPerRow: 4
   targetFrameRate: 60
@@ -843,7 +850,8 @@ MonoBehaviour:
   timerHighRankColor: 1
   timerBarRushColor: {r: 1, g: 0.92, b: 0.45, a: 1}
   timerRushArrows: 1
-  timerRushRainbow: 1
+  timerRushArrowColorMode: 0
+  timerRushArrowColor: {r: 1, g: 0.45, b: 0.02, a: 1}
   timerRushRainbowSaturation: 0.85
   timerRushArrowLeftColor: {r: 0.9, g: 0.08, b: 0.15, a: 1}
   timerRushArrowRightColor: {r: 1, g: 0.62, b: 0.05, a: 1}
@@ -854,6 +862,10 @@ MonoBehaviour:
   timerEventMarkSize: 0.22
   timerEventMarkColor: {r: 1, g: 0.85, b: 0.15, a: 1}
   timerEventMarkGap: 0.8
+  timerEventMarkSpinTime: 5
+  timerEventMarkSpinSpeed: 1.2
+  timerEventMarkPopScale: 1.25
+  timerEventMarkPopHold: 0.6
   showResultOnTimeUp: 1
   showResultBars: 1
   bagLiftOnTimeUp: 1
@@ -878,6 +890,7 @@ MonoBehaviour:
   resultRainRate: 110
   resultRainColor: {r: 0.78, g: 0.86, b: 1, a: 0.55}
   resultRainAngle: -12
+  resultRainSplash: 0
   resultRainStartColor: {r: 0.55, g: 0.6, b: 0.68, a: 0.95}
   resultRainEndColor: {r: 0.2, g: 0.23, b: 0.3, a: 0.96}
   resultGloomLineCount: 90
@@ -1243,9 +1256,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 3
-    sprite: {fileID: 1570154474118192848, guid: 8b05e00dc1cff444991c44737490dc28, type: 3}
+    sprite: {fileID: 0}
     size: 1.2
-    model: {fileID: 0}
+    model: {fileID: 7116240757652120852, guid: 594b901ee23402b4b9c776bcdc1995e9, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u306A\u3063\u3068\u3046"
@@ -1672,9 +1685,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 4
-    sprite: {fileID: -2225253542028709799, guid: 942fa2742749b71448eb22bce5e49fd9, type: 3}
+    sprite: {fileID: 0}
     size: 1.3
-    model: {fileID: 0}
+    model: {fileID: 2530316260389667658, guid: a27c880b500c77c47ac62ef10b0ea51e, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3077\u308A\u3093\u3042\u3089\u3082\u30FC\u3069"
@@ -1724,9 +1737,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 3
-    sprite: {fileID: 7586756543635156743, guid: ad02a475d253a1241bc166e44878bb94, type: 3}
+    sprite: {fileID: 0}
     size: 1.3
-    model: {fileID: 0}
+    model: {fileID: 3619326797628041209, guid: 476205a708f835e4b915275b67cbec6d, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u304A\u308A\u30FC\u3076\u304A\u3044\u308B"
@@ -1752,7 +1765,7 @@ MonoBehaviour:
     shape: 1
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 2414160087574824984, guid: 5b62603cc406a784693a34d5f023a285, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u304E\u3085\u3046\u306B\u304F"
@@ -1763,9 +1776,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 4
-    sprite: {fileID: 7292024741190325978, guid: 0692ebddae7da0949906395ffdef64cf, type: 3}
+    sprite: {fileID: 0}
     size: 1.3
-    model: {fileID: 0}
+    model: {fileID: 4556446696616639757, guid: 4131bf57eab05d64bbb2fedb131ea507, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3089\u3080\u306B\u304F"
@@ -1778,7 +1791,7 @@ MonoBehaviour:
     shape: 4
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 3129511373499860133, guid: b77f6551bfa6c764f9f6dcbb06720abb, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3082\u3069\u308A\u304C\u3064\u304A"
@@ -1791,7 +1804,7 @@ MonoBehaviour:
     shape: 5
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 6948058000157062946, guid: 36c3adeb96e51da48805d83ccc56616c, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u307E\u3050\u308D"
@@ -1817,7 +1830,7 @@ MonoBehaviour:
     shape: 2
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 6745990112116249064, guid: 59274e929ffaa0a4fb21cf1a08fc8a31, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3076\u3069\u3046"
@@ -1843,7 +1856,7 @@ MonoBehaviour:
     shape: 3
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 5432339464301956638, guid: 6967cd099517a4f4ca841d3e2f388e8a, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3059\u3044\u304B"
@@ -1882,7 +1895,7 @@ MonoBehaviour:
     shape: 0
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 7615298235884042556, guid: f819fd5f69f5fd04ba0586506160e1a7, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u305A\u308F\u3044\u304B\u306B"
@@ -1919,9 +1932,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 0
-    sprite: {fileID: -4884370531699334514, guid: 7a54ac0d681c0df47ad84d07da877289, type: 3}
+    sprite: {fileID: 0}
     size: 1.5
-    model: {fileID: 0}
+    model: {fileID: 4042406542154774277, guid: af55c73a83909b0448dc6a6281ed1d4b, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u308D\u30FC\u3059\u3068\u3073\u30FC\u3075"
@@ -1934,7 +1947,7 @@ MonoBehaviour:
     shape: 3
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 1436381042934777200, guid: 57bcbf1c5e6b6054880686dc76d5f857, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3044\u3061\u307C"
@@ -1947,7 +1960,7 @@ MonoBehaviour:
     shape: 2
     sprite: {fileID: 0}
     size: 1
-    model: {fileID: 0}
+    model: {fileID: 4100305318765711208, guid: af85e75606c63a0479d50e8a3f046d46, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u3044\u305B\u3048\u3073"
@@ -1984,9 +1997,9 @@ MonoBehaviour:
     fragile: 0
     breakLoad: 3
     shape: 4
-    sprite: {fileID: 5660966175338769301, guid: 9a80d9d3a1cb28b45876abeec65e3291, type: 3}
+    sprite: {fileID: 0}
     size: 1.3
-    model: {fileID: 0}
+    model: {fileID: 3673271789038765724, guid: 8ecd61be507dbe0409d869ab9ceda378, type: 3}
     modelRotation: {x: 0, y: 0, z: 0}
     modelSize: 1
   - name: "\u308F\u3055\u3073"
@@ -2132,6 +2145,13 @@ MonoBehaviour:
   kickPerfect: 0.95
   kickCooldown: 3
   kickChargeItems: 5
+  kickUiImages: 1
+  kickUiEmpty: {fileID: 0}
+  kickUiFull: {fileID: 0}
+  kickUiSize: 1.8
+  kickUiFillSpeed: 0.8
+  kickUiFillBrightness: 0.7
+  kickUiGlow: 0.8
   kickIconSprite: {fileID: 0}
   kickIconSize: 1.6
   kickIconOffset: {x: 0, y: 0}
