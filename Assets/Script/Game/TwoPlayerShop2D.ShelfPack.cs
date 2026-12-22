@@ -10,6 +10,7 @@ using UnityEngine;
 //  - 並べるのは、試合の始め(CreateProducts)・画面の外で棚が回ったとき(RecycleSection)・乱雑の ON/OFF を変えたとき。
 //    取られた場所に補充するときは、その場所の幅に入る商品を引き直す(RefillLater)
 //  - 場所は slot.allocX(棚の左のはしからの商品の真ん中)。ShelfSlotPosition がそれを使う
+//  - フィーバー中は、入りきらずにあいた所に、残りの幅に入る商品を山札から引いて足す(密度を高くする。TwoPlayerShop2D.Fever.cs の FeverFillRow)
 public partial class TwoPlayerShop2D
 {
     void PackAllSections()
@@ -54,12 +55,16 @@ public partial class TwoPlayerShop2D
             float forbW = 0f;
             foreach (var f in forbidden[row]) forbW += f.y - f.x;
             float Sum() { float t = 0f; foreach (var w in widths) t += w; return t; }
+            var dropped = new List<ShelfSlot>();
             while (items.Count > 0 && Sum() + forbW + minGap * (items.Count + 1) > W)
             {
                 int last = items.Count - 1;
                 DropPacked(items[last]);
+                dropped.Add(items[last]);
                 items.RemoveAt(last); angles.RemoveAt(last); widths.RemoveAt(last); centers.RemoveAt(last); overs.RemoveAt(last);
             }
+            // フィーバー中は、あいた所に入る商品を足して、密度を高くする(TwoPlayerShop2D.Fever.cs)
+            FeverFillRow(dropped, items, angles, widths, centers, overs, W, forbW, minGap, nominalW, roomH);
 
             // 余った幅を、商品のあいだに同じだけ配って、左から並べる
             float gap = Mathf.Max(minGap, (W - Sum() - forbW) / (items.Count + 1 + forbidden[row].Count));

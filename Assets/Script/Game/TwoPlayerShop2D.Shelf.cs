@@ -360,7 +360,7 @@ public partial class TwoPlayerShop2D
         if (shelfScrollContinuous)
         {
             sliding = false;
-            shelfScroll += ShelfSectionWidth / Mathf.Max(0.5f, shelfScrollSectionTime) * Time.deltaTime;
+            shelfScroll += ShelfSectionWidth / Mathf.Max(0.5f, shelfScrollSectionTime) * FeverShelfSpeedRate * Time.deltaTime;   // フィーバー中は速く(TwoPlayerShop2D.Fever.cs)
             ApplyShelfScroll();
             return;
         }
