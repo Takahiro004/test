@@ -564,9 +564,9 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     [Tooltip("ON: 虹色のもやを 1P/2P の画面にも出す(OFF なら棚の画面だけ)")]
     public bool feverFrameOnPlayers = true;
     [Tooltip("虹色のもやの太さ(画面の短いほうの長さの割合)")]
-    public float feverFrameWidth = 0.05f;
+    public float feverFrameWidth = 0.06f;
     [Tooltip("虹色のもやの濃さ(0〜1)")]
-    [Range(0f, 1f)] public float feverFrameAlpha = 0.85f;
+    [Range(0f, 1f)] public float feverFrameAlpha = 1f;
     [Tooltip("虹色が、ふちに沿って流れる速さ")]
     public float feverFrameHueSpeed = 0.25f;
     [Tooltip("フィーバー中に棚が流れる速さ(いつもの何倍か)")]

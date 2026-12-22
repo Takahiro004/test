@@ -81,9 +81,9 @@ public partial class TwoPlayerShop2D
 
         // もやの太さ(画面の短いほうの長さの割合)。丸はふちの線の上に置くので、内側に半分だけ見える
         float thick = Mathf.Min(r.width, r.height) * Mathf.Clamp(feverFrameWidth, 0.01f, 0.3f);
-        float blob = thick * 2.2f;
+        float blob = thick * 3f;
         float per = 2f * (r.width + r.height);
-        int n = Mathf.Clamp(Mathf.CeilToInt(per / Mathf.Max(0.01f, thick * 0.9f)), 8, 160);   // すき間ができない数
+        int n = Mathf.Clamp(Mathf.CeilToInt(per / Mathf.Max(0.01f, thick * 0.6f)), 8, 240);   // すき間ができない数
         Sprite glow = GetSoftGlowSprite();
         while (f.blobs.Count < n)
         {
