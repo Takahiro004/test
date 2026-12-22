@@ -94,31 +94,17 @@ public partial class TwoPlayerShop2D
             tm.transform.localRotation = Quaternion.identity;
             return tm;
         }
-        // 文字は大きめ(2026-12-22 プログラマー)
-        Text("Head", "今回の献立", paperH * 0.36f, paperH * 0.13f, paperW / 26f, new Color(0.75f, 0.3f, 0.1f));
-        Text("Name", currentMenu.name, paperH * 0.18f, paperH * 0.2f, paperW / 12f, ink);
+        Text("Head", "今回の献立", paperH * 0.36f, paperH * 0.1f, paperW / 40f, new Color(0.75f, 0.3f, 0.1f));
+        Text("Name", currentMenu.name, paperH * 0.18f, paperH * 0.22f, paperW / 10f, ink);   // 献立名は大きく(2026-12-22 プログラマー)
 
         // 食材の絵と名前(横に並べる)
-        // 名前は全部同じ大きさにそろえて、できるだけ大きく(前は1つずつ枠の幅に収めたので、短い名前だけ大きく・長い名前は小さくなった)。
-        // そのため、名前の長い食材ほど広い枠にする(余った幅は同じだけ足す)
         var ings = currentMenu.ingredients;
         int n = ings.Length;
-        float gap = paperW * 0.03f;
-        float avail = paperW * 0.95f - gap * Mathf.Max(0, n - 1);
-        float unitSum = 0f;
-        foreach (var ing in ings) unitSum += TextWidthUnits(ing ?? "");
-        float nameSize = Mathf.Min(paperW / 34f, paperH * 0.1f / (6.4f * 1.15f), avail / (6.4f * Mathf.Max(0.6f, unitSum)));
-        var slotW = new float[n];
-        float used = 0f;
-        for (int k = 0; k < n; k++) { slotW[k] = 6.4f * nameSize * TextWidthUnits(ings[k] ?? ""); used += slotW[k]; }
-        float extra = (avail - used) / Mathf.Max(1, n);
-        for (int k = 0; k < n; k++) slotW[k] += extra;
-        float iconSize = Mathf.Min(avail / Mathf.Max(1, n) * 0.75f, paperH * 0.3f);
-        float cursor = -(avail + gap * Mathf.Max(0, n - 1)) / 2f;
+        float slot = paperW * 0.9f / Mathf.Max(1, n);
+        float iconSize = Mathf.Min(slot * 0.75f, paperH * 0.3f);
         for (int k = 0; k < n; k++)
         {
-            float x = cursor + slotW[k] / 2f;
-            cursor += slotW[k] + gap;
+            float x = -paperW * 0.45f + slot * (k + 0.5f);
             ProductInfo info = null;
             if (productList != null) foreach (var pi in productList) if (pi != null && pi.name == ings[k]) { info = pi; break; }
             var sprite = info != null ? ProductIconSprite(info) : null;
@@ -135,9 +121,8 @@ public partial class TwoPlayerShop2D
                 icon.transform.localPosition = new Vector3(x - vis.center.x * fit, -paperH * 0.08f - vis.center.y * fit, -0.01f);
             }
             var name = MakeText($"IngName_{ings[k]}", paperRoot, layerShop, ings[k], ink, 4952);
-            name.fontStyle = FontStyle.Bold;
-            SetTextSize(name, nameSize);
-            name.transform.localPosition = new Vector3(x, -paperH * 0.08f - iconSize * 0.5f - paperH * 0.08f, -0.01f);
+            SetTextSize(name, FitSize(ings[k], slot * 0.92f, paperH * 0.08f, paperW / 50f));
+            name.transform.localPosition = new Vector3(x, -paperH * 0.08f - iconSize * 0.5f - paperH * 0.07f, -0.01f);
             name.transform.localRotation = Quaternion.identity;
         }
         paperRoot.localScale = new Vector3(0.6f, 0.6f, 1f);

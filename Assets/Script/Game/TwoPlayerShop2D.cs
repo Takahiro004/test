@@ -1189,8 +1189,6 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float kickUiFillSpeed = 0.8f;
     [Tooltip("たまり始めの、たまった所の明るさ(1 = 満タンと同じ・小さいほど暗い)。たまるほど満タンの明るさに近づく")]
     [Range(0f, 1f)] public float kickUiFillBrightness = 0.7f;
-    [Tooltip("満タンのとき、マークに重ねて光らせる明るい色の濃さ(0 で重ねない)。これが 100% で、たまっている途中は、たまった割合だけ重ねる")]
-    [Range(0f, 1f)] public float kickUiFullShine = 0.25f;
     [Tooltip("満タンの間、後ろで光る明るさ(0 で光らない)")]
     [Range(0f, 1f)] public float kickUiGlow = 0.8f;
     [Tooltip("左上の足のマーク(ゲージ)の絵。空なら自動生成の足。足が上・つま先が下の、縦長の絵を想定")]

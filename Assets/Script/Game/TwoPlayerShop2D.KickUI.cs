@@ -5,8 +5,7 @@ using UnityEngine;
 //  - KickUI_0   … たまっていないとき(下に敷く)
 //  - KickUI_100 … 満タンのとき
 //  たまり方: KickUI_100 を下から水面のように切り出して、たまった分だけ見せる(SpriteMask で切り抜く)。たまった所には KickUI_0 を出さない(重なって見えないように)。
-//            たまっている所は、たまるほど満タンの明るさに近づく(たまり始めは kickUiFillBrightness の暗さ。重ねる光 kickUiFullShine も割合に合わせて濃くなる)、水面に光の線。
-//            満タンでは、KickUI_100 に光(白っぽい黄色。kickUiFullShine)を重ねて、少し明るく光らせる(これが 100%)。商品を入れると、するする上がる(kickUiFillSpeed)
+//            たまっている所は、たまるほど満タンの明るさに近づく(たまり始めは kickUiFillBrightness の暗さ → 満タンで KickUI_100 そのまま)、水面に光の線。商品を入れると、するする上がる(kickUiFillSpeed)
 //  満タン:   ぱっと白く光る → 金色の輪が外へ広がって消える → KickUI_100 に変わり、少し大きくなってから戻る。
 //            そのあとは後ろがゆっくり光る。下に「Xでキック」(kickLampHint)。音はキックランプと同じ「ピロリン」(kickLampSound)
 //  使ったとき(蹴って威力を決めた → ゲージが 0 に戻る): 電球が消えるように、満タンのときと同じ白い光・金色の輪を出し、
@@ -114,13 +113,8 @@ public partial class TwoPlayerShop2D
         // たまった分(満タンのときは下の絵がもう KickUI_100 なので出さない)
         bool filling = !full && lv > 0.001f;
         p.kickUiFill.enabled = filling;
-        // 光らせる明るい色(白っぽい黄色)を重ねる: 満タンで Kick Ui Full Shine(100%)。たまっている途中は、たまった割合に合わせて近づける
-        // (たまった所の絵の明るさも、Kick Ui Fill Brightness から 1 へ近づける)
-        float shineA = Mathf.Clamp01(kickUiFullShine) * (full ? 1f : lv);
-        p.kickUiShine.enabled = (full || filling) && shineA > 0.001f;
-        // 満タンのときは切り抜きを使わないので、切り抜きに関係なく出す
-        p.kickUiShine.maskInteraction = full ? SpriteMaskInteraction.None : SpriteMaskInteraction.VisibleInsideMask;
-        p.kickUiShine.color = new Color(1f, 0.92f, 0.68f, shineA);
+        // 明るい色を重ねて光らせるのはやめた(満タンで光らせるのは無し。重ねた丸のふちがマークのふちと二重に見えた)
+        p.kickUiShine.enabled = false;
         p.kickUiLine.enabled = filling;
         p.kickUiMask.enabled = filling;
         if (filling)
