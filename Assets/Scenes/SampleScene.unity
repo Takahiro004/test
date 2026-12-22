@@ -702,13 +702,17 @@ MonoBehaviour:
   debugMode: 0
   debugProducts:
   - 
+  - "\u308D\u30FC\u3059"
+  - 
+  - "\u3089\u3080\u306B\u304F"
   - 
   - 
   - 
   - 
   - 
   - 
-  debugMenuItems: 1
+  - "\u304E\u3085\u3046\u306B\u3085\u3046"
+  debugMenuItems: 0
   debugPerRow: 4
   targetFrameRate: 60
   switcher: {fileID: 0}
