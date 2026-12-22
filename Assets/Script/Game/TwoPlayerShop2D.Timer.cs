@@ -8,7 +8,7 @@ using UnityEngine;
 //   その中にアイコン(Timer Gauge Icon。空なら Resources の TimerCart = 買い物カート)が入って、左へ進む。
 //   残りが Timer Warning Time 秒以下で丸が脈打つ。数字は出さない(0 になったら「タイムアップ！」だけ)
 //   何かが起きる所(子ども kidTimes・おばあさん grannyTimes・高額商品が並び始める所・段ボールイベント)の上に「?」のマーク(Timer Event Marks。段ボールイベントだけ段ボールの絵)。
-//   近づいたら(Timer Event Mark Spin Time 秒前から)コインのようにくるくる回る。
+//   近づいたら(Timer Event Mark Spin Time 秒前から)コインのようにくるくる回る。始まる瞬間に回るのを止めて、少し大きくなり(Timer Event Mark Pop Scale)、少し見せてから消える(Pop Hold)。
 //   何が起きるかは書かない。丸がそこに着いたら、ぽんと消える
 //   タイムアップしたら、ゲージは消す(Timer Hide Gauge On Time Up)
 public partial class TwoPlayerShop2D
@@ -243,12 +243,19 @@ public partial class TwoPlayerShop2D
             float s = 1f;
             if (m.popTime >= 0f)
             {
+                // 始まる瞬間: 回るのを止めて正面を向き、少し大きくなって(0.15秒で 1.4 倍 → 0.15秒で 1.25 倍)、
+                // そのまま Timer Event Mark Pop Hold 秒見せてから、ふっと消える(0.3秒)
                 m.popTime += Time.deltaTime;
-                float u = m.popTime / 0.35f;
-                s = 1f + u * 0.8f;
-                foreach (var sr in m.root.GetComponentsInChildren<SpriteRenderer>()) { var c = sr.color; c.a = Mathf.Clamp01(1f - u); sr.color = c; }
-                foreach (var tm in m.root.GetComponentsInChildren<TextMesh>()) { var c = tm.color; c.a = Mathf.Clamp01(1f - u); tm.color = c; }
-                if (u >= 1f) { m.root.gameObject.SetActive(false); continue; }
+                float t = m.popTime, hold = Mathf.Max(0f, timerEventMarkPopHold);
+                float big = Mathf.Max(1f, timerEventMarkPopScale);
+                s = t < 0.15f ? Mathf.Lerp(1f, big * 1.12f, t / 0.15f)
+                  : t < 0.3f ? Mathf.Lerp(big * 1.12f, big, (t - 0.15f) / 0.15f)
+                  : big;
+                m.spinX = Mathf.Lerp(m.spinX, 1f, Mathf.Clamp01(Time.deltaTime * 25f));   // 回っていた幅から、すっと正面に戻す
+                float fade = Mathf.Clamp01((t - 0.3f - hold) / 0.3f);
+                foreach (var sr in m.root.GetComponentsInChildren<SpriteRenderer>()) { var c = sr.color; c.a = 1f - fade; sr.color = c; }
+                foreach (var tm in m.root.GetComponentsInChildren<TextMesh>()) { var c = tm.color; c.a = 1f - fade; tm.color = c; }
+                if (fade >= 1f) { m.root.gameObject.SetActive(false); continue; }
             }
             else
             {
@@ -269,7 +276,7 @@ public partial class TwoPlayerShop2D
                     sr.color = sr.name == "Pin" || sr.name == "Tail" ? timerEventMarkColor : sr.color;
             }
             m.root.position = new Vector3(x, y, -0.05f);
-            m.root.localScale = new Vector3(d * s * (m.popTime >= 0f ? 1f : m.spinX), d * s, 1f);
+            m.root.localScale = new Vector3(d * s * m.spinX, d * s, 1f);
         }
         // 一覧から消えた(OFF にした・時刻を変えた)マークは消す
         timerMarkRemove.Clear();

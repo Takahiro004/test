@@ -321,6 +321,10 @@ public partial class TwoPlayerShop2D : MonoBehaviour
     public float timerEventMarkSpinTime = 5f;
     [Tooltip("「?」のマークが回る速さ(1秒に何回転。出来事に近づくほど、これの 1.8 倍まで速くなる)")]
     public float timerEventMarkSpinSpeed = 1.2f;
+    [Tooltip("出来事が始まる瞬間(丸が着いたとき)、マークが回るのを止めて、何倍に大きくなるか")]
+    public float timerEventMarkPopScale = 1.25f;
+    [Tooltip("大きくなったマークを見せておく秒数(そのあと、ふっと消える)")]
+    public float timerEventMarkPopHold = 0.6f;
     [Tooltip("タイムアップ: 操作を止めて、棚の画面を左右2つに分けて勝ち負けを出す。Aボタンでもう一度。OFFなら「タイムアップ！」と出るだけで続けられる")]
     public bool showResultOnTimeUp = true;
     [Tooltip("タイムアップ: 勝ち負けの前に、棚の画面で合計金額の棒グラフ(1P 赤・2P 青)が下から伸びる結果発表を出す")]
