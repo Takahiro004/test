@@ -8,6 +8,8 @@ using UnityEngine;
 //            たまっている所は、満タンのときより少し暗く(たまっていないときとの中間の明るさ。kickUiFillBrightness)、水面に光の線。商品を入れると、するする上がる(kickUiFillSpeed)
 //  満タン:   ぱっと白く光る → 金色の輪が外へ広がって消える → KickUI_100 に変わり、少し大きくなってから戻る。
 //            そのあとは後ろがゆっくり光る。下に「Xでキック」(kickLampHint)。音はキックランプと同じ「ピロリン」(kickLampSound)
+//  使ったとき(蹴って威力を決めた → ゲージが 0 に戻る): 電球が消えるように、満タンのときと同じ白い光・金色の輪を出し、
+//            少し大きくなって戻りながら、色がぱっと消える(KickUI_0 に戻る。前は下へするする減っていた)
 //  KickUI_50 は使っていない(ゲージ半分の見た目は、上の切り出しで自動で作る)
 //  絵が見つからないとき・kickUiImages が OFF のときは、今までの足のマーク(TwoPlayerShop2D.Kick.cs)とキックランプを出す
 public partial class TwoPlayerShop2D
@@ -58,19 +60,27 @@ public partial class TwoPlayerShop2D
         root.position = topLeft + new Vector3(sx * r, -r, 0f);
         p.kickIconCenter = root.position;   // キックのチュートリアルで明るくする所
 
-        // 表示のたまり具合: 本当の値へ、するする近づける(減るときは速く)
+        // 表示のたまり具合: たまるときは本当の値へ、するする近づける。減るとき(蹴ってゲージを使った)は、すぐその値にする
         float dt = Time.deltaTime;
         float target = Mathf.Clamp01(frac);
         if (target >= p.kickUiLevel) p.kickUiLevel = Mathf.MoveTowards(p.kickUiLevel, target, Mathf.Max(0.05f, kickUiFillSpeed) * dt);
-        else p.kickUiLevel = Mathf.MoveTowards(p.kickUiLevel, target, 3f * dt);
+        else
+        {
+            // 満タンから使ったら、電球が消えるように: 満タンのときと同じ光と輪を出し、少し大きくなって戻りながら、色がぱっと消える
+            if (p.kickUiLevel >= 0.999f) p.kickUiOffTime = 0f;
+            p.kickUiLevel = target;
+        }
         float lv = p.kickUiLevel;
         bool full = lv >= 0.999f;
 
         // 満タンになった瞬間
-        if (full && p.kickUiFullTime < 0f) { p.kickUiFullTime = 0f; PlayKickLampSound(); }
+        if (full && p.kickUiFullTime < 0f) { p.kickUiFullTime = 0f; p.kickUiOffTime = -1f; PlayKickLampSound(); }
         if (!full) p.kickUiFullTime = -1f;
         float t = p.kickUiFullTime;
         if (full) p.kickUiFullTime += dt;
+        // 光と輪・大きくなる動きの時間: 満タンになってから / 使って消えてから(どちらも 0 から数える。出さないときは -1)
+        float et = full ? t : p.kickUiOffTime;
+        if (!full && p.kickUiOffTime >= 0f) { p.kickUiOffTime += dt; if (p.kickUiOffTime > 1f) p.kickUiOffTime = -1f; }
 
         // 並び順(チュートリアルで暗くしている間は、暗い幕(3400)より手前へ)
         int o = spot ? 3401 : 1498;
@@ -89,8 +99,8 @@ public partial class TwoPlayerShop2D
         p.kickUiMask.backSortingOrder = o;
         p.kickUiMask.frontSortingOrder = o + 3;
 
-        // 満タンになったら少し大きくなってから戻る(0.12秒で 1.15 倍 → 0.3秒で 1 倍)
-        float pop = !full ? 1f : t < 0.12f ? Mathf.Lerp(1f, 1.15f, t / 0.12f) : t < 0.42f ? Mathf.Lerp(1.15f, 1f, (t - 0.12f) / 0.3f) : 1f;
+        // 満タンになったとき・使ったときは、少し大きくなってから戻る(0.12秒で 1.15 倍 → 0.3秒で 1 倍)
+        float pop = et < 0f ? 1f : et < 0.12f ? Mathf.Lerp(1f, 1.15f, et / 0.12f) : et < 0.42f ? Mathf.Lerp(1.15f, 1f, (et - 0.12f) / 0.3f) : 1f;
         SetKickUiSize(p.kickUiBase, size * pop);
         SetKickUiSize(p.kickUiFill, size * pop);
         SetKickUiSize(p.kickUiFlash, size * pop);
@@ -124,14 +134,14 @@ public partial class TwoPlayerShop2D
             p.kickUiLine.color = new Color(1f, 1f, 0.85f, 0.85f + 0.15f * Mathf.Sin(Time.time * 10f));
         }
 
-        // 満タンの光: ぱっと白く光って消える(0.35秒)
-        float fl = full && t < 0.35f ? 1f - t / 0.35f : 0f;
+        // 満タンになったとき・使ったときの光: ぱっと白く光って消える(0.35秒)
+        float fl = et >= 0f && et < 0.35f ? 1f - et / 0.35f : 0f;
         p.kickUiFlash.enabled = fl > 0f;
         p.kickUiFlash.color = new Color(1f, 0.97f, 0.85f, fl * 0.9f);
 
         // 金色の輪(絵の中の輪は絵の幅の 0.86): 1本目はマークのふちから広がって消える(0.5秒)、2本目はうすく大きく広がる(0.1秒あとから 0.6秒)
-        UpdateKickUiRing(p.kickUiRing, full ? t / 0.5f : 2f, size, 1.2f, 1.7f, 1f);
-        UpdateKickUiRing(p.kickUiRing2, full ? (t - 0.1f) / 0.6f : 2f, size, 1.4f, 2.3f, 0.5f);
+        UpdateKickUiRing(p.kickUiRing, et >= 0f ? et / 0.5f : 2f, size, 1.2f, 1.7f, 1f);
+        UpdateKickUiRing(p.kickUiRing2, et >= 0f ? (et - 0.1f) / 0.6f : 2f, size, 1.4f, 2.3f, 0.5f);
 
         // 満タンの間は、後ろがゆっくり光る
         p.kickUiAura.enabled = full;

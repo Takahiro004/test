@@ -1445,7 +1445,8 @@ public partial class TwoPlayerShop2D : MonoBehaviour
         public SpriteMask kickUiMask;
         public TextMesh kickUiHint;
         public float kickUiLevel;        // 表示しているたまり具合(0〜1。本当の値へ、するする近づける)
-        public float kickUiFullTime = -1f;   // 満タンになってからの秒数(まだなら -1)
+        public float kickUiFullTime = -1f;
+        public float kickUiOffTime = -1f;    // 満タンのゲージを使ってからの秒数(電球が消えるような光と輪を出す間。出していないときは -1)   // 満タンになってからの秒数(まだなら -1)
         public Coroutine shakeRoutine;   // 自分のレジ袋が揺れている処理
         public Coroutine screenShakeRoutine;   // 自分の画面(カメラ)が揺れている処理
         public string completedMenu;     // 完成した献立の名前(献立ミッション。まだなら null)
