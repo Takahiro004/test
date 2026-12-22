@@ -4,7 +4,7 @@ using UnityEngine;
 // 自分の画面の左上(2P は右上)に、丸いキックのマークを出す。絵は Assets/Resources/KickUI/ の画像:
 //  - KickUI_0   … たまっていないとき(下に敷く)
 //  - KickUI_100 … 満タンのとき
-//  たまり方: KickUI_100 を下から水面のように切り出して、たまった分だけ見せる(SpriteMask で切り抜く)。
+//  たまり方: KickUI_100 を下から水面のように切り出して、たまった分だけ見せる(SpriteMask で切り抜く)。たまった所には KickUI_0 を出さない(重なって見えないように)。
 //            たまっている間は明るく(白っぽい黄色を重ねる)、水面に光の線。商品を入れると、するする上がる(kickUiFillSpeed)
 //  満タン:   ぱっと白く光る → 金色の輪が外へ広がって消える → KickUI_100 に変わり、少し大きくなってから戻る。
 //            そのあとは後ろがゆっくり光る。下に「Xでキック」(kickLampHint)。音はキックランプと同じ「ピロリン」(kickLampSound)
@@ -83,9 +83,10 @@ public partial class TwoPlayerShop2D
         p.kickUiRing.sortingOrder = o + 6;
         p.kickUiRing2.sortingOrder = o + 6;
         p.kickUiHint.GetComponent<MeshRenderer>().sortingOrder = o + 7;
-        // 切り抜きは、たまった絵と明るい色だけにかける
+        // 切り抜きは、下に敷く絵・たまった絵・明るい色だけにかける
+        // (下に敷く絵は切り抜きの外だけに出す。どちらの絵も中がすけているので、たまった所に両方出すと足が2つ重なって見えた)
         p.kickUiMask.isCustomRangeActive = true;
-        p.kickUiMask.backSortingOrder = o + 1;
+        p.kickUiMask.backSortingOrder = o;
         p.kickUiMask.frontSortingOrder = o + 3;
 
         // 満タンになったら少し大きくなってから戻る(0.12秒で 1.15 倍 → 0.3秒で 1 倍)
@@ -192,6 +193,7 @@ public partial class TwoPlayerShop2D
         }
         p.kickUiAura = Part("Aura", GetSoftGlowSprite());
         p.kickUiBase = Part("Base", KickUiEmptySprite);
+        p.kickUiBase.maskInteraction = SpriteMaskInteraction.VisibleOutsideMask;   // たまった所には出さない
         p.kickUiFill = Part("Fill", KickUiFullSprite);
         p.kickUiFill.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         p.kickUiShine = Part("Shine", GetKickUiDiscSprite());
